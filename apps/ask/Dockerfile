@@ -25,7 +25,7 @@ FROM pnpm-$BUILDARCH AS pnpm
 # The build runs on the machine's own architecture. What it makes is
 # JavaScript and JSON, and no dependency of the service has a native part,
 # so the same files run on either.
-FROM --platform=$BUILDPLATFORM node:26.13-bookworm-slim@sha256:bc0a2afd3b74ce12222fc8bab99271e66257f021078f5f4a5d687a77d280c1d9 AS build
+FROM --platform=$BUILDPLATFORM node:26.13-bookworm-slim@sha256:0042e17d232a87a2cd485be1da7900fca4d10a4ad11b29e9285da1d2e54798c9 AS build
 
 ENV CI=true \
     TURBO_TELEMETRY_DISABLED=1 \
@@ -51,7 +51,7 @@ RUN pnpm --filter @nuvui/ask build
 # metadata again, to check its age against the workspace's policy.
 RUN pnpm --filter @nuvui/ask deploy --prod /deploy
 
-FROM node:26.13-bookworm-slim@sha256:bc0a2afd3b74ce12222fc8bab99271e66257f021078f5f4a5d687a77d280c1d9
+FROM node:26.13-bookworm-slim@sha256:0042e17d232a87a2cd485be1da7900fca4d10a4ad11b29e9285da1d2e54798c9
 
 # What to call this build in its traces, such as the commit.
 ARG SERVICE_VERSION=""

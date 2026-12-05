@@ -42,7 +42,7 @@
     "fumadocs-ui": "16.16.0",
     "hls.js": "^1.7.3",
     "maplibre-gl": "^6.4.1",
-    "next": "^16.4.6",
+    "next": "^16.5.0",
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-hook-form": "^7.89.0",

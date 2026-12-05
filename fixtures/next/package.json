@@ -26,7 +26,7 @@
     "@nuvui/scheduler": "file:../../packages/scheduler",
     "@nuvui/table": "file:../../packages/table",
     "@tanstack/react-table": "^9.2.6",
-    "next": "^16.4.6",
+    "next": "^16.5.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "react-is": "^19.3.0",

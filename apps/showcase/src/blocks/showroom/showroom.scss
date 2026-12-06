@@ -1,0 +1,113 @@
+@use "@nuvui/react/scss/mixins";
+
+.showroom {
+  display: grid;
+  gap: calc(var(--spacing) * 6);
+  align-content: start;
+  inline-size: 100%;
+  min-block-size: 100svh;
+  padding: calc(var(--spacing) * 6) calc(var(--spacing) * 4);
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+
+  @include mixins.breakpoint("md") {
+    padding: calc(var(--spacing) * 8);
+  }
+}
+
+.showroom__head {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+}
+
+.showroom__eyebrow {
+  margin: 0;
+  color: var(--color-muted-foreground);
+  font-size: var(--text-sm);
+}
+
+.showroom__title {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--text-2xl--line-height);
+  letter-spacing: var(--tracking-tight);
+}
+
+// The corner and the piece picked in it, side by side once there's room.
+.showroom__body {
+  display: grid;
+  gap: calc(var(--spacing) * 6);
+  align-items: start;
+
+  @include mixins.breakpoint("lg") {
+    grid-template-columns: minmax(0, 3fr) minmax(16rem, 1fr);
+  }
+}
+
+// Smaller than a phone's screen, so a finger can still scroll past it.
+.showroom__scene {
+  --nuv-model-scene-height: min(26rem, 60svh);
+
+  @include mixins.breakpoint("lg") {
+    --nuv-model-scene-height: 34rem;
+  }
+}
+
+.showroom__panel {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  align-content: start;
+  padding: calc(var(--spacing) * 5);
+  border: var(--nuv-border-width, 1px) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-card);
+  color: var(--color-card-foreground);
+}
+
+.showroom__name {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+.showroom__price {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.showroom__hint {
+  margin: 0;
+  color: var(--color-muted-foreground);
+  font-size: var(--text-sm);
+}
+
+.showroom__facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+  align-items: center;
+  margin: 0;
+  font-size: var(--text-sm);
+
+  dt {
+    color: var(--color-muted-foreground);
+  }
+
+  dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.showroom__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+}
+
+.showroom__whole {
+  justify-self: start;
+}

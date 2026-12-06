@@ -1,0 +1,243 @@
+@use "../../styles/layers";
+@use "@nuvui/react/scss/mixins";
+
+@layer components {
+  // A box of a set height with the models in it. What's over them, the
+  // tags, the buttons and the words, is over them in here too. The scene
+  // reads three more variables from here: --nuv-model-scene-model, an
+  // STL's color, --color-primary unless it's set, --nuv-model-scene-ground,
+  // the light from below, --color-muted, and --nuv-model-scene-outline, the
+  // frame round the model that's picked, --color-ring.
+  .nuv-model-scene {
+    position: relative;
+    inline-size: 100%;
+    block-size: var(--nuv-model-scene-height, 28rem);
+    overflow: hidden;
+    border: var(--nuv-border-width, 1px) solid
+      var(--nuv-model-scene-border, var(--color-border));
+    border-radius: var(--nuv-model-scene-radius, var(--radius-lg));
+    background-color: var(--nuv-model-scene-bg, transparent);
+    color: var(--color-foreground);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    isolation: isolate;
+  }
+
+  // What has the name and takes the keys. The canvas fills it.
+  .nuv-model-scene__stage {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    outline: none;
+    cursor: grab;
+
+    &:active {
+      cursor: grabbing;
+    }
+
+    &:not([tabindex]) {
+      cursor: default;
+    }
+
+    // Inside the edge, which the box's overflow would clip outside it.
+    @include mixins.focus-ring(-2px);
+  }
+
+  .nuv-model-scene__canvas {
+    position: absolute;
+    inset: 0;
+  }
+
+  .nuv-model-scene__poster {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+    pointer-events: none;
+  }
+
+  // Over the drawing, and out of the way of a drag on it: only the tags
+  // take a press.
+  .nuv-model-scene__tags {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  // A model's name, standing on top of it. The scene moves it with
+  // transform as the view turns, from the corner it starts in.
+  .nuv-model-scene__tag {
+    position: absolute;
+    inset-block-start: calc(var(--spacing) * 2);
+    inset-inline-start: calc(var(--spacing) * 2);
+    max-inline-size: 12rem;
+    padding: calc(var(--spacing) * 0.5) calc(var(--spacing) * 2);
+    border: var(--nuv-border-width, 1px) solid
+      var(--nuv-model-scene-tag-border, var(--color-border));
+    border-radius: var(--radius-full);
+    background-color: var(--nuv-model-scene-tag-bg, var(--color-popover));
+    box-shadow: var(--shadow-sm);
+    color: var(--nuv-model-scene-tag-fg, var(--color-popover-foreground));
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-weight: var(--font-weight-medium);
+    white-space: nowrap;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: auto;
+    user-select: none;
+
+    @include mixins.touch-area;
+    @include mixins.focus-ring;
+
+    // Not placed, it's hidden, and seen in its corner only with the focus.
+    &:not([data-placed]) {
+      pointer-events: none;
+    }
+
+    &:not([data-placed]):focus-visible {
+      opacity: 1;
+    }
+
+    // Placed, its middle stands over the top of its model.
+    &[data-placed] {
+      inset-block-start: 0;
+      inset-inline-start: 0;
+      translate: -50% -100%;
+      opacity: 1;
+    }
+
+    &:dir(rtl)[data-placed] {
+      translate: 50% -100%;
+    }
+
+    &[aria-selected="true"] {
+      border-color: transparent;
+      background-color: var(
+        --nuv-model-scene-tag-selected-bg,
+        var(--color-primary)
+      );
+      color: var(
+        --nuv-model-scene-tag-selected-fg,
+        var(--color-primary-foreground)
+      );
+    }
+
+    // A model that couldn't be shown keeps its tag, so the list still has
+    // it, and says why when it's read.
+    &[data-unavailable] {
+      border-style: dashed;
+      color: var(--color-muted-foreground);
+      cursor: default;
+    }
+
+    @media (forced-colors: active) {
+      border-color: canvastext;
+
+      &[aria-selected="true"] {
+        border-color: highlight;
+        background-color: highlight;
+        color: highlighttext;
+      }
+    }
+  }
+
+  // The name, cut short with an ellipsis here, and not on the tag, whose
+  // larger area for a finger reaches outside it.
+  .nuv-model-scene__tag-name {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  // While the models are on their way: the words, and a bar under them.
+  .nuv-model-scene__loading {
+    position: absolute;
+    inset-block-end: calc(var(--spacing) * 3);
+    inset-inline: calc(var(--spacing) * 3);
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 1.5);
+    max-inline-size: 16rem;
+    margin-inline: auto;
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+    border-radius: var(--radius-md);
+    background-color: var(--nuv-model-scene-note-bg, var(--color-popover));
+    box-shadow: var(--shadow-sm);
+    color: var(--nuv-model-scene-note-fg, var(--color-popover-foreground));
+    pointer-events: none;
+
+    @media (forced-colors: active) {
+      border: 1px solid canvastext;
+    }
+  }
+
+  .nuv-model-scene__note {
+    margin: 0;
+    text-align: center;
+  }
+
+  // In place of the scene when none of it can be shown.
+  .nuv-model-scene__error {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: calc(var(--spacing) * 4);
+    background-color: var(--nuv-model-scene-error-bg, var(--color-muted));
+    color: var(--nuv-model-scene-error-fg, var(--color-foreground));
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  // Over a poster, the words keep a band of their own at the foot.
+  .nuv-model-scene__error--over {
+    inset-block: auto 0;
+    background-color: color-mix(
+      in oklab,
+      var(--nuv-model-scene-error-bg, var(--color-muted)) 92%,
+      transparent
+    );
+  }
+
+  // A fieldset, for its group role, with none of a fieldset's own look.
+  .nuv-model-scene__controls {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 1);
+    min-inline-size: 0;
+    margin: var(--nuv-model-scene-controls-offset, calc(var(--spacing) * 2));
+    padding: 0;
+    border: 0;
+  }
+
+  // Square, with a shadow to stand off the models. The core's variable and
+  // not a padding of its own, so it holds whichever stylesheet is loaded
+  // last.
+  .nuv-model-scene__control {
+    --nuv-button-padding-inline: 0;
+
+    box-shadow: var(--shadow-sm);
+  }
+
+  // Read out and not drawn.
+  .nuv-model-scene__hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

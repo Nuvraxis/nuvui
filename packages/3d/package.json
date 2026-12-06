@@ -30,6 +30,10 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./model-scene": {
+      "types": "./dist/components/model-scene/index.d.ts",
+      "default": "./dist/components/model-scene/index.js"
+    },
     "./model-viewer": {
       "types": "./dist/components/model-viewer/index.d.ts",
       "default": "./dist/components/model-viewer/index.js"

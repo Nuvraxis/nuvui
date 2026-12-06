@@ -5,20 +5,12 @@ import {
   type ReactNode,
   useEffect,
   useLayoutEffect,
-  useMemo,
   useRef,
   useState,
 } from "react";
-import {
-  Box3,
-  Color,
-  type PerspectiveCamera,
-  PMREMGenerator,
-  SRGBColorSpace,
-} from "three";
+import { Box3, type PerspectiveCamera } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { ModelViewerError } from "../../core/error";
+import type { ModelViewerError } from "../../core/error";
 import type { ModelFormat } from "../../core/format";
 import {
   type Framing,
@@ -32,8 +24,17 @@ import {
   zoomed,
   zoomRoom,
 } from "../../core/frame";
-import type { Rgb, SceneTheme } from "../../core/theme";
+import type { SceneTheme } from "../../core/theme";
 import type { ModelDecoders, ModelInfo, ModelSource } from "../../core/types";
+import {
+  colorOf,
+  fov,
+  Lights,
+  rotation,
+  toError,
+  useContextLoss,
+  useLatest,
+} from "../../three/scene-parts";
 import { type LoadedModel, loadModel } from "./load";
 
 /** What the viewer's buttons and keys do to the scene. */
@@ -64,80 +65,6 @@ export interface SceneProps {
   /** The model was turned or zoomed by a pointer or a finger. */
   onInteract: () => void;
   children?: ReactNode;
-}
-
-// The camera's field of view from top to bottom, in degrees.
-const fov = 40;
-// How fast the model turns by itself, in degrees a second: a turn in 30
-// seconds.
-const rotation = 12;
-// How long the browser has to give the drawing back once it's taken it,
-// in milliseconds, before the viewer says it can't be drawn.
-const lostFor = 5000;
-
-const colorOf = (rgb: Rgb) => new Color().setRGB(...rgb, SRGBColorSpace);
-
-// Kept up to date in a layout effect, so the framing, which is one too,
-// reads this render's props and not the last one's.
-function useLatest<T>(value: T) {
-  const ref = useRef(value);
-  useLayoutEffect(() => {
-    ref.current = value;
-  });
-  return ref;
-}
-
-const toError = (error: unknown) =>
-  error instanceof ModelViewerError
-    ? error
-    : new ModelViewerError("parse", "The model couldn't be read.", {
-        cause: error,
-      });
-
-// Light from all round, made here from boxes in a room and not from a
-// file, so metal and gloss look right and nothing is downloaded.
-function Lights({ ground }: { ground: Rgb }) {
-  const gl = useThree((state) => state.gl);
-  const scene = useThree((state) => state.scene);
-  const invalidate = useThree((state) => state.invalidate);
-  const groundColor = useMemo(() => colorOf(ground), [ground]);
-
-  useEffect(() => {
-    const generator = new PMREMGenerator(gl);
-    const room = new RoomEnvironment();
-    // A cube of 128 pixels a side and not three's 256: it looks the same
-    // in a viewer, and where the browser draws on the processor, with no
-    // graphics card, it's ready in under half the time. three before 0.174
-    // has no size, and makes 256.
-    const environment = generator.fromScene(room, 0.04, 0.1, 100, {
-      size: 128,
-    }).texture;
-    scene.environment = environment;
-    invalidate();
-    return () => {
-      scene.environment = null;
-      environment.dispose();
-      generator.dispose();
-      // Older versions of three have no dispose on the room.
-      (room as { dispose?: () => void }).dispose?.();
-    };
-  }, [gl, scene, invalidate]);
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new color is a new frame to draw.
-  useEffect(() => {
-    invalidate();
-  }, [groundColor, invalidate]);
-
-  return (
-    <>
-      <hemisphereLight
-        color={0xffffff}
-        groundColor={groundColor}
-        intensity={0.3}
-      />
-      <directionalLight position={[3, 5, 4]} intensity={0.8} />
-    </>
-  );
 }
 
 function Viewer({
@@ -334,38 +261,9 @@ function Viewer({
     invalidate();
   });
 
-  // The browser can take the drawing away, such as when the graphics
-  // driver restarts. three asks for it back. If it doesn't come, the
+  // The browser can take the drawing away. If it doesn't give it back, the
   // viewer says so.
-  useEffect(() => {
-    const canvas = gl.domElement;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    let gone = false;
-    const lost = () => {
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        if (gone) return;
-        latest.current.onError(
-          new ModelViewerError(
-            "context-lost",
-            "The browser took the WebGL context away and didn't give it back.",
-          ),
-        );
-      }, lostFor);
-    };
-    const restored = () => {
-      clearTimeout(timer);
-      invalidate();
-    };
-    canvas.addEventListener("webglcontextlost", lost);
-    canvas.addEventListener("webglcontextrestored", restored);
-    return () => {
-      gone = true;
-      clearTimeout(timer);
-      canvas.removeEventListener("webglcontextlost", lost);
-      canvas.removeEventListener("webglcontextrestored", restored);
-    };
-  }, [gl, invalidate, latest]);
+  useContextLoss(onError);
 
   if (!model || !framing) return null;
   const [x, y, z] = framing.center;

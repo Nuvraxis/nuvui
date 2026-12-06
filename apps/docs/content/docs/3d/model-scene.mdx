@@ -1,0 +1,193 @@
+---
+title: ModelScene
+description: Several 3D models in one view, each placed where it stands, named on a tag that follows it, and picked with a press, a tap or the keys.
+added: "2026-12-06"
+---
+
+Use a scene where where things stand matters: what's in a room, parts beside the machine they go in, a layout to check before it's built. Each model is named on a tag over it, and can be picked, to show what it is beside the scene. For one model to turn and look at, use [ModelViewer](/docs/3d/model-viewer).
+
+<Preview name="model-scene/basic" />
+
+## Install
+
+```sh
+pnpm add @nuvui/3d three @react-three/fiber @nuvui/react
+```
+
+It needs React 19. [3D](/docs/3d) covers that, the styles, and how the package keeps three out of the page until a model is shown.
+
+## Import
+
+```tsx
+import { ModelScene } from "@nuvui/3d";
+```
+
+```tsx
+<ModelScene
+  label="Reading corner"
+  models={[
+    { id: "chair", src: "/models/chair.glb", label: "Oak chair" },
+    { id: "lamp", src: "/models/lamp.glb", label: "Desk lamp", position: [0.6, 0, 0] },
+  ]}
+/>
+```
+
+`label` is the scene's name, read in place of the drawing. Each model has an `id`, which tells it from the others, a `src` as `ModelViewer` takes it, and its own `label`, which is written on its tag.
+
+## Where each model stands
+
+`position` is where a model's own origin goes, `rotation` is how far it's turned round x, y and z in degrees, and `scale` is how much larger it's drawn. All three are in the scene's units, which are the models' own: a model made in meters is placed in meters.
+
+A model's origin is where whoever made it put it. One may stand on its origin, and another may be built round its middle, as the crate in the example above is: it's lifted by half its height to stand on the floor. Turning a model round y turns it on the floor.
+
+The first view frames every model together, as `ModelViewer` frames one. A model added later, or moved, leaves the view where the person has turned it.
+
+## Picking a model
+
+A press or a tap on a model picks it, and so does its tag. A press on a tag also moves the view to the model, and frames it. The model that's picked has a frame drawn round it, and its tag is filled.
+
+`selected` with `onSelectedChange` keeps which model is picked, by its `id`, or `null` for none. `defaultSelected` lets the scene keep it. Show what's picked beside the scene, as this example does, since a model says little to someone who can't see it.
+
+<Preview name="model-scene/selected" />
+
+`handleRef` is given the scene's handle. `show(id)` moves the view to a model and frames it, and `reset()` goes back to the first view.
+
+## Models in other units
+
+A model in millimeters beside one in meters is scaled by 0.001. STL files are often in millimeters. Here the bracket and the gear, made to be printed, stand beside the pump at their own size.
+
+<Preview name="model-scene/units" />
+
+## Where the camera starts
+
+`camera` says where the view starts, round every model together, as `ModelViewer`'s does round one: `azimuth` in degrees round from the front, `elevation` in degrees above the middle, and `distance` as a share of the distance the whole scene fits at. A new `camera` moves the view there, and Home and the reset button go back to it.
+
+## Loading, and what it can't show
+
+The models load side by side, and the scene says so over them, with a bar that fills while their sizes are known. The view is framed once every model has loaded or failed.
+
+A model that can't be shown keeps its tag, dashed, and its name is read with "couldn't be shown" after it. The others are shown. `onError` is called with a `ModelViewerError` and the model's `id`. When none of them can be shown, or the browser can't draw WebGL, the scene says why in words, in its place, and `onError` has no `id`. The codes are those of [ModelViewer](/docs/3d/model-viewer#loading-and-what-it-cant-show).
+
+`onLoad` is called for each model with its `id` and what it's made of, as `ModelViewer`'s is.
+
+## Your own things in the scene
+
+Children are react-three-fiber elements, drawn with the models and in the scene's units, such as a floor under them. As in `ModelViewer`, what they show is drawn and not read, so say it in words as well.
+
+## Colors
+
+An STL is drawn in `--nuv-model-scene-model`, the theme's primary color unless it's set, and the light from below is `--nuv-model-scene-ground`, the theme's muted color. The frame round the model that's picked is `--nuv-model-scene-outline`, the theme's ring color. All three are read again when the theme changes. A glTF keeps its own materials.
+
+## Props
+
+<PropsTable package="3d" component="model-scene" name="ModelSceneOwnProps" />
+
+It's a `div`, and takes what a `div` takes, including `ref`, `className` and `style`.
+
+### models
+
+<PropsTable package="3d" component="model-scene" file="src/components/model-scene/types.ts" name="ModelSceneModel" />
+
+### handleRef
+
+<PropsTable package="3d" component="model-scene" file="src/components/model-scene/types.ts" name="ModelSceneHandle" />
+
+## Translation
+
+`labels` takes the scene's own words: the buttons' names, how to use the keys on the scene and on the tags, the name of the list of tags, what's said after a model that couldn't be shown, what's said while the models load, and each error. The scene's name is its `label`, and each model's is its own.
+
+<PropsTable package="3d" component="model-scene" file="src/core/labels.ts" name="ModelSceneLabels" />
+
+## Accessibility
+
+The scene has two stops in the Tab order: the scene itself, where the keys turn the view, and the tags, where they go from model to model.
+
+| Key | What it does |
+| --- | --- |
+| <kbd>Tab</kbd> | Goes to the scene, then to the tags, then to the buttons. |
+| <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> | On the scene, turn the view, as in `ModelViewer`. On a tag, go to the model before or after it, in the order of `models`. |
+| <kbd>Shift</kbd> with an arrow | On the scene, turns the view 45 degrees. |
+| <kbd>+</kbd> <kbd>−</kbd> | On the scene, zoom in and out. |
+| <kbd>Home</kbd> | On the scene, goes back to the first view. On a tag, goes to the first model. |
+| <kbd>End</kbd> | On a tag, goes to the last model. |
+| <kbd>Enter</kbd> <kbd>Space</kbd> | On a tag, picks its model and shows it. |
+| <kbd>Esc</kbd> | On a tag, leaves no model picked. |
+
+The tags are in the order of `models`, and not of where they stand on the screen, which changes as the view turns. Put the models in an order that reads well.
+
+### What the component handles
+
+- The scene is an image with a name, `label`, and "3D scene" said with it. The canvas is hidden from screen readers.
+- The tags are a list box named "Models in the scene", and each tag is an option named by its model's `label`, with its `description` after it. The tag of the model that's picked is selected, and one that couldn't be shown says so and can't be picked.
+- How to use the keys is read on the scene and on the tags.
+- A tag stands over its model and follows it as the view turns. One whose model is out of view is hidden, and is shown in the scene's corner while it has the focus, so the keys never reach something that can't be seen.
+- A press on a tag takes over a finger's width on a touch screen.
+- The wheel zooms only while the scene has the focus. One finger turns the view and two zoom.
+- Going to a model glides there, and jumps for anyone who asked for less motion. The view doesn't turn by itself for them either.
+- Where the browser forces its own colors, the tags, the buttons, the focus ring and the words are drawn in them.
+
+### What you need to handle
+
+- Give the scene a `label` that says what it is, and each model one that says what it is: "Oak chair", and not "Model 1".
+- Say what's picked beside the scene, and what matters about each model, in words.
+- Keep models apart, so their tags don't cover each other. A tag isn't hidden when another model stands in front of its own.
+- Keep it smaller than the screen on a phone, so a finger can scroll the page past it.
+
+## On small screens
+
+The scene is as wide as the room it's given, and `--nuv-model-scene-height` is how tall. A finger on it turns the view and doesn't scroll the page, so leave room around it. On a narrow screen there's less room for the tags, so fewer models, further apart, read better.
+
+## CSS variables
+
+Set any of these on a `ModelScene`, or on anything around it. The three colors under [Colors](#colors) are read by the scene and set the same way.
+
+```css
+.showroom {
+  --nuv-model-scene-height: 32rem;
+  --nuv-model-scene-outline: var(--color-success);
+}
+```
+
+<CssVariables
+  package="3d"
+  component="model-scene"
+  descriptions={{
+    "--nuv-model-scene-height": "Height of the scene.",
+    "--nuv-model-scene-border": "Color of the scene's border.",
+    "--nuv-model-scene-radius": "Corner radius of the scene.",
+    "--nuv-model-scene-bg": "What's behind the models. Clear, so the scene takes the color of what it's on.",
+    "--nuv-model-scene-tag-bg": "Background of a tag.",
+    "--nuv-model-scene-tag-fg": "Color of a tag's words.",
+    "--nuv-model-scene-tag-border": "Color of a tag's border.",
+    "--nuv-model-scene-tag-selected-bg": "Background of the tag of the model that's picked.",
+    "--nuv-model-scene-tag-selected-fg": "Color of the words on the tag of the model that's picked.",
+    "--nuv-model-scene-note-bg": "Background of the words and the bar shown while the models load.",
+    "--nuv-model-scene-note-fg": "Color of the words shown while the models load.",
+    "--nuv-model-scene-error-bg": "Background of what's said when no model can be shown.",
+    "--nuv-model-scene-error-fg": "Color of what's said when no model can be shown.",
+    "--nuv-model-scene-controls-offset": "Room between the buttons and the scene's corner.",
+  }}
+/>
+
+## Classes
+
+<BemClasses
+  package="3d"
+  component="model-scene"
+  descriptions={{
+    "nuv-model-scene": "ModelScene",
+    "nuv-model-scene__stage": "What has the name and takes the keys, with the canvas in it",
+    "nuv-model-scene__canvas": "The canvas the models are drawn on",
+    "nuv-model-scene__poster": "The poster",
+    "nuv-model-scene__tags": "The list of tags, over the drawing",
+    "nuv-model-scene__tag": "A model's tag, placed over it",
+    "nuv-model-scene__tag-name": "The name on a tag, cut short when it's long",
+    "nuv-model-scene__loading": "The words and the bar while the models load",
+    "nuv-model-scene__note": "The words while the models load",
+    "nuv-model-scene__error": "What's said when no model can be shown",
+    "nuv-model-scene__error--over": "The same, as a band at the foot of a poster",
+    "nuv-model-scene__controls": "The group of buttons",
+    "nuv-model-scene__control": "Each button",
+    "nuv-model-scene__hidden": "Words that are read and not shown",
+  }}
+/>

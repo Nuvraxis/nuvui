@@ -503,6 +503,19 @@ test("components used from a server component hydrate and work", async ({
     webgl ? "ready" : "error",
     { timeout: 20_000 },
   );
+  // A scene's name and its tags came from the server too, and its models
+  // are drawn the same way.
+  await expect(page.getByRole("img", { name: "Server scene" })).toBeVisible();
+  await expect(
+    page
+      .getByRole("listbox", { name: "Models in the scene" })
+      .getByRole("option"),
+  ).toHaveText(["Server chair", "Server vase"]);
+  await expect(page.locator(".nuv-model-scene")).toHaveAttribute(
+    "data-state",
+    webgl ? "ready" : "error",
+    { timeout: 20_000 },
+  );
 
   // The provider was rendered on the server, and the tabs inside it take
   // their direction from it: the left arrow goes forward.

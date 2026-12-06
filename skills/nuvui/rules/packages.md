@@ -133,6 +133,10 @@ import "@nuvui/<package>/styles.css";
 - three loads when a model is first shown. For a gallery, show `poster` pictures and put a viewer only where one is opened.
 - Children are react-three-fiber elements, drawn in the model's units. A marker is drawn and not read, so list what it marks beside the viewer.
 - An STL is drawn in `--nuv-model-viewer-model`. Don't pass colors as props.
+- `ModelScene` puts several models in one view. Each in `models` has an `id`, a `src`, a `label` written on its tag, and `position`, `rotation` in degrees and `scale`, in the models' own units. A model in millimeters beside one in meters is scaled by 0.001.
+- A model's origin is where its maker put it: one built round its middle is lifted by half its height to stand on the floor.
+- `selected` with `onSelectedChange` keeps which model is picked, by `id`. Say what's picked beside the scene in words. `handleRef` has `show(id)` and `reset()`.
+- The tags are a listbox, in the order of `models`, and a tag isn't hidden by a model in front of it: keep models apart. Its size is `--nuv-model-scene-height`.
 - It's ESM only.
 
 ## @nuvui/scheduler

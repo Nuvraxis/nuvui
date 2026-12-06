@@ -56,9 +56,49 @@ export const englishLabels: ModelViewerLabels = {
   errorContextLost: "The model can't be drawn right now.",
 };
 
+/**
+ * Every word a scene shows or says. Pass some or all of them as `labels`
+ * to translate it. The scene's name is its `label`, and each model's is
+ * its own `label`.
+ */
+export interface ModelSceneLabels
+  extends Omit<ModelViewerLabels, "roleDescription" | "loading"> {
+  /** Said with the scene's name, in place of "image". */
+  roleDescription: string;
+  /** The name of the list of the models' tags. */
+  models: string;
+  /** How to use the tags from the keyboard, said when one has the focus. */
+  tagKeys: string;
+  /** Said after a model's name when it couldn't be shown. */
+  unavailable: string;
+  /** Shown and said while the models are on their way. */
+  loading: string;
+}
+
+export const englishSceneLabels: ModelSceneLabels = {
+  ...englishLabels,
+  roleDescription: "3D scene",
+  models: "Models in the scene",
+  tagKeys:
+    "The arrow keys move between the models, and Enter or Space picks one and shows it.",
+  unavailable: "couldn't be shown",
+  loading: "Loading the models",
+};
+
 /** The words for an error, from its code. */
 export function errorText(
-  labels: ModelViewerLabels,
+  labels: Pick<
+    ModelViewerLabels,
+    | "errorWebgl"
+    | "errorNetwork"
+    | "errorFormat"
+    | "errorParse"
+    | "errorMissingFiles"
+    | "errorDraco"
+    | "errorMeshopt"
+    | "errorKtx2"
+    | "errorContextLost"
+  >,
   code: ModelErrorCode,
   files: string[] = [],
 ): string {

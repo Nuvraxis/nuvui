@@ -1,5 +1,5 @@
 {
   "title": "3D",
   "defaultOpen": true,
-  "pages": ["index", "model-viewer"]
+  "pages": ["index", "model-viewer", "model-scene"]
 }

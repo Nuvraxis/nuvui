@@ -209,8 +209,9 @@ A file for each page of the docs. Read the one for a component before using it: 
 
 ## @nuvui/3d
 
-- [3D](reference/3d/index.md): The @nuvui/3d package. A viewer for 3D models on react-three-fiber and three.js, for glTF, GLB and STL files, from your site or picked by the person. It needs React 19.
+- [3D](reference/3d/index.md): The @nuvui/3d package. A viewer for a 3D model and a scene of several, on react-three-fiber and three.js, for glTF, GLB and STL files, from your site or picked by the person. It needs React 19.
 - [ModelViewer](reference/3d/model-viewer.md): A 3D model to turn and zoom with a pointer, a finger or the keys, for glTF, GLB and STL files from your site or picked by the person. It has a poster, says what it can't show in words, and is read by its name.
+- [ModelScene](reference/3d/model-scene.md): Several 3D models in one view, each placed where it stands, named on a tag that follows it, and picked with a press, a tap or the keys.
 
 ## @nuvui/scheduler
 

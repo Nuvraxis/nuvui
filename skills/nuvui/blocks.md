@@ -2,7 +2,7 @@
 
 # Blocks
 
-A block is a part of an app, such as a sign-in screen or a table with a toolbar, built from the library's components: one TSX file and one SCSS file, to copy into an app and change. There are 100. Each is shown at https://nuvui.nuvraxis.com/blocks.
+A block is a part of an app, such as a sign-in screen or a table with a toolbar, built from the library's components: one TSX file and one SCSS file, to copy into an app and change. There are 102. Each is shown at https://nuvui.nuvraxis.com/blocks.
 
 Before building a screen from nothing, look here for one that's close. To add one, with the packages it needs:
 
@@ -28,6 +28,8 @@ A block's SCSS uses the library's mixins, `@use "@nuvui/react/scss/mixins"`, so 
 - **Part with notes** (`part-notes`): A machine part in 3D with numbered markers on it and a list of the same notes beside it, each with its status. Choosing a note turns the model to face it, and pressing a marker chooses its note. For a maintenance or inspection app. Needs `@nuvui/3d`, `three`, `@react-three/fiber`, `@nuvui/react`.
 - **3D print order** (`print-order`): An order for a 3D print: an STL uploaded and shown before it's ordered, with its size in millimeters, a material, a scale and a quantity, and an estimate worked out from how much material the part takes. The prices are example data. Needs `@nuvui/3d`, `three`, `@react-three/fiber`, `@nuvui/react`.
 - **Product in 3D** (`product-model`): A shop's page for one product with a 3D model to turn in place of a photo, its poster while the model loads, and colors to choose from that repaint the model, beside the price, a button to buy and the product's measurements. Needs `@nuvui/3d`, `three`, `@react-three/fiber`, `@nuvui/react`.
+- **Showroom** (`showroom`): A shop's corner in 3D: a chair, a crate with a lamp on it, a vase and a mug, each named on a tag that follows it. Picking a piece, by a press on it or its tag, shows its price, material, size and stock beside the scene, and a button frames it. Needs `@nuvui/3d`, `three`, `@react-three/fiber`, `@nuvui/react`.
+- **Spare parts** (`spare-parts`): A pump in 3D with the parts printed for it beside it, at their own size though they're made in millimeters, and a table of the parts with their codes, sizes and stock. Picking a part in the scene marks its row, and a row's button shows the part. For a maintenance or inventory app. Needs `@nuvui/3d`, `three`, `@react-three/fiber`, `@nuvui/react`.
 
 ## Accounts
 

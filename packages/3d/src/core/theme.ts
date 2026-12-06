@@ -7,6 +7,8 @@ export interface SceneTheme {
   model: Rgb;
   /** The light from below, as if off the floor. */
   ground: Rgb;
+  /** The frame round the model that's picked, in a scene of several. */
+  outline: Rgb;
 }
 
 let painter: CanvasRenderingContext2D | null | undefined;
@@ -32,31 +34,33 @@ export function rgbOf(color: string, fallback: Rgb): Rgb {
 }
 
 /**
- * Reads the scene's colors where the viewer is. A color is read through
- * an element's own `color`, which the browser works out from any
- * variable. It's set from script, which a Content Security Policy allows
- * where it doesn't allow a style attribute.
+ * Reads the scene's colors where the component is, from its own variables,
+ * `--nuv-<block>-model` and the rest. A color is read through an element's
+ * own `color`, which the browser works out from any variable. It's set from
+ * script, which a Content Security Policy allows where it doesn't allow a
+ * style attribute.
  */
-export function readTheme(element: HTMLElement): SceneTheme {
-  const read = (property: string, token: string, fallback: Rgb) => {
-    element.style.color = `var(${property}, var(${token}))`;
+export function readTheme(
+  element: HTMLElement,
+  block: "model-viewer" | "model-scene" = "model-viewer",
+): SceneTheme {
+  const read = (part: string, token: string, fallback: Rgb) => {
+    element.style.color = `var(--nuv-${block}-${part}, var(${token}))`;
     const value = getComputedStyle(element).color;
     element.style.color = "";
     return rgbOf(value, fallback);
   };
   return {
-    model: read(
-      "--nuv-model-viewer-model",
-      "--color-primary",
-      [0.4, 0.45, 0.9],
-    ),
-    ground: read("--nuv-model-viewer-ground", "--color-muted", [0.5, 0.5, 0.5]),
+    model: read("model", "--color-primary", [0.4, 0.45, 0.9]),
+    ground: read("ground", "--color-muted", [0.5, 0.5, 0.5]),
+    outline: read("outline", "--color-ring", [0.25, 0.4, 0.95]),
   };
 }
 
 export const sameTheme = (one: SceneTheme, other: SceneTheme) =>
   one.model.join() === other.model.join() &&
-  one.ground.join() === other.ground.join();
+  one.ground.join() === other.ground.join() &&
+  one.outline.join() === other.outline.join();
 
 /** Whether the browser can draw WebGL at all. */
 export function canDrawWebgl(): boolean {

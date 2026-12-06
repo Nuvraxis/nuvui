@@ -176,6 +176,7 @@ import shiftPlanner from "@/blocks/shift-planner/block.json" with {
 import shippingLabel from "@/blocks/shipping-label/block.json" with {
   type: "json",
 };
+import showroom from "@/blocks/showroom/block.json" with { type: "json" };
 import sidebarIcons from "@/blocks/sidebar-icons/block.json" with {
   type: "json",
 };
@@ -186,6 +187,7 @@ import signIn from "@/blocks/sign-in/block.json" with { type: "json" };
 import signInGrid from "@/blocks/sign-in-grid/block.json" with { type: "json" };
 import signInSso from "@/blocks/sign-in-sso/block.json" with { type: "json" };
 import signUp from "@/blocks/sign-up/block.json" with { type: "json" };
+import spareParts from "@/blocks/spare-parts/block.json" with { type: "json" };
 import starsHero from "@/blocks/stars-hero/block.json" with { type: "json" };
 import supportChat from "@/blocks/support-chat/block.json" with {
   type: "json",
@@ -418,6 +420,8 @@ export const blocks: BlockManifest[] = [
   printOrder,
   partNotes,
   modelLibrary,
+  showroom,
+  spareParts,
   documentEditor,
   announcementEditor,
   commentThread,

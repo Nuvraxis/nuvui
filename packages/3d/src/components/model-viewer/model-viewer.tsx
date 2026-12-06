@@ -32,6 +32,7 @@ import {
 } from "../../core/theme";
 import type { ModelDecoders, ModelInfo, ModelSource } from "../../core/types";
 import { cx } from "../../utils/cx";
+import { Icon } from "../../utils/icon";
 import { assignRef } from "../../utils/ref";
 import type { SceneApi, SceneProps } from "./scene";
 
@@ -115,24 +116,6 @@ const keyOf = (source: ModelSource) =>
   source.kind === "url"
     ? `url:${source.url}`
     : `files:${filesKey(source.files)}`;
-
-function Icon({ children }: { children: ReactNode }) {
-  return (
-    <svg
-      aria-hidden="true"
-      width="16"
-      height="16"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      {children}
-    </svg>
-  );
-}
 
 export const ModelViewer = forwardRef<HTMLDivElement, ModelViewerProps>(
   (

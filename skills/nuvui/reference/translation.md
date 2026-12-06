@@ -398,6 +398,31 @@ A model viewer's name is its `label`. The buttons' names, how to use the keys, w
 | `errorKtx2` (required) | `string` |  |  |
 | `errorContextLost` (required) | `string` |  | The browser took the drawing away and hasn't given it back. |
 
+A scene's name is its `label`, and each model's is its own. Its `labels` have the viewer's words, and the name of the list of tags, how to use the keys on them, and what's said after a model that couldn't be shown:
+
+| Prop | Type | Default | What it's for |
+| --- | --- | --- | --- |
+| `roleDescription` (required) | `string` |  | Said with the scene's name, in place of "image". |
+| `models` (required) | `string` |  | The name of the list of the models' tags. |
+| `tagKeys` (required) | `string` |  | How to use the tags from the keyboard, said when one has the focus. |
+| `unavailable` (required) | `string` |  | Said after a model's name when it couldn't be shown. |
+| `loading` (required) | `string` |  | Shown and said while the models are on their way. |
+| `keys` (required) | `string` |  | How to turn it from the keyboard, said when it has the focus. |
+| `controls` (required) | `string` |  | The name of the group of buttons. |
+| `zoomIn` (required) | `string` |  |  |
+| `zoomOut` (required) | `string` |  |  |
+| `reset` (required) | `string` |  | The name of the button that goes back to the first view. |
+| `progress` (required) | `(percent: number) => string` |  | The loading bar's value, from 0 to 100. |
+| `errorWebgl` (required) | `string` |  |  |
+| `errorNetwork` (required) | `string` |  |  |
+| `errorFormat` (required) | `string` |  |  |
+| `errorParse` (required) | `string` |  |  |
+| `errorMissingFiles` (required) | `(names: string[]) => string` |  | The names of the files a picked glTF names that weren't picked with it. |
+| `errorDraco` (required) | `string` |  |  |
+| `errorMeshopt` (required) | `string` |  |  |
+| `errorKtx2` (required) | `string` |  |  |
+| `errorContextLost` (required) | `string` |  | The browser took the drawing away and hasn't given it back. |
+
 ## Scheduler
 
 A calendar's or a timeline's name is the `aria-label` you give it, and an event's is its `title`, its time, its days and its resources. Dates and times are written by the browser in the component's `locale`. The words they write themselves, the buttons, the views and the timeline's scales, the preferences, what the agenda says when nothing is on, the event's popover, the question before an event is deleted, what's said as events are moved, the resources in the side panel, the popover and the timeline's rows, how an event repeats and the question of which of its occurrences a change is for, are in one prop, `labels`:

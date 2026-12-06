@@ -1,9 +1,9 @@
 [
   {
-    "name": "@nuvui/3d, without the scene, which is loaded when a model is first shown",
+    "name": "@nuvui/3d, without the scenes, which are loaded when a model is first shown",
     "path": "dist/index.js",
     "ignore": ["three", "three/*", "@react-three/fiber"],
-    "limit": "8.5 kB"
+    "limit": "13.5 kB"
   },
   {
     "name": "@nuvui/3d/model-viewer, without the scene",
@@ -18,9 +18,21 @@
     "limit": "5 kB"
   },
   {
+    "name": "@nuvui/3d/model-scene, without the scene",
+    "path": "dist/components/model-scene/index.js",
+    "ignore": ["three", "three/*", "@react-three/fiber"],
+    "limit": "11 kB"
+  },
+  {
+    "name": "The scene of several models and the loaders, without three and react-three-fiber",
+    "path": "dist/components/model-scene/scene.js",
+    "ignore": ["three", "three/*", "@react-three/fiber"],
+    "limit": "6.5 kB"
+  },
+  {
     "name": "styles.css",
     "path": "dist/styles.css",
     "rolldown": false,
-    "limit": "1 kB"
+    "limit": "1.5 kB"
   }
 ]

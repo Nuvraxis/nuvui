@@ -98,6 +98,21 @@ export function frameOf(
   };
 }
 
+/** The box that holds every one of `boxes`, or null when there are none. */
+export function unionOf(boxes: readonly Box[]): Box | null {
+  const [first, ...rest] = boxes;
+  if (!first) return null;
+  const min: Vec3 = [...first.min];
+  const max: Vec3 = [...first.max];
+  for (const box of rest) {
+    for (const axis of [0, 1, 2] as const) {
+      min[axis] = Math.min(min[axis], box.min[axis]);
+      max[axis] = Math.max(max[axis], box.max[axis]);
+    }
+  }
+  return { min, max };
+}
+
 /** The orbit a camera prop asks for, at a model that fits at `fit`. */
 export function orbitOf(fit: number, camera: ModelViewerCamera = {}): Orbit {
   const { azimuth = 30, elevation = 15, distance = 1 } = camera;

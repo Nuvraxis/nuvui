@@ -211,8 +211,9 @@ Each page below is plain Markdown. All of them in one file: https://nuvui.nuvrax
 
 ## @nuvui/3d
 
-- [3D](https://nuvui.nuvraxis.com/docs/llms/3d/index.md): The @nuvui/3d package. A viewer for 3D models on react-three-fiber and three.js, for glTF, GLB and STL files, from your site or picked by the person. It needs React 19.
+- [3D](https://nuvui.nuvraxis.com/docs/llms/3d/index.md): The @nuvui/3d package. A viewer for a 3D model and a scene of several, on react-three-fiber and three.js, for glTF, GLB and STL files, from your site or picked by the person. It needs React 19.
 - [ModelViewer](https://nuvui.nuvraxis.com/docs/llms/3d/model-viewer.md): A 3D model to turn and zoom with a pointer, a finger or the keys, for glTF, GLB and STL files from your site or picked by the person. It has a poster, says what it can't show in words, and is read by its name.
+- [ModelScene](https://nuvui.nuvraxis.com/docs/llms/3d/model-scene.md): Several 3D models in one view, each placed where it stands, named on a tag that follows it, and picked with a press, a tap or the keys.
 
 ## @nuvui/scheduler
 

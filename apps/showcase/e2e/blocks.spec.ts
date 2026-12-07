@@ -6985,6 +6985,76 @@ test.describe("3D models", () => {
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
   });
+
+  // A scene of several models is ready, and its tags stand over them.
+  const sceneReady = async (page: Page) => {
+    await expect(page.locator(".nuv-model-scene")).toHaveAttribute(
+      "data-state",
+      "ready",
+      { timeout: 20_000 },
+    );
+    await expect(page.locator("[data-placed]").first()).toBeVisible();
+  };
+  const tags = (page: Page) =>
+    page.getByRole("listbox", { name: "Models in the scene" });
+
+  test("showroom: a piece's tag picks it, and its price, size and stock are said beside the scene", async ({
+    page,
+    isMobile,
+  }) => {
+    await open(page, "/blocks/view/showroom");
+    await expect(tags(page).getByRole("option")).toHaveText([
+      "Fernhill chair",
+      "Pinewood crate",
+      "Arlo desk lamp",
+      "Tallis vase",
+      "Harbor mug",
+    ]);
+    await expect(
+      page.getByRole("heading", { name: "Fernhill chair" }),
+    ).toBeVisible();
+    test.skip(!(await drawsMaps(page)), "this browser has no WebGL here");
+    await sceneReady(page);
+    // Measured from the model, in centimeters.
+    await expect(page.getByText("46 × 92 × 44 cm")).toBeVisible();
+
+    const lamp = tags(page).getByRole("option", { name: "Arlo desk lamp" });
+    await press(lamp, isMobile);
+    await expect(lamp).toHaveAttribute("aria-selected", "true");
+    await expect(
+      page.getByRole("heading", { name: "Arlo desk lamp" }),
+    ).toBeVisible();
+    await expect(page.getByText("Back in three weeks")).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Add to basket" }),
+    ).toBeDisabled();
+  });
+
+  test("spare parts: a row's button picks its part in the scene, and the row is marked", async ({
+    page,
+    isMobile,
+  }) => {
+    await open(page, "/blocks/view/spare-parts");
+    await expect(tags(page).getByRole("option")).toHaveText([
+      "Feed pump P-204",
+      "Pipe bracket",
+      "Drive gear",
+    ]);
+    test.skip(!(await drawsMaps(page)), "this browser has no WebGL here");
+    await sceneReady(page);
+    // The printed parts are in millimeters, and the pump in meters.
+    const gearRow = page.getByRole("row", { name: /Drive gear/ });
+    await expect(gearRow).toContainText("50 × 8 × 50");
+
+    await press(
+      page.getByRole("button", { name: "Show Drive gear" }),
+      isMobile,
+    );
+    await expect(gearRow).toHaveAttribute("aria-current", "true");
+    await expect(
+      tags(page).getByRole("option", { name: "Drive gear" }),
+    ).toHaveAttribute("aria-selected", "true");
+  });
 });
 
 test.describe("code playground", () => {

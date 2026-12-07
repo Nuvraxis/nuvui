@@ -3,7 +3,7 @@ import "../src/styles/index.scss";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { ModelViewer } from "../src";
+import { ModelScene, ModelViewer } from "../src";
 
 // This file runs in a browser context of its own, one that reports a touch
 // screen, at the width of a phone. What a mouse and a keyboard do is
@@ -80,3 +80,30 @@ test.skipIf(!webgl)("the viewer fits a phone's width", async () => {
     document.documentElement.clientWidth,
   );
 });
+
+test.skipIf(!webgl)(
+  "a scene's tag is drawn small, and answers a tap round it",
+  async () => {
+    const onLoad = vi.fn();
+    await render(
+      <ModelScene
+        label="Bench"
+        models={[
+          {
+            id: "box",
+            src: new URL("./fixtures/box.glb", import.meta.url).href,
+            label: "Box",
+          },
+        ]}
+        onLoad={onLoad}
+      />,
+    );
+    await expect
+      .poll(() => onLoad.mock.calls.length, { timeout: 45_000 })
+      .toBe(1);
+    const tag = page.getByRole("option", { name: "Box" }).element();
+    const area = getComputedStyle(tag, "::after");
+    expect(Number.parseFloat(area.width)).toBeGreaterThanOrEqual(44);
+    expect(Number.parseFloat(area.height)).toBeGreaterThanOrEqual(44);
+  },
+);

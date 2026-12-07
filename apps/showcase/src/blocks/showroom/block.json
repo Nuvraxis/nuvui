@@ -1,0 +1,9 @@
+{
+  "name": "showroom",
+  "title": "Showroom",
+  "description": "A shop's corner in 3D: a chair, a crate with a lamp on it, a vase and a mug, each named on a tag that follows it. Picking a piece, by a press on it or its tag, shows its price, material, size and stock beside the scene, and a button frames it.",
+  "category": "3d",
+  "files": ["showroom.tsx", "showroom.scss"],
+  "install": ["@nuvui/3d", "three", "@react-three/fiber", "@nuvui/react"],
+  "height": 820
+}

@@ -1,0 +1,111 @@
+@use "@nuvui/react/scss/mixins";
+
+// One column no wider than the screen, so the table scrolls inside its
+// own box and the page doesn't.
+.spare-parts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--spacing) * 6);
+  align-content: start;
+  inline-size: 100%;
+  min-block-size: 100svh;
+  padding: calc(var(--spacing) * 6) calc(var(--spacing) * 4);
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+
+  @include mixins.breakpoint("md") {
+    padding: calc(var(--spacing) * 8);
+  }
+}
+
+.spare-parts__head {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+}
+
+.spare-parts__eyebrow {
+  margin: 0;
+  color: var(--color-muted-foreground);
+  font-size: var(--text-sm);
+}
+
+.spare-parts__title {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--text-2xl--line-height);
+  letter-spacing: var(--tracking-tight);
+}
+
+// Smaller than a phone's screen, so a finger can still scroll past it.
+.spare-parts__scene {
+  --nuv-model-scene-height: min(24rem, 55svh);
+
+  @include mixins.breakpoint("lg") {
+    --nuv-model-scene-height: 28rem;
+  }
+}
+
+// Scrolls on its own on a narrow screen, and not the page. Positioned, so
+// the words read out and not drawn are inside it, and not the page's.
+.spare-parts__table {
+  position: relative;
+  overflow-x: auto;
+  border: var(--nuv-border-width, 1px) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-card);
+  color: var(--color-card-foreground);
+
+  table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+  }
+
+  th,
+  td {
+    padding: calc(var(--spacing) * 3);
+    border-block-end: var(--nuv-border-width, 1px) solid var(--color-border);
+    text-align: start;
+    white-space: nowrap;
+  }
+
+  thead th {
+    color: var(--color-muted-foreground);
+    font-weight: var(--font-weight-medium);
+  }
+
+  tbody th {
+    font-weight: var(--font-weight-medium);
+  }
+}
+
+.spare-parts__row:last-child > * {
+  border-block-end: 0;
+}
+
+.spare-parts__caption {
+  padding: calc(var(--spacing) * 3);
+  color: var(--color-muted-foreground);
+  font-size: var(--text-sm);
+  text-align: start;
+}
+
+// The part picked in the scene, marked here too.
+.spare-parts__row[aria-current="true"] {
+  background-color: var(--color-muted);
+}
+
+.spare-parts__number {
+  font-variant-numeric: tabular-nums;
+}
+
+.spare-parts__hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -2,13 +2,14 @@
 
 # 3D
 
-The @nuvui/3d package. A viewer for 3D models on react-three-fiber and three.js, for glTF, GLB and STL files, from your site or picked by the person. It needs React 19.
+The @nuvui/3d package. A viewer for a 3D model and a scene of several, on react-three-fiber and three.js, for glTF, GLB and STL files, from your site or picked by the person. It needs React 19.
 
 The 3D viewer is a package of its own, `@nuvui/3d`, since drawing a model needs an engine the core doesn't have:
 
 | Component | What it is |
 | --- | --- |
 | [ModelViewer](model-viewer.md) | A model to turn and zoom, with a pointer, a finger or the keys, from an address or from files the person picked. |
+| [ModelScene](model-scene.md) | Several models in one view, each placed where it stands, named on a tag that follows it, and picked with a press, a tap or the keys. |
 
 ```tsx
 import { ModelViewer } from "@nuvui/3d";
@@ -49,11 +50,11 @@ import "@nuvui/react/styles.css";
 import "@nuvui/3d/styles.css";
 ```
 
-Both files open with the same line naming the cascade layers, so the order you import them in doesn't decide which rule wins. The viewer's styles are also on their own, at `@nuvui/3d/css/model-viewer.css`. With that one, load `button.css` and `progress.css` from `@nuvui/react/css/` as well.
+Both files open with the same line naming the cascade layers, so the order you import them in doesn't decide which rule wins. Each component's styles are also on their own, at `@nuvui/3d/css/model-viewer.css` and `@nuvui/3d/css/model-scene.css`. With one of those, load `button.css` and `progress.css` from `@nuvui/react/css/` as well.
 
 ## It's large, so it's loaded when it's needed
 
-three, react-three-fiber and the viewer's scene, with every loader and decoder, come to about 250 kB compressed with Brotli, and three is 155 kB of that. The viewer asks for them when it first comes near the screen, and not before. Until then it makes no WebGL context, so a page of many models only draws the ones being looked at, and stays under the browser's limit on contexts. The loaders and decoders are loaded only for a model that needs them. The server sends the viewer's name, its poster, the words while it loads and its buttons, and never loads three. The rest of the package is about 8 kB.
+three, react-three-fiber and the viewer's scene, with every loader and decoder, come to about 250 kB compressed with Brotli, and three is 155 kB of that. The viewer asks for them when it first comes near the screen, and not before. Until then it makes no WebGL context, so a page of many models only draws the ones being looked at, and stays under the browser's limit on contexts. The loaders and decoders are loaded only for a model that needs them. The server sends the viewer's name, its poster, the words while it loads and its buttons, and never loads three. A scene works the same way, and its server sends the models' tags as well. The rest is about 8 kB for the viewer and 10 kB for the scene, each with the core's button and loading bar.
 
 A page with many models, such as a gallery, can show posters and put a viewer only where one is opened. The [Model library block](https://nuvui.nuvraxis.com/blocks/3d) does that.
 

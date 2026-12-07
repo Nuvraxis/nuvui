@@ -393,6 +393,10 @@ A model viewer's name is its `label`. The buttons' names, how to use the keys, w
 
 <PropsTable package="3d" component="model-viewer" file="src/core/labels.ts" name="ModelViewerLabels" />
 
+A scene's name is its `label`, and each model's is its own. Its `labels` have the viewer's words, and the name of the list of tags, how to use the keys on them, and what's said after a model that couldn't be shown:
+
+<PropsTable package="3d" component="model-scene" file="src/core/labels.ts" name="ModelSceneLabels" />
+
 ## Scheduler
 
 A calendar's or a timeline's name is the `aria-label` you give it, and an event's is its `title`, its time, its days and its resources. Dates and times are written by the browser in the component's `locale`. The words they write themselves, the buttons, the views and the timeline's scales, the preferences, what the agenda says when nothing is on, the event's popover, the question before an event is deleted, what's said as events are moved, the resources in the side panel, the popover and the timeline's rows, how an event repeats and the question of which of its occurrences a change is for, are in one prop, `labels`:

@@ -3,6 +3,7 @@
 // render on the server, this page fails to build. It isn't linked from
 // anywhere, and the e2e tests open it directly.
 
+import { ModelScene } from "@nuvui/3d/model-scene";
 import { ModelViewer } from "@nuvui/3d/model-viewer";
 import { GradientBackground } from "@nuvui/backgrounds/gradient-background";
 import { StarsBackground } from "@nuvui/backgrounds/stars-background";
@@ -689,6 +690,20 @@ export default function RscSmokePage() {
       {/* The viewer's name, words and buttons come from the server, and
           three comes once the page's script has run. */}
       <ModelViewer label="Server model" src="/docs/models/chair.glb" />
+      {/* A scene's models are plain data, which a server component can
+          pass. Its name and its tags come from the server. */}
+      <ModelScene
+        label="Server scene"
+        models={[
+          { id: "chair", src: "/docs/models/chair.glb", label: "Server chair" },
+          {
+            id: "vase",
+            src: "/docs/models/vase.glb",
+            label: "Server vase",
+            position: [0.6, 0, 0],
+          },
+        ]}
+      />
       {/* Events with string dates, which a server component can pass, in
           a time zone of its own, so the server draws the days. Given as
           defaultEvents, the calendar keeps them and they can be edited,

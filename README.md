@@ -204,6 +204,7 @@ It also has:
 - `onLoad` says what the model is made of: its size, triangles, materials, textures and volume.
 - glTF compressed with Meshopt, and KTX2 textures, once `decoders` turns them on. What it can't show, it says why in words.
 - three and react-three-fiber load when a model is first shown. The server sends the name, the poster and the buttons.
+- `ModelScene`, several models in one view, each placed by position, rotation and scale, named on a tag that follows it, and picked with a press, a tap or the keys.
 - It needs React 19, as react-three-fiber does.
 
 ### `@nuvui/scheduler`

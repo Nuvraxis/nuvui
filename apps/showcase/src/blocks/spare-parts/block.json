@@ -1,0 +1,9 @@
+{
+  "name": "spare-parts",
+  "title": "Spare parts",
+  "description": "A pump in 3D with the parts printed for it beside it, at their own size though they're made in millimeters, and a table of the parts with their codes, sizes and stock. Picking a part in the scene marks its row, and a row's button shows the part. For a maintenance or inventory app.",
+  "category": "3d",
+  "files": ["spare-parts.tsx", "spare-parts.scss"],
+  "install": ["@nuvui/3d", "three", "@react-three/fiber", "@nuvui/react"],
+  "height": 880
+}

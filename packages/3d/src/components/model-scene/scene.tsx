@@ -93,6 +93,8 @@ export interface SceneProps {
   tags: RefObject<Map<string, HTMLElement>>;
   /** Changes when a tag is added or taken away. */
   tagsKey: string;
+  /** The buttons over the scene, which a tag is kept out from under. */
+  buttons: RefObject<HTMLElement | null>;
   onApi: (api: SceneApi | null) => void;
   onModelStart: (id: string) => void;
   onModelProgress: (id: string, fraction: number | null) => void;
@@ -115,6 +117,8 @@ const pressSlop = 4;
 const glideFor = 0.45;
 // The room under a tag, between it and the top of its model, in pixels.
 const tagLift = 6;
+// The room between a tag moved out from under the buttons and the buttons.
+const tagClear = 4;
 
 const boxOf = (box: Box3): Box => ({
   min: box.min.toArray() as Vec3,
@@ -304,6 +308,7 @@ function Stage({
   selected,
   tags,
   tagsKey,
+  buttons,
   onApi,
   onModelStart,
   onModelProgress,
@@ -543,6 +548,19 @@ function Stage({
       delete tag.dataset.placed;
       tag.style.transform = "";
     };
+    // Where the buttons are, in the scene's pixels. They're drawn over the
+    // tags, so a tag under them couldn't be pressed or read.
+    const over = buttons.current?.getBoundingClientRect();
+    const scene = gl.domElement.getBoundingClientRect();
+    const fence =
+      over && over.width > 0
+        ? {
+            left: over.left - scene.left - tagClear,
+            right: over.right - scene.left + tagClear,
+            top: over.top - scene.top - tagClear,
+            bottom: over.bottom - scene.top + tagClear,
+          }
+        : null;
     for (const [id, tag] of tags.current) {
       const box = boxes.get(id);
       if (!box || !framing) {
@@ -569,9 +587,24 @@ function Stage({
         unplace(tag);
         continue;
       }
+      // Under the buttons, it's moved beside them, on the scene's side.
+      let at = x;
+      if (fence) {
+        const half = tag.offsetWidth / 2;
+        const bottom = y - tagLift;
+        const top = bottom - tag.offsetHeight;
+        if (
+          bottom > fence.top &&
+          top < fence.bottom &&
+          at + half > fence.left &&
+          at - half < fence.right
+        ) {
+          at = fence.left > width / 2 ? fence.left - half : fence.right + half;
+        }
+      }
       // A tag starts at the scene's inline start, which is its right on a
       // page that reads right to left.
-      const across = rtl ? x - width : x;
+      const across = rtl ? at - width : at;
       tag.style.transform = `translate(${across}px, ${y - tagLift}px)`;
       tag.dataset.placed = "";
     }

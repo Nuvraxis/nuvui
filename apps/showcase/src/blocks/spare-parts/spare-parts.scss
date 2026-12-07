@@ -1,7 +1,10 @@
 @use "@nuvui/react/scss/mixins";
 
+// One column no wider than the screen, so the table scrolls inside its
+// own box and the page doesn't.
 .spare-parts {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: calc(var(--spacing) * 6);
   align-content: start;
   inline-size: 100%;
@@ -43,8 +46,10 @@
   }
 }
 
-// Scrolls on its own on a narrow screen, and not the page.
+// Scrolls on its own on a narrow screen, and not the page. Positioned, so
+// the words read out and not drawn are inside it, and not the page's.
 .spare-parts__table {
+  position: relative;
   overflow-x: auto;
   border: var(--nuv-border-width, 1px) solid var(--color-border);
   border-radius: var(--radius-lg);

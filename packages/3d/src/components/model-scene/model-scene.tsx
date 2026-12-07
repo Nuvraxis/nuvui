@@ -179,6 +179,7 @@ export const ModelScene = forwardRef<HTMLDivElement, ModelSceneProps>(
     const labels = { ...englishSceneLabels, ...given };
     const root = useRef<HTMLDivElement | null>(null);
     const stage = useRef<HTMLDivElement>(null);
+    const buttons = useRef<HTMLFieldSetElement>(null);
     const tags = useRef(new Map<string, HTMLElement>());
     const descriptionId = useId();
     const keysId = useId();
@@ -558,6 +559,7 @@ export const ModelScene = forwardRef<HTMLDivElement, ModelSceneProps>(
               selected={selected}
               tags={tags}
               tagsKey={ids}
+              buttons={buttons}
               onApi={setApi}
               onModelStart={(id) =>
                 setStatus(id, { kind: "loading", progress: null })
@@ -619,6 +621,15 @@ export const ModelScene = forwardRef<HTMLDivElement, ModelSceneProps>(
                 }}
                 id={`${tagId}-${index}`}
                 role="option"
+                // Named in one piece, as words read out of hidden spans
+                // are spaced differently from one browser to the next.
+                aria-label={[
+                  model.label,
+                  model.description,
+                  unavailable ? labels.unavailable : undefined,
+                ]
+                  .filter(Boolean)
+                  .join(", ")}
                 aria-selected={isSelected}
                 aria-disabled={unavailable || undefined}
                 tabIndex={model.id === tabStop ? 0 : -1}
@@ -632,16 +643,6 @@ export const ModelScene = forwardRef<HTMLDivElement, ModelSceneProps>(
                 }}
               >
                 <span className="nuv-model-scene__tag-name">{model.label}</span>
-                {model.description && (
-                  <span className="nuv-model-scene__hidden">
-                    , {model.description}
-                  </span>
-                )}
-                {unavailable && (
-                  <span className="nuv-model-scene__hidden">
-                    , {labels.unavailable}
-                  </span>
-                )}
               </div>
             );
           })}
@@ -672,6 +673,7 @@ export const ModelScene = forwardRef<HTMLDivElement, ModelSceneProps>(
         )}
         {interactive && controls && (
           <fieldset
+            ref={buttons}
             className="nuv-model-scene__controls"
             aria-label={labels.controls}
           >

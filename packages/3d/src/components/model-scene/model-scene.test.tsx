@@ -313,6 +313,40 @@ describe.skipIf(!webgl)("loading", () => {
     );
     await expect.poll(() => onLoad.mock.calls.length).toBe(3);
   });
+
+  test("a tag the buttons would cover stands beside them, where it can be pressed", async () => {
+    await show();
+    await ready();
+    await expect
+      .poll(() => root().querySelectorAll("[data-placed]").length)
+      .toBe(3);
+    const crate = tag("Crate, A wooden crate");
+    const element = crate.element() as HTMLElement;
+    const before = element.getBoundingClientRect();
+
+    // The buttons moved onto the crate's tag, as they are when a model
+    // stands in the scene's corner.
+    const buttons = root().querySelector("fieldset") as HTMLElement;
+    const own = buttons.getBoundingClientRect();
+    const box = root().getBoundingClientRect();
+    buttons.style.margin = "0";
+    buttons.style.insetInlineEnd = `${box.right - (before.left + before.width / 2) - own.width / 2}px`;
+    buttons.style.insetBlockStart = `${before.top + before.height / 2 - box.top - own.height / 2}px`;
+    three().invalidate();
+
+    await expect
+      .poll(() => {
+        const at = element.getBoundingClientRect();
+        const over = buttons.getBoundingClientRect();
+        return at.right <= over.left || at.left >= over.right;
+      })
+      .toBe(true);
+    // At the same height, beside its model.
+    expect(element.getBoundingClientRect().top).toBeCloseTo(before.top, 0);
+    // Nothing is over it.
+    await crate.click();
+    await expect.element(crate).toHaveAttribute("aria-selected", "true");
+  });
 });
 
 describe.skipIf(!webgl)("picking", () => {

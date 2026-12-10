@@ -172,7 +172,10 @@ test("components used from a server component hydrate and work", async ({
   ).toHaveText("1 change, 1 line added, 1 removed");
   const zoom = page.getByTestId("server-image-zoom");
   await expect(zoom).toContainText("Picture from the server");
-  await zoom.getByRole("button", { name: "Zoom" }).click();
+  // From the keys: on a slow runner the diff editor above can still be
+  // growing, and a click at where the button was can land on something
+  // else.
+  await zoom.getByRole("button", { name: "Zoom" }).press("Enter");
   await expect(zoom).toHaveAttribute("data-state", "zoomed");
   await expect(zoom.locator(".nuv-image-zoom__content")).toHaveCSS(
     "scale",

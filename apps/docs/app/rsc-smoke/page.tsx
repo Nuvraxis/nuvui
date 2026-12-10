@@ -395,8 +395,9 @@ export default function RscSmokePage() {
         after={<p>After from the server</p>}
       />
       {/* As large as a picture: a line of text alone is shorter than the
-          button in the corner, which the box would cut off. */}
-      <ImageZoom data-testid="server-image-zoom" scale={3}>
+          button in the corner, which the box would cut off. Only its button
+          zooms it, so where the steps before left the mouse can't. */}
+      <ImageZoom data-testid="server-image-zoom" scale={3} hover={false}>
         <div style={{ inlineSize: 240, blockSize: 120 }}>
           <p>Picture from the server</p>
         </div>

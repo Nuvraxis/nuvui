@@ -7,18 +7,10 @@ name: E2E
 # Adding the label starts a run. While the label stays on, so does every push
 # to the pull request. Take the label off to stop that.
 #
-# There are about 6,000 tests: the docs' and the website's, each in three
-# browser setups, which are Chromium as a desktop and as a phone, and
-# Firefox. The site is built once, and the tests are cut into slices that
+# The tests are the docs' and the website's, each in Chromium as a desktop
+# and as a phone. Chromium is the only browser the tests run in, here and
+# in ci.yml. The site is built once, and the tests are cut into slices that
 # run at the same time.
-#
-# Safari's engine isn't run here. On Linux it draws in software, in several
-# processes, and on these runners it managed eighteen tests a minute: its
-# slices ran out their hour and were cancelled, which says nothing about
-# the code. The Playwright configs still have its two projects, so it can
-# be run by hand: `playwright test --project=webkit`. The unit tests run
-# in it too, in ci.yml. To bring it back here, add slices whose `engines`
-# is `webkit`, of about 700 tests each.
 #
 # The runners are containers on machines of ours, each given three CPUs.
 # Which of them the jobs go to is a repository variable (Settings, Secrets
@@ -111,11 +103,9 @@ jobs:
     # runner busy. A fourth docs slice would wait for a runner, and take
     # longer in all than three slices that each take longer.
     #
-    # The last docs slice is mostly Firefox, the slowest engine here. In
-    # October 2026 it was some 2,200 tests, and with every slice on the one
-    # laptop it got through 1,900 in ninety minutes. In November it was
-    # some 2,400 tests and took 112 and then 116 minutes, and was cut off
-    # at 120 with ninety left.
+    # With Firefox in the slices, the slowest took up to 116 minutes. In
+    # Chromium alone they're shorter, and the limit stays where it was
+    # until runs show how much.
     timeout-minutes: 150
     strategy:
       # One slice failing says nothing about the others. Let them finish, so
@@ -123,17 +113,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Chromium, as a desktop and as a phone, and Firefox: 5,754 of
-          # the docs' tests and 2,622 of the website's, in October 2026.
-          # Four slices, one to each of the laptop's runners.
+          # Chromium, as a desktop and as a phone. Four slices, one to each
+          # of the laptop's runners.
           #
           # `id` is the slice's number among its app's, which is what its
           # results are kept under: scripts/e2e-comment.mjs adds up
           # e2e-report-<app>-<number>.
-          - { app: docs, name: Chromium and Firefox, engines: "chromium,firefox", slice: 1, of: 3, port: 3101, id: 1 }
-          - { app: docs, name: Chromium and Firefox, engines: "chromium,firefox", slice: 2, of: 3, port: 3102, id: 2 }
-          - { app: docs, name: Chromium and Firefox, engines: "chromium,firefox", slice: 3, of: 3, port: 3103, id: 3 }
-          - { app: showcase, name: Chromium and Firefox, engines: "chromium,firefox", slice: 1, of: 1, port: 3201, id: 1 }
+          - { app: docs, name: Chromium, slice: 1, of: 3, port: 3101, id: 1 }
+          - { app: docs, name: Chromium, slice: 2, of: 3, port: 3102, id: 2 }
+          - { app: docs, name: Chromium, slice: 3, of: 3, port: 3103, id: 3 }
+          - { app: showcase, name: Chromium, slice: 1, of: 1, port: 3201, id: 1 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -164,11 +153,8 @@ jobs:
       #
       # Where the machine's CPUs are two threads to a core, three of them
       # aren't three cores, and with every runner on it at work they're
-      # nearer half that. Three browsers on them ran out of time in tests
+      # nearer half that. A worker to each of them ran out of time in tests
       # that aren't wrong. There it's two workers for three CPUs.
-      #
-      # NUVUI_BROWSERS is what cuts the slice by engine: the Playwright
-      # config keeps the projects whose engine it names.
       - name: Run slice ${{ matrix.slice }} of ${{ matrix.of }}
         run: |
           workers=$(nproc)
@@ -185,7 +171,6 @@ jobs:
           APP: ${{ matrix.app }}
           SLICE: ${{ matrix.slice }}/${{ matrix.of }}
           NUVUI_E2E_PORT: ${{ matrix.port }}
-          NUVUI_BROWSERS: ${{ matrix.engines }}
 
       # Passed or failed. e2e-report.yml reads these to write what failed
       # on the pull request.

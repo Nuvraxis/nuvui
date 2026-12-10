@@ -295,7 +295,7 @@ A screen reader builds what it says from four things the browser works out for e
 
 The asterisk isn't in the name. It's hidden from screen readers, because "required" already comes from the control.
 
-The library's tests check these values in Chromium, Firefox and WebKit. How they're worded, and in what order, differs from one screen reader to the next, and that hasn't been tested with each of them. Try your own forms with the screen readers your users have.
+The library's tests check these values in Chromium. How they're worded, and in what order, differs from one screen reader to the next, and that hasn't been tested with each of them. Try your own forms with the screen readers your users have.
 
 Two more things decide whether someone who can't see the form finds the errors.
 

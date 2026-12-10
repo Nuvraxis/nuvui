@@ -5,7 +5,10 @@
     "types": ["node"],
     // tools.ts names the files it imports, because the ask service's tests
     // run it as it is with node --test, which finds nothing by a bare name.
-    "allowImportingTsExtensions": true
+    "allowImportingTsExtensions": true,
+    // Nest's decorators are the earlier, experimental kind. Its providers
+    // name what they inject, so no type metadata is needed.
+    "experimentalDecorators": true
   },
   "include": ["src", "*.config.ts", "../showcase/src/lib/charts.ts"]
 }

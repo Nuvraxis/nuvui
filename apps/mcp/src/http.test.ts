@@ -1,51 +1,31 @@
-import { createServer as createNetServer } from "node:net";
 import { fileURLToPath } from "node:url";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import {
+  Client,
+  StreamableHTTPClientTransport,
+} from "@modelcontextprotocol/client";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { createLimiter } from "./limit";
-import { createServer } from "./server";
+import { createHttpServer } from "./server";
 import { readSources } from "./sources";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 
-// A port nothing is listening on.
-const freePort = () =>
-  new Promise<number>((resolve, reject) => {
-    const probe = createNetServer();
-    probe.once("error", reject);
-    probe.listen(0, () => {
-      const address = probe.address();
-      probe.close(() =>
-        resolve(typeof address === "object" && address ? address.port : 0),
-      );
-    });
-  });
-
 let port = 0;
-let server: ReturnType<typeof createServer>;
+let app: Awaited<ReturnType<typeof createHttpServer>>;
 
 beforeAll(async () => {
-  port = await freePort();
-  server = createServer(readSources(root), {
-    authenticate: createLimiter({ perMinute: 20, trustedProxies: 0 }),
+  app = await createHttpServer(readSources(root), {
+    limit: createLimiter({ perMinute: 20, trustedProxies: 0 }),
   });
-  await server.start({
-    transportType: "httpStream",
-    // An address and not "localhost", which can be the IPv6 one to the
-    // server and the IPv4 one to fetch.
-    httpStream: {
-      port,
-      host: "127.0.0.1",
-      endpoint: "/mcp",
-      stateless: true,
-      cors: true,
-    },
-  });
+  // An address and not "localhost", which can be the IPv6 one to the
+  // server and the IPv4 one to fetch. Port 0 is any free one.
+  await app.listen(0, "127.0.0.1");
+  const address = app.getHttpServer().address();
+  port = typeof address === "object" && address ? address.port : 0;
 });
 
 afterAll(async () => {
-  await server.stop();
+  await app.close();
 });
 
 const url = (path: string) => `http://127.0.0.1:${port}${path}`;

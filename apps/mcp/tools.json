@@ -3,6 +3,7 @@
     "name": "get_block",
     "description": "A block's files in full, the packages they need, and the command that adds it to a project.",
     "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
       "properties": {
         "name": {
@@ -22,9 +23,7 @@
       },
       "required": [
         "name"
-      ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "additionalProperties": false
+      ]
     },
     "annotations": {
       "title": "Read a block",
@@ -37,6 +36,7 @@
     "name": "get_changes",
     "description": "What each @nuvui/* package added and changed after the versions a project has, from the packages' changelogs, newest first, and what's in the docs but in no release yet. Pass the @nuvui/* entries of the project's package.json. Without them: the latest version of each package.",
     "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
       "properties": {
         "installed": {
@@ -145,12 +145,9 @@
               "maxLength": 40,
               "pattern": "^(?:\\^|~|>=|=)?v?\\d+(?:\\.(?:\\d+|x|\\*)){0,2}(?:-[0-9A-Za-z.-]+)?$"
             }
-          },
-          "additionalProperties": false
+          }
         }
-      },
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "additionalProperties": false
+      }
     },
     "annotations": {
       "title": "What changed since a version",
@@ -163,6 +160,7 @@
     "name": "get_chart",
     "description": "A chart's file in full, such as bar/stacked, from list_charts.",
     "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
       "properties": {
         "name": {
@@ -175,9 +173,7 @@
       },
       "required": [
         "name"
-      ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "additionalProperties": false
+      ]
     },
     "annotations": {
       "title": "Read a chart",
@@ -190,6 +186,7 @@
     "name": "get_page",
     "description": "One page of the reference, as Markdown: a component's parts, props, examples, CSS variables, classes and accessibility, or a guide. Takes a page's id from list_components, list_guides or search_docs, or a component's name, such as Compare or DataTable. A section gives only that part of the page, such as Props or CSS variables.",
     "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
       "properties": {
         "page": {
@@ -214,9 +211,7 @@
       },
       "required": [
         "page"
-      ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "additionalProperties": false
+      ]
     },
     "annotations": {
       "title": "Read a page of the docs",
@@ -229,6 +224,7 @@
     "name": "get_rules",
     "description": "Start here. Without a topic: the versions these docs describe, what to know before writing code with nuvui, the packages, the rules in a line each, and which component meets which need. With a topic: that rule in full, with wrong and right code.",
     "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
       "properties": {
         "topic": {
@@ -251,9 +247,7 @@
           "maxLength": 40,
           "pattern": "^(?:\\^|~|>=|=)?v?\\d+(?:\\.(?:\\d+|x|\\*)){0,2}(?:-[0-9A-Za-z.-]+)?$"
         }
-      },
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "additionalProperties": false
+      }
     },
     "annotations": {
       "title": "Rules for using nuvui",
@@ -266,6 +260,7 @@
     "name": "get_tokens",
     "description": "The design tokens as CSS custom properties, for your own CSS: var(--color-primary), never a color written out. A prefix gives only those, such as --color-, --radius- or --text-.",
     "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
       "properties": {
         "prefix": {
@@ -280,9 +275,7 @@
           "maxLength": 40,
           "pattern": "^(?:\\^|~|>=|=)?v?\\d+(?:\\.(?:\\d+|x|\\*)){0,2}(?:-[0-9A-Za-z.-]+)?$"
         }
-      },
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "additionalProperties": false
+      }
     },
     "annotations": {
       "title": "Read the design tokens",
@@ -295,6 +288,7 @@
     "name": "list_blocks",
     "description": "Blocks are screens and parts of apps built from the components, such as a sign-in screen, a dashboard or a pricing table, each a TSX file and an SCSS file to copy and change. Look here before building a screen from nothing.",
     "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
       "properties": {
         "category": {
@@ -309,9 +303,7 @@
           "maxLength": 40,
           "pattern": "^(?:\\^|~|>=|=)?v?\\d+(?:\\.(?:\\d+|x|\\*)){0,2}(?:-[0-9A-Za-z.-]+)?$"
         }
-      },
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "additionalProperties": false
+      }
     },
     "annotations": {
       "title": "List the blocks",
@@ -324,6 +316,7 @@
     "name": "list_charts",
     "description": "Charts built with @nuvui/charts on Recharts, each one file to copy: area, bar, line, pie, radar, radial, scatter and more.",
     "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
       "properties": {
         "family": {
@@ -331,9 +324,7 @@
           "type": "string",
           "maxLength": 40
         }
-      },
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "additionalProperties": false
+      }
     },
     "annotations": {
       "title": "List the charts",
@@ -346,6 +337,7 @@
     "name": "list_components",
     "description": "Every component page, by package, with what each is for in a line. Pass a package to see only its pages.",
     "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
       "properties": {
         "package": {
@@ -360,9 +352,7 @@
           "maxLength": 40,
           "pattern": "^(?:\\^|~|>=|=)?v?\\d+(?:\\.(?:\\d+|x|\\*)){0,2}(?:-[0-9A-Za-z.-]+)?$"
         }
-      },
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "additionalProperties": false
+      }
     },
     "annotations": {
       "title": "List the components",
@@ -375,6 +365,7 @@
     "name": "list_guides",
     "description": "The pages that aren't about one component: getting started, theming, Tailwind, SCSS, forms, right to left, translation, the Content Security Policy, support, and recipes for whole screens.",
     "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
       "properties": {
         "version": {
@@ -384,9 +375,7 @@
           "maxLength": 40,
           "pattern": "^(?:\\^|~|>=|=)?v?\\d+(?:\\.(?:\\d+|x|\\*)){0,2}(?:-[0-9A-Za-z.-]+)?$"
         }
-      },
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "additionalProperties": false
+      }
     },
     "annotations": {
       "title": "List the guides",
@@ -399,6 +388,7 @@
     "name": "search_docs",
     "description": "Finds the sections of the reference that best answer a question or a few words, such as 'sortable table', 'dark mode' or 'error message on a field'. Each result names its page and section, for get_page.",
     "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
       "properties": {
         "query": {
@@ -422,9 +412,7 @@
       },
       "required": [
         "query"
-      ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "additionalProperties": false
+      ]
     },
     "annotations": {
       "title": "Search the docs",

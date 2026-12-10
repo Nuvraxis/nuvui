@@ -23,9 +23,8 @@ export default mergeConfig(
   {
     test: {
       // A CI runner has no graphics card, so WebGL is drawn on its two
-      // cores while three browsers share them. There the first model a
-      // test loads has taken 12 seconds in WebKit and more than Vitest's
-      // 15 in Chromium. A test gets longer than the 45 seconds it waits
+      // cores. There the first model a test loads has taken more than
+      // Vitest's 15 seconds in Chromium. A test gets longer than the 45 seconds it waits
       // for a model, so a slow load fails by that wait and says so.
       testTimeout: 60_000,
     },

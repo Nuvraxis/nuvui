@@ -1,4 +1,4 @@
-import type { IncomingMessage } from "node:http";
+import type { IncomingMessage, ServerResponse } from "node:http";
 
 export interface LimitOptions {
   /** How many requests one caller may make in a minute. */
@@ -35,9 +35,10 @@ export function callerOf(request: IncomingMessage, trustedProxies: number) {
 }
 
 /**
- * Counts each caller's requests in the current minute, and refuses the
- * ones over the limit with a 429. It's per process: with several replicas,
- * a caller's limit is this times their number.
+ * Counts each caller's requests in the current minute. For one over the
+ * limit, it says how many seconds are left in the caller's minute, and for
+ * the rest, null. It's per process: with several replicas, a caller's limit
+ * is this times their number.
  */
 export function createLimiter({
   perMinute,
@@ -47,7 +48,7 @@ export function createLimiter({
 }: LimitOptions) {
   const windows = new Map<string, { start: number; count: number }>();
 
-  return async (request: IncomingMessage) => {
+  return (request: IncomingMessage): number | null => {
     const time = now();
     // A caller seen once is forgotten when its minute is over.
     if (windows.size > 10_000) {
@@ -64,31 +65,42 @@ export function createLimiter({
     }
     window.count += 1;
 
-    if (window.count > perMinute) {
-      onLimited?.();
-      const wait = Math.max(
-        1,
-        Math.ceil((window.start + minute - time) / 1000),
-      );
-      throw new Response(
-        JSON.stringify({
-          jsonrpc: "2.0",
-          id: null,
-          error: {
-            code: -32000,
-            message: `Too many requests. Try again in ${wait} seconds.`,
-          },
-        }),
-        {
-          status: 429,
-          headers: {
-            "Content-Type": "application/json",
-            "Retry-After": String(wait),
-          },
-        },
-      );
+    if (window.count <= perMinute) return null;
+    onLimited?.();
+    return Math.max(1, Math.ceil((window.start + minute - time) / 1000));
+  };
+}
+
+export type Limiter = ReturnType<typeof createLimiter>;
+
+/**
+ * Middleware that refuses a request over the limit with a 429, a
+ * `Retry-After` and a JSON-RPC error that says when to come back.
+ */
+export function limitRequests(limit: Limiter) {
+  return (
+    request: IncomingMessage,
+    response: ServerResponse,
+    next: () => void,
+  ) => {
+    const wait = limit(request);
+    if (wait === null) {
+      next();
+      return;
     }
-    // What FastMCP keeps as the session's sign-in. There's none to keep.
-    return {};
+    response.writeHead(429, {
+      "Content-Type": "application/json",
+      "Retry-After": String(wait),
+    });
+    response.end(
+      JSON.stringify({
+        jsonrpc: "2.0",
+        id: null,
+        error: {
+          code: -32000,
+          message: `Too many requests. Try again in ${wait} seconds.`,
+        },
+      }),
+    );
   };
 }

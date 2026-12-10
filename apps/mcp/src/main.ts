@@ -1,7 +1,7 @@
 import { loadData, loadSnapshots } from "./data";
 import { createLimiter } from "./limit";
 import { createCounts } from "./metrics";
-import { createServer } from "./server";
+import { createHttpServer, serveStdio } from "./server";
 
 // A whole number from the environment, or the default when it isn't set.
 function whole(name: string, fallback: number, min: number) {
@@ -21,9 +21,7 @@ const snapshots = loadSnapshots();
 
 if (process.argv.includes("--stdio")) {
   // On one machine, for one agent: nothing to limit and nothing to count.
-  // Standard output is the protocol's, so nothing else is written to it.
-  const server = createServer(data, { snapshots });
-  await server.start({ transportType: "stdio" });
+  await serveStdio(data, { snapshots });
 } else {
   const endpoint = process.env.OTLP_ENDPOINT?.trim();
   const counts = endpoint
@@ -37,36 +35,26 @@ if (process.argv.includes("--stdio")) {
       })
     : undefined;
 
-  const server = createServer(data, {
+  const app = await createHttpServer(data, {
     snapshots,
     record: counts?.call,
-    authenticate: createLimiter({
+    limit: createLimiter({
       perMinute: whole("RATE_LIMIT_PER_MINUTE", 120, 1),
       trustedProxies: whole("TRUSTED_PROXIES", 0, 0),
       onLimited: counts?.limited,
     }),
   });
-
-  await server.start({
-    transportType: "httpStream",
-    httpStream: {
-      port: whole("PORT", 8080, 1),
-      // FastMCP listens on localhost unless told otherwise, which nothing
-      // outside a container can reach.
-      host: process.env.HOST?.trim() || "0.0.0.0",
-      endpoint: "/mcp",
-      // Every tool only reads, so no request needs one before it. Any
-      // replica can answer any request, with nothing kept between them.
-      stateless: true,
-      // Everything it serves is public, and it takes no credentials.
-      cors: true,
-    },
-  });
+  // Every address, and not only localhost, which nothing outside a
+  // container can reach.
+  await app.listen(
+    whole("PORT", 8080, 1),
+    process.env.HOST?.trim() || "0.0.0.0",
+  );
 
   // Kubernetes sends this before it stops a pod. What's being answered is
   // finished, and the last counts are sent.
   const stop = async () => {
-    await server.stop();
+    await app.close();
     await counts?.stop();
     process.exit(0);
   };

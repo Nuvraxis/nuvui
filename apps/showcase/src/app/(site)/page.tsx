@@ -44,7 +44,7 @@ const specification = [
   },
   {
     name: "Browsers",
-    text: "Tested in Chromium, Firefox and WebKit.",
+    text: "Tested in Chromium, on a desktop and at a phone's size.",
   },
   {
     name: "Checks",

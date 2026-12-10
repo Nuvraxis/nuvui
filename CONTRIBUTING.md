@@ -13,7 +13,7 @@ pnpm install
 pnpm playwright:install   # downloads the browsers the tests run in
 ```
 
-The second command is needed once, and again whenever Playwright is upgraded. Without it, `pnpm test` fails because there's no browser to run in. It downloads Chromium, Firefox and WebKit.
+The second command is needed once, and again whenever Playwright is upgraded. Without it, `pnpm test` fails because there's no browser to run in. It downloads Chromium, the one browser the tests run in.
 
 ## Commands
 
@@ -25,9 +25,9 @@ Run these from the repository root.
 | `pnpm lint` | Biome for TypeScript and JSON, Stylelint for SCSS. |
 | `pnpm lint:fix` | Lets Biome fix what it can, formatting included. |
 | `pnpm typecheck` | TypeScript, in every workspace. |
-| `pnpm test` | The component tests of every package in Chromium, Firefox and WebKit, and the theme generator's tests. About fourteen minutes. |
+| `pnpm test` | The component tests of every package in Chromium, and the theme generator's tests. |
 | `pnpm build` | Builds the theme generator and the packages, checks the result, then builds the docs and the website. `apps/showcase/out` is then the whole site: the website, with the docs copied in under `/docs`. |
-| `pnpm test:e2e` | Builds first, then runs Playwright against the exported site, in five browser setups. The docs' tests run against the docs alone, and the website's against the two together. The two suites run one after the other: each already uses every core, and together they starve each other into timeouts. |
+| `pnpm test:e2e` | Builds first, then runs Playwright against the exported site, in Chromium as a desktop and as a phone. The docs' tests run against the docs alone, and the website's against the two together. The two suites run one after the other: each already uses every core, and together they starve each other into timeouts. |
 | `pnpm size` | Builds first, then checks each entry point against its size budget. |
 | `pnpm check:package` | Checks what each package would publish: its `exports` map and its types. Run `pnpm build` first. |
 | `pnpm check:licenses` | Fails on a dependency whose license isn't on the lists in `scripts/check-licenses.mjs`: a short one for what the published packages depend on, and a longer one for the tools. |
@@ -44,24 +44,15 @@ To run part of a suite:
 pnpm --filter @nuvui/react exec vitest run src/components/dialog
 pnpm --filter @nuvui/react test:watch
 
-# One browser, which is much quicker while you're working on something.
-# Set the variable the way your shell does it. This is a POSIX shell.
-NUVUI_BROWSERS=chromium pnpm --filter @nuvui/react exec vitest run
-
-# The same for an add-on package
-NUVUI_BROWSERS=chromium pnpm --filter @nuvui/date-picker exec vitest run
-
-# The end-to-end tests in Chrome only, on a desktop and on a phone. That's
-# two of the five setups, and well under half the time. Run all five before
-# a pull request, which is what CI does.
-NUVUI_BROWSERS=chromium pnpm test:e2e
+# An add-on package's tests
+pnpm --filter @nuvui/date-picker exec vitest run
 
 # One end-to-end file. It tests the files in apps/docs/out, so build first.
 pnpm build
 pnpm --filter @nuvui/docs exec playwright test e2e/overlays.spec.ts
 
-# The same in one browser setup: desktop, mobile, firefox, webkit or mobile-webkit
-pnpm --filter @nuvui/docs exec playwright test --project=firefox
+# The same in one browser setup: desktop or mobile
+pnpm --filter @nuvui/docs exec playwright test --project=mobile
 ```
 
 ## Layout
@@ -159,7 +150,7 @@ apps/showcase                 the website (Next.js, SCSS and the library's token
   src/styles/                 its own styles, BEM with the prefix "site"
   scripts/add-docs.mjs        copies the built docs into its export, under /docs
   e2e/                        Playwright tests, of its pages and of where the two apps meet
-apps/mcp                      the MCP server (FastMCP), answering from the skill and the blocks (private)
+apps/mcp                      the MCP server (NestJS), answering from the skill and the blocks (private)
   src/sources.ts              reads its data from the repository when it's built
   src/tools.ts                its tools, which the ask service gives its model too
   src/server.ts               the server they're offered from
@@ -241,14 +232,14 @@ Button is the smallest example to copy from, and Dialog the fullest.
    - a `@use` line in `packages/ui/src/styles/index.scss`
    - a size budget in `packages/ui/.size-limit.json`. Run `pnpm size` to see what the entry weighs, and set the limit about a tenth above it.
 
-4. **Write the tests.** They run in Chromium, Firefox and WebKit with the real styles loaded, so they can measure things. A component needs:
+4. **Write the tests.** They run in Chromium with the real styles loaded, so they can measure things. A component needs:
    - rendering, and every prop the library adds
    - keyboard behavior
    - an axe check in every theme. `themes` in `test/themed.tsx` lists them: the default and each preset, in light and dark. Run the check with `describe.each(themes)`. Render the library's `Button` wherever the example needs a button. A bare `<button>` has the browser's colors, which nothing here controls.
    - a visible focus ring
    - the denser size with a mouse, and an entry in `test/density.test.tsx` if density changes it
    - the 44 pixel size on a touch screen, in `test/touch.test.tsx`. That file runs in a browser context of its own that reports a touch screen, because a page can't be switched between touch and mouse and back in a way that works on every system.
-   - forced colors, in `test/forced-colors.test.tsx`. WebKit has no forced-colors mode, and that file skips itself there.
+   - forced colors, in `test/forced-colors.test.tsx`.
    - no animation under reduced motion, if it animates
 
 5. **Write the docs page** at `apps/docs/content/docs/components/<name>.mdx`, and add it to `meta.json` in the same folder. Follow the sections of an existing page in the same order: Install, Import, Parts (if it has several), Try it, Props, the component's own sections, Accessibility, CSS variables, Classes, Server components, Do and don't.
@@ -422,7 +413,9 @@ Keep a pull request to one change. A fix and an unrelated cleanup are easier to 
 
 ### The MCP server
 
-`apps/mcp` is a server a coding agent asks about the library while it works, over the Model Context Protocol, on [FastMCP](https://github.com/punkpeye/fastmcp). The [docs page](https://nuvui.nuvraxis.com/docs/mcp) says how people add it. Every tool only reads.
+`apps/mcp` is a server a coding agent asks about the library while it works, over the Model Context Protocol, on NestJS with [@nestjs/mcp](https://github.com/nestjs/mcp). The [docs page](https://nuvui.nuvraxis.com/docs/mcp) says how people add it. Every tool only reads.
+
+Its tools are made in `src/tools.ts`, from the data, and `src/server.ts` registers them with `McpRegistry.register()` rather than as decorated methods: some of their parameters list what's in the data, which isn't known until the server starts. Nest's decorators are the experimental kind, so `experimentalDecorators` is on in its `tsconfig.json`, and Biome reads decorators on parameters in `apps/mcp/src`. A provider names what it injects with `@Inject()`, since nothing emits the types for Nest to read.
 
 It answers from the agent skill, `skills/nuvui`, and from the website's blocks and charts, so there's one way of turning a docs page into text. `pnpm build` reads them into `apps/mcp/dist/data.json`, which the server loads when it starts. A change to the docs reaches it through `pnpm skill`, as it reaches the skill. `apps/mcp/turbo.json` names those files as inputs of its build, since they're outside the package.
 
@@ -463,7 +456,7 @@ What it reads from its environment, all optional:
 | `OTLP_ENDPOINT` | Where to send the counts, without `/v1/metrics`, as a full address, such as the collector's service in the cluster. Unset means nothing is sent. |
 | `SERVICE_VERSION` | What to call the build in the counts. The image is built with the commit. |
 
-It's meant to be reached at `/mcp` on the site's own address, with the ingress sending that path to the server's own deployment and nothing else to it. Route `/mcp` alone: FastMCP also answers an older transport at `/sse`, and the limit doesn't run there. `/healthz` is for the liveness and readiness probes, and isn't for the internet either. The server keeps nothing between requests, so any replica can answer any of them, and none needs sticky sessions. It writes nothing, and runs with a read-only root filesystem as user 1000.
+It's meant to be reached at `/mcp` on the site's own address, with the ingress sending that path to the server's own deployment and nothing else to it. Route `/mcp` alone. `/healthz` is for the liveness and readiness probes, and isn't for the internet either. It answers clients of the 2026-07-28 revision of the protocol and those of 2025 alike, each request on its own. The server keeps nothing between requests, so any replica can answer any of them, and none needs sticky sessions. It writes nothing, and runs with a read-only root filesystem as user 1000.
 
 The counts are sums over OTLP/HTTP in JSON, sent each minute, under the service name `nuvui-mcp`: `mcp.tool.calls`, with the tool as `mcp.tool` and how the call ended as `mcp.outcome` (`ok`, `not_found` or `error`), and `mcp.requests.limited`. Nothing in them says who asked or what they asked for. `apps/otel-collector.example.yaml` takes them as it takes the site's.
 

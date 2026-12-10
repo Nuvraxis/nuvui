@@ -31,7 +31,7 @@ React components for enterprise applications: the data tables, forms, charts, ma
 - **Restyled through CSS custom properties**, named after Tailwind v4's theme variables. Class names follow BEM with a `nuv-` prefix.
 - **Light and dark themes, five presets and three densities**, all from design tokens that ship as CSS and as SCSS source.
 - **A core package and thirteen add-ons.** The parts that need a library of their own, such as tables, charts and maps, are separate packages, so an app carries only what it uses.
-- **Tested in Chromium, Firefox and WebKit**, for keyboard behavior, touch sizes and accessibility in light, dark and forced colors, with axe in every theme.
+- **Tested in Chromium**, for keyboard behavior, touch sizes and accessibility in light, dark and forced colors, with axe in every theme.
 
 ## Quick start
 
@@ -287,11 +287,11 @@ None of these check what the agent wrote. Run your lint and typecheck, and look 
 
 ## Accessibility and testing
 
-- **Component tests** run in Chromium, Firefox and WebKit through Vitest's browser mode, with Playwright driving the browsers. They cover rendering, keyboard behavior, touch target sizes, and accessibility in light, dark and forced colors. jsdom isn't used, because it has no layout engine and can't check focus rings, touch sizes or contrast.
+- **Component tests** run in Chromium through Vitest's browser mode, with Playwright driving the browsers. They cover rendering, keyboard behavior, touch target sizes, and accessibility in light, dark and forced colors. jsdom isn't used, because it has no layout engine and can't check focus rings, touch sizes or contrast.
 - **Axe runs once for every theme** the package ships: the default and each preset, in light and in dark.
-- **End-to-end tests** run the built website and docs in Playwright, in Chromium as a desktop and as a phone, and in Firefox. The WebKit setups are in the Playwright configs to run by hand; on our CI runners they were too slow to finish.
+- **End-to-end tests** run the built website and docs in Playwright, in Chromium as a desktop and as a phone.
 - **Consumer tests** pack the packages and install them into four small apps the way a stranger would: one with Vite, one with Next.js, one on React 18.2, and one with `@nuvui/3d` on the oldest three it accepts, opened in a browser.
-- **Not yet done:** a check of every component with a screen reader by a person, and testing in Safari itself. WebKit as Playwright ships it is close to Safari, and isn't Safari.
+- **Not yet done:** a check of every component with a screen reader by a person, and tests in Firefox and Safari. The styles are written for them, as the browsers below say, and no test runs in them.
 
 ## Support
 

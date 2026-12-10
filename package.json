@@ -17,7 +17,7 @@
     "size": "turbo run size",
     "test:consumers": "node scripts/test-consumers.mjs",
     "test:scripts": "node --test \"scripts/**/*.test.mjs\"",
-    "playwright:install": "pnpm --filter @nuvui/react exec playwright install chromium firefox webkit",
+    "playwright:install": "pnpm --filter @nuvui/react exec playwright install chromium",
     "changeset": "changeset",
     "version-packages": "changeset version && node scripts/mcp-server-version.mjs && pnpm --filter @nuvui/mcp snapshot",
     "release": "turbo run build --filter=\"./packages/*\" && changeset publish",

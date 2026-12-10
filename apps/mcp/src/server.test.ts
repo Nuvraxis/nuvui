@@ -1,9 +1,11 @@
 import { fileURLToPath } from "node:url";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import type { Client } from "@modelcontextprotocol/client";
+import type { INestApplicationContext } from "@nestjs/common";
+import { NestFactory } from "@nestjs/core";
+import { connectMcpClient } from "@nestjs/mcp/testing";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import type { Data, Docs, Snapshots } from "./data";
-import { createServer, type Outcome, tokensStartingWith } from "./server";
+import { NuvuiModule, type Outcome, tokensStartingWith } from "./server";
 import { readSources } from "./sources";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
@@ -31,24 +33,25 @@ const body = (text: string) => text.replace(/^> .*\n\n/, "");
 const first = (text: string) => text.split("\n")[0];
 
 const clients: Client[] = [];
+const apps: INestApplicationContext[] = [];
 afterEach(async () => {
   await Promise.all(clients.splice(0).map((client) => client.close()));
+  await Promise.all(apps.splice(0).map((app) => app.close()));
 });
 
-// The server, and a client talking to it in the same process.
+// The server, and a client talking to it in the same process, through the
+// handler its HTTP endpoint uses.
 async function connect(
   record?: (tool: string, outcome: Outcome) => void,
   served: Data = data,
   kept: Snapshots = snapshots,
 ) {
-  const server = createServer(served, { record, snapshots: kept });
-  const [clientTransport, serverTransport] =
-    InMemoryTransport.createLinkedPair();
-  const client = new Client({ name: "test", version: "0.0.0" });
-  await Promise.all([
-    server.connect(serverTransport),
-    client.connect(clientTransport),
-  ]);
+  const app = await NestFactory.createApplicationContext(
+    NuvuiModule.forRoot(served, { record, snapshots: kept }),
+    { logger: false },
+  );
+  apps.push(app);
+  const client = await connectMcpClient(app);
   clients.push(client);
   return client;
 }
@@ -64,6 +67,19 @@ async function call(
     error: result.isError === true,
     text: content.map((part) => part.text).join(""),
   };
+}
+
+// Arguments the schema doesn't allow: the call is answered with an error,
+// before the tool runs, that says what was wrong.
+async function refused(
+  answer: ReturnType<typeof call>,
+  why: RegExp,
+  label?: string,
+) {
+  const { error, text } = await answer;
+  expect(error, label).toBe(true);
+  expect(text, label).toMatch(/validation/);
+  expect(text, label).toMatch(why);
 }
 
 describe("the server", () => {
@@ -135,9 +151,7 @@ describe("get_rules", () => {
   test("a topic that isn't one is refused before it's looked up", async () => {
     const client = await connect();
 
-    await expect(call(client, "get_rules", { topic: "nope" })).rejects.toThrow(
-      /topic/,
-    );
+    await refused(call(client, "get_rules", { topic: "nope" }), /topic/);
   });
 });
 
@@ -202,9 +216,7 @@ describe("get_page", () => {
       "",
       "a".repeat(101),
     ]) {
-      await expect(call(client, "get_page", { page }), page).rejects.toThrow(
-        /validation/,
-      );
+      await refused(call(client, "get_page", { page }), /validation/, page);
     }
   });
 });
@@ -336,9 +348,7 @@ describe("get_tokens", () => {
     expect((await call(client, "get_tokens", { prefix: "nope-" })).error).toBe(
       true,
     );
-    await expect(call(client, "get_tokens", { prefix: "}{" })).rejects.toThrow(
-      /validation/,
-    );
+    await refused(call(client, "get_tokens", { prefix: "}{" }), /validation/);
   });
 });
 
@@ -555,10 +565,11 @@ describe("versions", () => {
       "1.2.3.4",
       "a".repeat(41),
     ]) {
-      await expect(
+      await refused(
         call(client, "get_page", { page: "compare", version }),
+        /version/,
         version,
-      ).rejects.toThrow(/validation/);
+      );
     }
   });
 });
@@ -631,11 +642,12 @@ describe("get_changes", () => {
   });
 
   test("a version that isn't one is refused", async () => {
-    await expect(
+    await refused(
       call(await connect(), "get_changes", {
         installed: { "@nuvui/react": "latest" },
       }),
-    ).rejects.toThrow(/validation/);
+      /@nuvui\/react/,
+    );
   });
 });
 

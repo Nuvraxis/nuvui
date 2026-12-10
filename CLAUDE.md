@@ -24,15 +24,15 @@ From the root. The full table is in [Commands](CONTRIBUTING.md#commands).
 | `pnpm dev` | The website at http://localhost:3001, with the docs under `/docs` |
 | `pnpm lint` / `pnpm lint:fix` | Biome for TypeScript and JSON, Stylelint for SCSS |
 | `pnpm typecheck` | Every workspace |
-| `pnpm test` | Every package's tests, in Chromium, Firefox and WebKit |
+| `pnpm test` | Every package's tests, in Chromium |
 | `pnpm test:scripts` | The tests of the scripts in `scripts/`, with no browser |
 | `pnpm build` | The packages, then the docs and the website |
 | `pnpm skill` / `pnpm check:skill` | Writes the agent skill from the docs, or checks it isn't behind |
 
-While working on one thing, run one package in one browser:
+While working on one thing, run one package's tests:
 
 ```sh
-NUVUI_BROWSERS=chromium pnpm --filter @nuvui/react exec vitest run src/components/dialog
+pnpm --filter @nuvui/react exec vitest run src/components/dialog
 ```
 
 ## How the library is built
@@ -61,13 +61,11 @@ SCSS, checked by Stylelint. The rest of the list is in [Style conventions](CONTR
 
 What a component needs is in [Adding a component](CONTRIBUTING.md#adding-a-component): rendering and every prop, the keyboard, axe in every theme, a visible focus ring, the denser size with a mouse, the touch size in `test/touch.test.tsx`, forced colors in `test/forced-colors.test.tsx`, and no animation under reduced motion.
 
-The tests run in real browsers, on Windows and on Linux, and on CI's runners, which are slow and have other fonts. A test that passes on one machine and not another is wrong. What's caught tests out here before:
+The tests run in Chromium, on Windows and on Linux, and on CI's runners, which are slow and have other fonts. A test that passes on one machine and not another is wrong. What's caught tests out here before:
 
 - **Hardware.** A page that has had touch switched on and off reports no pointer on Linux, and a mouse on Windows. Touch tests are in a file of their own.
-- **Fonts.** A box as tall as a line of text is a different height with another font. Measure the space between boxes, not a box sized by text, and allow for a fraction of a pixel where Firefox lays one out.
+- **Fonts.** A box as tall as a line of text is a different height with another font. Measure the space between boxes, not a box sized by text, and allow for a fraction of a pixel.
 - **Timing.** Radix moves focus a moment after an arrow key. Wait for it with `await expect.poll(...)` rather than reading `document.activeElement` straight away.
-- **Reduced motion.** WebKit on Linux reports reduced motion unless it's asked for `no-preference`, so a test of an animation sets that first.
-- **WebGL.** Headless Firefox on Linux has none.
 
 ## Docs and the agent skill
 

@@ -137,7 +137,7 @@ export function findingsFor(files, { packages = new Map() } = {}) {
     add(
       "tests",
       "No tests changed",
-      `The source of ${named(untested)} changed, and none of its tests did. Add or change a test for what's different. A component's tests run in Chromium, Firefox and WebKit with the real styles, and cover rendering, every prop, the keyboard, axe in every theme, the focus ring and the touch size. [Adding a component](${guide}#adding-a-component)`,
+      `The source of ${named(untested)} changed, and none of its tests did. Add or change a test for what's different. A component's tests run in Chromium with the real styles, and cover rendering, every prop, the keyboard, axe in every theme, the focus ring and the touch size. [Adding a component](${guide}#adding-a-component)`,
     );
   }
 

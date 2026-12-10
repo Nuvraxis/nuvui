@@ -224,4 +224,4 @@ Both are exported from `@nuvui/react`, and from `@nuvui/react/direction` by them
 - Look for anything pinned with `left` or `right` in your own CSS.
 - Read a page with mixed text, such as an English product name inside an Arabic sentence. The browser's own algorithm orders it, and `<bdi>` around the foreign part keeps punctuation in place.
 
-The library's tests cover each component with a direction in both layouts, in Chromium, Firefox and WebKit. They can't cover your content.
+The library's tests cover each component with a direction in both layouts, in Chromium. They can't cover your content.

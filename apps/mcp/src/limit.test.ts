@@ -1,6 +1,6 @@
-import type { IncomingMessage } from "node:http";
+import type { IncomingMessage, ServerResponse } from "node:http";
 import { describe, expect, test, vi } from "vitest";
-import { callerOf, createLimiter } from "./limit";
+import { callerOf, createLimiter, limitRequests } from "./limit";
 
 const request = (address: string, forwarded?: string) =>
   ({
@@ -32,7 +32,7 @@ describe("who a request is from", () => {
 });
 
 describe("the limit", () => {
-  test("lets a caller make so many requests a minute, then refuses with a 429", async () => {
+  test("lets a caller make so many requests a minute, then says how long to wait", () => {
     const onLimited = vi.fn();
     const limit = createLimiter({
       perMinute: 2,
@@ -41,34 +41,25 @@ describe("the limit", () => {
       now: () => 0,
     });
 
-    await expect(limit(request("a"))).resolves.toEqual({});
-    await expect(limit(request("a"))).resolves.toEqual({});
-    const refused = await limit(request("a")).catch((error: unknown) => error);
-
-    expect(refused).toBeInstanceOf(Response);
-    const response = refused as Response;
-    expect(response.status).toBe(429);
-    expect(response.headers.get("Retry-After")).toBe("60");
-    expect(await response.json()).toMatchObject({
-      jsonrpc: "2.0",
-      error: { code: -32000, message: expect.stringContaining("60 seconds") },
-    });
+    expect(limit(request("a"))).toBeNull();
+    expect(limit(request("a"))).toBeNull();
+    expect(limit(request("a"))).toBe(60);
     expect(onLimited).toHaveBeenCalledTimes(1);
   });
 
-  test("counts each caller on their own", async () => {
+  test("counts each caller on their own", () => {
     const limit = createLimiter({
       perMinute: 1,
       trustedProxies: 0,
       now: () => 0,
     });
 
-    await limit(request("a"));
-    await expect(limit(request("b"))).resolves.toEqual({});
-    await expect(limit(request("a"))).rejects.toBeInstanceOf(Response);
+    limit(request("a"));
+    expect(limit(request("b"))).toBeNull();
+    expect(limit(request("a"))).not.toBeNull();
   });
 
-  test("starts again when the caller's minute is over, and says how long is left", async () => {
+  test("starts again when the caller's minute is over, and says how long is left", () => {
     let time = 0;
     const limit = createLimiter({
       perMinute: 1,
@@ -76,14 +67,65 @@ describe("the limit", () => {
       now: () => time,
     });
 
-    await limit(request("a"));
+    limit(request("a"));
     time = 45_000;
-    const refused = (await limit(request("a")).catch(
-      (error: unknown) => error,
-    )) as Response;
-    expect(refused.headers.get("Retry-After")).toBe("15");
+    expect(limit(request("a"))).toBe(15);
 
     time = 60_000;
-    await expect(limit(request("a"))).resolves.toEqual({});
+    expect(limit(request("a"))).toBeNull();
+  });
+});
+
+describe("the middleware", () => {
+  // What the middleware writes, kept to be read.
+  function response() {
+    const written: {
+      status?: number;
+      headers?: Record<string, string>;
+      body?: string;
+    } = {};
+    const res = {
+      writeHead(status: number, headers: Record<string, string>) {
+        written.status = status;
+        written.headers = headers;
+        return res;
+      },
+      end(body: string) {
+        written.body = body;
+        return res;
+      },
+    };
+    return { res: res as unknown as ServerResponse, written };
+  }
+
+  test("passes a request under the limit on", () => {
+    const next = vi.fn();
+    const { res, written } = response();
+    limitRequests(createLimiter({ perMinute: 1, trustedProxies: 0 }))(
+      request("a"),
+      res,
+      next,
+    );
+
+    expect(next).toHaveBeenCalledTimes(1);
+    expect(written.status).toBeUndefined();
+  });
+
+  test("refuses one over it with a 429, a Retry-After and an error that says when", () => {
+    const middleware = limitRequests(
+      createLimiter({ perMinute: 1, trustedProxies: 0, now: () => 0 }),
+    );
+    middleware(request("a"), response().res, () => {});
+    const next = vi.fn();
+    const { res, written } = response();
+    middleware(request("a"), res, next);
+
+    expect(next).not.toHaveBeenCalled();
+    expect(written.status).toBe(429);
+    expect(written.headers).toMatchObject({ "Retry-After": "60" });
+    expect(JSON.parse(written.body ?? "")).toMatchObject({
+      jsonrpc: "2.0",
+      error: { code: -32000, message: expect.stringContaining("60 seconds") },
+    });
   });
 });

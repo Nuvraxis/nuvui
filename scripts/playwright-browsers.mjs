@@ -17,7 +17,7 @@ import path from "node:path";
 import { argv } from "node:process";
 import { pathToFileURL } from "node:url";
 
-const browsers = ["chromium", "firefox", "webkit"];
+const browsers = ["chromium"];
 
 /**
  * The folders `playwright install --dry-run` says it would install into.

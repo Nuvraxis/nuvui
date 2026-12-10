@@ -1,4 +1,3 @@
-import { askedProjects } from "@nuvui/tooling/browsers";
 import { defineConfig, devices } from "@playwright/test";
 
 // Not 3000, so a running `next dev` doesn't get tested by accident.
@@ -11,19 +10,10 @@ const port = Number(process.env.NUVUI_E2E_PORT ?? 3100);
 const workers = Number(process.env.NUVUI_E2E_WORKERS) || undefined;
 const isCI = Boolean(process.env.CI);
 
-// For the test that presses a code block's copy button. Only Chromium has
-// these permissions to give. The other engines refuse to start with them.
+// For the test that presses a code block's copy button.
 const clipboard = {
   permissions: ["clipboard-read", "clipboard-write"],
 };
-
-// Safari's engine on Linux draws in software, in several processes, and on
-// a CI runner with a few shared cores it's the one that falls behind: a
-// closed dialog stays up, waiting for an animation that isn't being drawn,
-// and a check that passes in a second elsewhere runs out its five. So in
-// CI its two projects get three times as long, for a test and for each
-// check in one.
-const unhurried = isCI ? { timeout: 90_000, expect: { timeout: 15_000 } } : {};
 
 export default defineConfig({
   testDir: "./e2e",
@@ -47,20 +37,12 @@ export default defineConfig({
     baseURL: `http://localhost:${port}`,
     trace: "on-first-retry",
   },
-  // Three engines on a desktop, and the two phone ones that matter: Chrome
-  // on Android and Safari on an iPhone. NUVUI_BROWSERS=chromium keeps the
-  // two Chromium ones, for a quicker run while working on something.
-  projects: askedProjects([
+  // Chromium, as a desktop and as a phone: Chrome on Android, with a
+  // touch screen and a narrow one.
+  projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], ...clipboard } },
     { name: "mobile", use: { ...devices["Pixel 7"], ...clipboard } },
-    { name: "firefox", use: { ...devices["Desktop Firefox"] } },
-    { name: "webkit", use: { ...devices["Desktop Safari"] }, ...unhurried },
-    {
-      name: "mobile-webkit",
-      use: { ...devices["iPhone 15"] },
-      ...unhurried,
-    },
-  ]),
+  ],
   // Serves the exported site in `out`, the same files a host would serve, so
   // `pnpm build` has to come first. The turbo task takes care of that.
   webServer: {

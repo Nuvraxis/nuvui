@@ -104,5 +104,5 @@ For Arabic, Hebrew and other languages that read from the right, see [Right-to-l
 ## What isn't here yet
 
 - A 1.0. Until then a minor version may rename or remove things, and the [changelog](https://nuvui.nuvraxis.com/docs/changelog) says where one does.
-- Testing in Safari itself. The tests run in Chromium, Firefox and the WebKit build that Playwright ships, which is close to Safari and isn't Safari.
+- Tests in Firefox and Safari. The tests run in Chromium only.
 - More components. There are seventy-nine, and no date for the next ones.

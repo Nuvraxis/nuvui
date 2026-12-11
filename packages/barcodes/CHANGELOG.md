@@ -1,5 +1,12 @@
 # @nuvui/barcodes
 
+## 0.1.7
+
+### Patch Changes
+
+- Updated dependencies [[`6f68dfd`](https://github.com/Nuvraxis/nuvui/commit/6f68dfde7a7a712ec2038a6091385de34650411c)]:
+  - @nuvui/react@0.11.0
+
 ## 0.1.6
 
 ### Patch Changes

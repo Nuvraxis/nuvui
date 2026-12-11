@@ -1,6 +1,6 @@
 {
   "name": "@nuvui/editor",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Editors for @nuvui/react: a rich text editor on Tiptap, and a code editor and a diff editor on CodeMirror.",
   "license": "MIT",
   "author": "Nuvraxis",
@@ -92,7 +92,7 @@
     "size": "size-limit"
   },
   "peerDependencies": {
-    "@nuvui/react": "workspace:^0.10.0",
+    "@nuvui/react": "workspace:^0.11.0",
     "react": "^18.2.0 || ^19.0.0",
     "react-dom": "^18.2.0 || ^19.0.0"
   },

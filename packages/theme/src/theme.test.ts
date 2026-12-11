@@ -438,7 +438,7 @@ describe("CSS for a preset", () => {
     expect(css).toContain(
       `  --nuv-preset-dark-background: ${theme.dark["--color-background"]};`,
     );
-    expect(css.match(/--nuv-preset-(light|dark)-/g)).toHaveLength(30);
+    expect(css.match(/--nuv-preset-(light|dark)-/g)).toHaveLength(36);
     expect(css).not.toContain("--color-");
     expect(css).not.toContain("data-theme");
     expect(css).not.toContain("@media");

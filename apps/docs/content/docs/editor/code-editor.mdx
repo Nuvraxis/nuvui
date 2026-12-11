@@ -272,6 +272,8 @@ The code itself is drawn by CodeMirror, which reads these too, and these as well
 | Variable | What it is |
 | --- | --- |
 | `--nuv-code-editor-token-keyword` and the rest | The colors of the code. Each falls back to `--nuv-code-block-token-*`, so code looks the same here as in a CodeBlock: `comment`, `punctuation`, `keyword`, `string`, `string-expression`, `constant`, `function`, `link`, `inserted`, `deleted` and `changed`. |
+| `--nuv-code-editor-token-type` | Types, classes, namespaces and tag names. CodeBlock colors these as functions, so this falls back to `--color-code-type` directly. |
+| `--nuv-code-editor-token-property` | Property and attribute names, and the keys of JSON and YAML. It falls back to `--color-code-property`. |
 | `--nuv-code-editor-cursor` | Color of the cursor. |
 | `--nuv-code-editor-selection-bg` | Background of what's selected. |
 | `--nuv-code-editor-active-line-bg` | Background of the line the cursor is on, and its number. |

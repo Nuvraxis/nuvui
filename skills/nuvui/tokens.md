@@ -186,6 +186,9 @@ Every token the library ships, as `@nuvui/react/tokens.css` has them, which `@nu
     --color-danger-foreground: var(--color-white);
     --color-success: var(--color-green-700);
     --color-warning: var(--color-amber-700);
+    --color-code-function: var(--color-blue-700);
+    --color-code-type: oklch(51.1% 0.096 186.391deg);
+    --color-code-property: oklch(49.1% 0.27 292.581deg);
     --color-border: var(--color-gray-200);
     --color-border-strong: var(--color-gray-500);
     --color-ring: var(--color-blue-600);
@@ -215,6 +218,9 @@ Every token the library ships, as `@nuvui/react/tokens.css` has them, which `@nu
       --color-danger-foreground: var(--color-gray-950);
       --color-success: var(--color-green-400);
       --color-warning: var(--color-amber-400);
+      --color-code-function: var(--color-blue-400);
+      --color-code-type: oklch(77.7% 0.152 181.912deg);
+      --color-code-property: oklch(70.2% 0.183 293.541deg);
       --color-border: var(--color-gray-800);
       --color-border-strong: var(--color-gray-500);
       --color-ring: var(--color-blue-400);
@@ -244,6 +250,9 @@ Every token the library ships, as `@nuvui/react/tokens.css` has them, which `@nu
     --color-danger-foreground: var(--color-gray-950);
     --color-success: var(--color-green-400);
     --color-warning: var(--color-amber-400);
+    --color-code-function: var(--color-blue-400);
+    --color-code-type: oklch(77.7% 0.152 181.912deg);
+    --color-code-property: oklch(70.2% 0.183 293.541deg);
     --color-border: var(--color-gray-800);
     --color-border-strong: var(--color-gray-500);
     --color-ring: var(--color-blue-400);
@@ -285,6 +294,12 @@ Every token the library ships, as `@nuvui/react/tokens.css` has them, which `@nu
       var(--nuv-dark, var(--nuv-preset-dark-success, var(--color-green-400)));
     --color-warning: var(--nuv-light, var(--nuv-preset-light-warning, var(--color-amber-700)))
       var(--nuv-dark, var(--nuv-preset-dark-warning, var(--color-amber-400)));
+    --color-code-function: var(--nuv-light, var(--nuv-preset-light-code-function, var(--color-blue-700)))
+      var(--nuv-dark, var(--nuv-preset-dark-code-function, var(--color-blue-400)));
+    --color-code-type: var(--nuv-light, var(--nuv-preset-light-code-type, oklch(51.1% 0.096 186.391deg)))
+      var(--nuv-dark, var(--nuv-preset-dark-code-type, oklch(77.7% 0.152 181.912deg)));
+    --color-code-property: var(--nuv-light, var(--nuv-preset-light-code-property, oklch(49.1% 0.27 292.581deg)))
+      var(--nuv-dark, var(--nuv-preset-dark-code-property, oklch(70.2% 0.183 293.541deg)));
     --color-border: var(--nuv-light, var(--nuv-preset-light-border, var(--color-gray-200)))
       var(--nuv-dark, var(--nuv-preset-dark-border, var(--color-gray-800)));
     --color-border-strong: var(--nuv-light, var(--nuv-preset-light-border-strong, var(--color-gray-500)))

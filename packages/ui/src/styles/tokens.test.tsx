@@ -115,6 +115,12 @@ const textPairs = [
   ["success", "surface"],
   ["warning", "background"],
   ["warning", "surface"],
+  ["code-function", "background"],
+  ["code-function", "surface"],
+  ["code-type", "background"],
+  ["code-type", "surface"],
+  ["code-property", "background"],
+  ["code-property", "surface"],
 ] as const;
 
 // Focus rings and control edges aren't text, so the bar is 3:1 (WCAG 1.4.11).

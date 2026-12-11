@@ -79,6 +79,9 @@ export const colorTokens = [
   "--color-danger-foreground",
   "--color-success",
   "--color-warning",
+  "--color-code-function",
+  "--color-code-type",
+  "--color-code-property",
   "--color-border",
   "--color-border-strong",
   "--color-ring",
@@ -185,6 +188,12 @@ const pairs: Pair[] = [
   ["--color-success", "--color-surface", "text"],
   ["--color-warning", "--color-background", "text"],
   ["--color-warning", "--color-surface", "text"],
+  ["--color-code-function", "--color-background", "text"],
+  ["--color-code-function", "--color-surface", "text"],
+  ["--color-code-type", "--color-background", "text"],
+  ["--color-code-type", "--color-surface", "text"],
+  ["--color-code-property", "--color-background", "text"],
+  ["--color-code-property", "--color-surface", "text"],
   ["--color-border-strong", "--color-background", "control"],
   ["--color-border-strong", "--color-surface", "control"],
   ["--color-border-strong", "--color-muted", "control"],
@@ -384,6 +393,12 @@ function buildColors(choice: ThemeChoice, mode: Mode): Colors {
   );
   choose("--color-success", ladder("green", light ? 700 : 400, mode));
   choose("--color-warning", ladder("amber", light ? 700 : 400, mode));
+  // Code in an editor or a code block: functions, types, and the names of
+  // properties and attributes, in hues apart from the keywords, strings
+  // and numbers, which are danger, success and warning.
+  choose("--color-code-function", ladder("blue", light ? 700 : 400, mode));
+  choose("--color-code-type", ladder("teal", light ? 700 : 400, mode));
+  choose("--color-code-property", ladder("violet", light ? 700 : 400, mode));
 
   // In the order the tokens are listed, whatever order they were picked in.
   return Object.fromEntries(

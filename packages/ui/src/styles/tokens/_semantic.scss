@@ -6,6 +6,11 @@
 //
 // border is for dividers and card edges. border-strong is for the edge of a
 // control such as a checkbox, which has to reach 3:1 to be seen.
+//
+// The code colors are for functions, types and property names in a code
+// editor or a code block. Teal and violet aren't among the scales this
+// package ships, so their steps are written out: teal 700 and violet 700
+// here, teal 400 and violet 400 in dark.
 $light: (
   "background": var(--color-white),
   "foreground": var(--color-gray-950),
@@ -19,6 +24,9 @@ $light: (
   "danger-foreground": var(--color-white),
   "success": var(--color-green-700),
   "warning": var(--color-amber-700),
+  "code-function": var(--color-blue-700),
+  "code-type": oklch(51.1% 0.096 186.391),
+  "code-property": oklch(49.1% 0.27 292.581),
   "border": var(--color-gray-200),
   "border-strong": var(--color-gray-500),
   "ring": var(--color-blue-600),
@@ -36,6 +44,9 @@ $dark: (
   "danger-foreground": var(--color-gray-950),
   "success": var(--color-green-400),
   "warning": var(--color-amber-400),
+  "code-function": var(--color-blue-400),
+  "code-type": oklch(77.7% 0.152 181.912),
+  "code-property": oklch(70.2% 0.183 293.541),
   "border": var(--color-gray-800),
   "border-strong": var(--color-gray-500),
   "ring": var(--color-blue-400),

@@ -359,6 +359,9 @@ These tables are read from the `tokens.css` that the package ships.
 | `--color-danger-foreground` | Text on top of danger. |
 | `--color-success` | The edge of a success toast. |
 | `--color-warning` | No component reads it yet. It's defined so your own warnings can match. |
+| `--color-code-function` | Function names in code, in a CodeEditor or a CodeBlock. |
+| `--color-code-type` | Types, classes and tag names in a CodeEditor. |
+| `--color-code-property` | Property and attribute names in a CodeEditor. |
 | `--color-border` | Dividers and the edges of panels. |
 | `--color-border-strong` | The edge of a control you have to be able to find: a checkbox, a switch, a select. It keeps 3:1 against the page. |
 | `--color-ring` | The focus ring. |

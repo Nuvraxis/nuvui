@@ -84,6 +84,9 @@ Tailwind has never heard of `--color-primary` or `--color-muted-foreground`, so 
   --color-danger-foreground: var(--color-danger-foreground);
   --color-success: var(--color-success);
   --color-warning: var(--color-warning);
+  --color-code-function: var(--color-code-function);
+  --color-code-type: var(--color-code-type);
+  --color-code-property: var(--color-code-property);
   --color-border: var(--color-border);
   --color-border-strong: var(--color-border-strong);
   --color-ring: var(--color-ring);

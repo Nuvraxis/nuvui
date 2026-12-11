@@ -707,6 +707,77 @@ describe("its look", () => {
     probe.remove();
   });
 
+  // A word in each language the toolbar offers, the theme color it's in,
+  // and the code it's in.
+  const names = [
+    [
+      "javascript",
+      "map",
+      "--color-code-function",
+      "items.map((i) => i.price);",
+    ],
+    [
+      "javascript",
+      "price",
+      "--color-code-property",
+      "items.map((i) => i.price);",
+    ],
+    ["typescript", "Line", "--color-code-type", "let lines: Line[] = [];"],
+    ["jsx", "Card", "--color-code-type", "<Card title='x' />"],
+    ["jsx", "title", "--color-code-property", "<Card title='x' />"],
+    ["tsx", "go", "--color-code-function", "const a: Props = go();"],
+    ["css", "card", "--color-code-type", ".card { margin: 0; }"],
+    ["css", "margin", "--color-code-property", ".card { margin: 0; }"],
+    ["scss", "padding", "--color-code-property", ".a { padding: 0; }"],
+    ["html", "main", "--color-code-type", '<main class="a"></main>'],
+    ["html", "class", "--color-code-property", '<main class="a"></main>'],
+    ["json", '"store"', "--color-code-property", '{ "store": 1 }'],
+    [
+      "python",
+      "restock",
+      "--color-code-function",
+      "def restock(stock):\n    pass",
+    ],
+    ["python", "Stock", "--color-code-type", "class Stock:\n    pass"],
+    ["yaml", "name", "--color-code-property", "name: ci"],
+    ["sql", "SELECT", "--color-danger", "SELECT store FROM orders;"],
+  ] as const;
+
+  test.each(names)(
+    "in %s, %s is in %s",
+    async (language, word, color, value) => {
+      await mount({ language, defaultValue: value });
+      const probe = document.createElement("span");
+      probe.style.color = `var(${color})`;
+      document.body.append(probe);
+      await expect
+        .poll(() => [
+          ...new Set(
+            [...document.querySelectorAll(".cm-line span")]
+              .filter((span) => span.textContent === word)
+              .map((span) => getComputedStyle(span).color),
+          ),
+        ])
+        .toEqual([getComputedStyle(probe).color]);
+      probe.remove();
+    },
+  );
+
+  test("functions, types and property names are each in a color of their own", async () => {
+    await mount({
+      language: "typescript",
+      defaultValue: "function total(box: Box) { return box.size; }",
+    });
+    const colorOf = (word: string) =>
+      [...document.querySelectorAll(".cm-line span")]
+        .filter((span) => span.textContent === word)
+        .map((span) => getComputedStyle(span).color)[0];
+    await expect.poll(() => colorOf("total")).toBeDefined();
+    const colors = ["total", "Box", "size", "function"].map(colorOf);
+    expect(new Set(colors).size).toBe(4);
+    expect(colors).not.toContain(getComputedStyle(content()).color);
+  });
+
   test("its variables change its colors and its code's", async () => {
     await render(
       <div

@@ -84,6 +84,9 @@ describe("the default theme", () => {
       "--color-danger-foreground": "#fff",
       "--color-success": step("green", 700),
       "--color-warning": step("amber", 700),
+      "--color-code-function": step("blue", 700),
+      "--color-code-type": step("teal", 700),
+      "--color-code-property": step("violet", 700),
       "--color-border": step("gray", 200),
       "--color-border-strong": step("gray", 500),
       "--color-ring": step("blue", 600),
@@ -101,6 +104,9 @@ describe("the default theme", () => {
       "--color-danger-foreground": step("gray", 950),
       "--color-success": step("green", 400),
       "--color-warning": step("amber", 400),
+      "--color-code-function": step("blue", 400),
+      "--color-code-type": step("teal", 400),
+      "--color-code-property": step("violet", 400),
       "--color-border": step("gray", 800),
       "--color-border-strong": step("gray", 500),
       "--color-ring": step("blue", 400),
@@ -432,7 +438,7 @@ describe("CSS for a preset", () => {
     expect(css).toContain(
       `  --nuv-preset-dark-background: ${theme.dark["--color-background"]};`,
     );
-    expect(css.match(/--nuv-preset-(light|dark)-/g)).toHaveLength(30);
+    expect(css.match(/--nuv-preset-(light|dark)-/g)).toHaveLength(36);
     expect(css).not.toContain("--color-");
     expect(css).not.toContain("data-theme");
     expect(css).not.toContain("@media");

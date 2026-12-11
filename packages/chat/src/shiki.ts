@@ -4,8 +4,9 @@ import type {
 } from "./components/code-block/code-block";
 
 // Where each kind of token takes its color from when the variable for it
-// isn't set. The theme checks all four against the surface a code block
-// is drawn on, as text, in every preset and in both modes.
+// isn't set. The theme checks all five against the surface a code block
+// is drawn on, as text, in every preset and in both modes. Shiki gives
+// function names, types and attribute names the one variable.
 const defaults = {
   foreground: "currentcolor",
   "token-comment": "var(--color-muted-foreground)",
@@ -14,7 +15,7 @@ const defaults = {
   "token-string": "var(--color-success)",
   "token-string-expression": "var(--color-success)",
   "token-constant": "var(--color-warning)",
-  "token-function": "currentcolor",
+  "token-function": "var(--color-code-function)",
   "token-parameter": "currentcolor",
   "token-link": "currentcolor",
   "token-inserted": "var(--color-success)",

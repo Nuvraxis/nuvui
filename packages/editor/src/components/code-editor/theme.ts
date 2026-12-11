@@ -8,10 +8,14 @@ import { tags as t } from "@lezer/highlight";
 
 // A token's color: the editor's own variable, then CodeBlock's, then the
 // color CodeBlock falls back to. Code looks the same written as it does
-// shown, and an app that recolors one recolors both.
+// shown, and an app that recolors one recolors both. A kind CodeBlock
+// doesn't tell apart has no variable of CodeBlock's to fall back to.
 const colors = new Map<string, string>();
-const token = (name: string, fallback: string) => {
-  const color = `var(--nuv-code-editor-token-${name}, var(--nuv-code-block-token-${name}, ${fallback}))`;
+const token = (name: string, fallback: string, shared = true) => {
+  const inner = shared
+    ? `var(--nuv-code-block-token-${name}, ${fallback})`
+    : fallback;
+  const color = `var(--nuv-code-editor-token-${name}, ${inner})`;
   colors.set(name, color);
   return `var(--nuv-code-ink-${name}, ${color})`;
 };
@@ -19,13 +23,23 @@ const token = (name: string, fallback: string) => {
 const muted = "var(--color-muted-foreground)";
 const text = "var(--nuv-code-editor-fg, var(--color-surface-foreground))";
 
+// A tag that isn't listed takes the rule of the nearest tag it's made
+// from: a definitionKeyword is a keyword, an integer a number. A tag with
+// a modifier, such as function(variableName), takes the rule for the tag
+// with the most of its modifiers.
 const highlightStyle = HighlightStyle.define([
   {
     tag: [t.comment, t.lineComment, t.blockComment, t.docComment],
     color: token("comment", muted),
   },
   {
-    tag: [t.punctuation, t.separator, t.bracket, t.processingInstruction],
+    tag: [
+      t.punctuation,
+      t.separator,
+      t.bracket,
+      t.processingInstruction,
+      t.meta,
+    ],
     color: token("punctuation", muted),
   },
   {
@@ -41,7 +55,7 @@ const highlightStyle = HighlightStyle.define([
     color: token("keyword", "var(--color-danger)"),
   },
   {
-    tag: [t.string, t.special(t.string), t.regexp, t.escape, t.tagName],
+    tag: [t.string, t.special(t.string), t.regexp, t.escape],
     color: token("string-expression", "var(--color-success)"),
   },
   {
@@ -55,23 +69,25 @@ const highlightStyle = HighlightStyle.define([
       t.null,
       t.atom,
       t.unit,
+      t.color,
       t.self,
-      t.constant(t.variableName),
+      t.labelName,
+      t.constant(t.name),
       t.standard(t.variableName),
     ],
     color: token("constant", "var(--color-warning)"),
   },
   {
-    tag: [
-      t.function(t.variableName),
-      t.function(t.propertyName),
-      t.function(t.definition(t.variableName)),
-      t.typeName,
-      t.className,
-      t.attributeName,
-      t.macroName,
-    ],
-    color: token("function", "currentcolor"),
+    tag: [t.function(t.variableName), t.function(t.propertyName), t.macroName],
+    color: token("function", "var(--color-code-function)"),
+  },
+  {
+    tag: [t.typeName, t.className, t.namespace, t.tagName],
+    color: token("type", "var(--color-code-type)", false),
+  },
+  {
+    tag: [t.propertyName, t.attributeName],
+    color: token("property", "var(--color-code-property)", false),
   },
   {
     tag: [t.link, t.url],
@@ -84,6 +100,10 @@ const highlightStyle = HighlightStyle.define([
   { tag: t.inserted, color: token("inserted", "var(--color-success)") },
   { tag: t.deleted, color: token("deleted", "var(--color-danger)") },
   { tag: t.changed, color: token("changed", "var(--color-warning)") },
+  {
+    tag: t.invalid,
+    color: "var(--nuv-code-editor-error, var(--color-danger))",
+  },
 ]);
 
 /** The colors of the code, the same as `CodeBlock`'s. */

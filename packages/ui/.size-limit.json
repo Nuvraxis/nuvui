@@ -426,6 +426,6 @@
     "name": "every preset in themes/",
     "path": "dist/themes/*.css",
     "rolldown": false,
-    "limit": "2.5 kB"
+    "limit": "2.75 kB"
   }
 ]

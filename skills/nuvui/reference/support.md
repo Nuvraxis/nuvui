@@ -28,27 +28,27 @@ Node is only involved where your app renders on a server or builds. Each package
 
 | Package | Node |
 | --- | --- |
-| `@nuvui/react` | 18 or newer |
-| `@nuvui/date-picker` | 18 or newer |
-| `@nuvui/charts` | 18 or newer |
-| `@nuvui/barcodes` | 18 or newer |
-| `@nuvui/chat` | 18 or newer |
-| `@nuvui/kanban` | 18 or newer |
-| `@nuvui/editor` | 18 or newer |
-| `@nuvui/emoji` | 18 or newer |
-| `@nuvui/map` | 18 or newer |
-| `@nuvui/flow` | 18 or newer |
-| `@nuvui/media` | 18 or newer |
-| `@nuvui/backgrounds` | 18 or newer |
-| `@nuvui/3d` | 18 or newer |
-| `@nuvui/scheduler` | 18 or newer |
-| `@nuvui/org-chart` | 18 or newer |
-| `@nuvui/icons` | 18 or newer |
-| `@nuvui/table` | 20 or newer, because TanStack Table 9 asks for it |
+| `@nuvui/react` | 22 or newer |
+| `@nuvui/date-picker` | 22 or newer |
+| `@nuvui/charts` | 22 or newer |
+| `@nuvui/barcodes` | 22 or newer |
+| `@nuvui/chat` | 22 or newer |
+| `@nuvui/kanban` | 22 or newer |
+| `@nuvui/editor` | 22 or newer |
+| `@nuvui/emoji` | 22 or newer |
+| `@nuvui/map` | 22 or newer |
+| `@nuvui/flow` | 22 or newer |
+| `@nuvui/media` | 22 or newer |
+| `@nuvui/backgrounds` | 22 or newer |
+| `@nuvui/3d` | 22 or newer |
+| `@nuvui/scheduler` | 22 or newer |
+| `@nuvui/org-chart` | 22 or newer |
+| `@nuvui/icons` | 22 or newer |
+| `@nuvui/table` | 22 or newer |
 
 The tests run on Node 26. Older versions on this list aren't tested.
 
-Working on the library itself needs Node 22.18 or newer, which runs TypeScript files without a build step.
+Working on the library itself needs Node 26 or newer. The version it runs on is in `.nvmrc`.
 
 ## Browsers
 

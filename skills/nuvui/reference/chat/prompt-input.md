@@ -2,7 +2,7 @@
 
 # PromptInput
 
-The box a prompt is written in. A field that grows with the text, sends on Enter, takes files, and has a row under it for buttons, with a button that sends or stops.
+The box a prompt is written in. A field that grows with the text, sends on Enter, takes files, photos and voice, and has a row under it for buttons, with a button that sends or stops.
 
 Use it where someone writes to an assistant. It's a form with one growing field, so it behaves like the message box people already know: Enter sends, Shift with Enter starts a new line, and the box gets taller as the text does.
 
@@ -56,10 +56,12 @@ import {
   PromptInput,
   PromptInputAttach,
   PromptInputAttachments,
+  PromptInputCamera,
   PromptInputSubmit,
   PromptInputTextarea,
   PromptInputToolbar,
   PromptInputTools,
+  PromptInputVoice,
 } from "@nuvui/chat";
 ```
 
@@ -85,6 +87,8 @@ The styles come from `@nuvui/chat/styles.css`, which you load once for the whole
 | `PromptInputSubmit` | The button that sends, and stops. |
 | `PromptInputAttach` | A button that opens the device's file picker. |
 | `PromptInputAttachments` | The files waiting to be sent. |
+| `PromptInputCamera` | A button that opens a phone's camera. |
+| `PromptInputVoice` | A button that records from the microphone. |
 
 ## Sending
 
@@ -355,6 +359,222 @@ To show how an upload is going, give `PromptInputAttachments` a function. It's c
 
 The box doesn't upload anything. It hands you `File` objects, and where they go is yours.
 
+## Photos
+
+`PromptInputCamera` is a button that opens the camera on a phone or a tablet, the one on the back unless `facing="user"`. The photo is added to the box as a file, through the same checks as any other, so `accept` has to let pictures in. A computer has no camera to open this way, and shows its file picker for pictures instead. If that's not what you want there, show the button only where `(pointer: coarse)` matches.
+
+```tsx
+"use client";
+
+import {
+  PromptInput,
+  PromptInputAttach,
+  PromptInputAttachments,
+  PromptInputCamera,
+  PromptInputSubmit,
+  PromptInputTextarea,
+  PromptInputToolbar,
+  PromptInputTools,
+} from "@nuvui/chat";
+import { useState } from "react";
+
+export default function Example() {
+  const [sent, setSent] = useState("Nothing sent yet.");
+
+  return (
+    <div
+      style={{
+        display: "grid",
+        gap: "0.75rem",
+        inlineSize: "100%",
+        maxInlineSize: 520,
+      }}
+    >
+      <PromptInput
+        accept="image/*"
+        maxFiles={4}
+        onSubmit={(_, { files }) =>
+          setSent(
+            `Sent ${files.length === 1 ? "1 photo" : `${files.length} photos`}.`,
+          )
+        }
+      >
+        <PromptInputAttachments />
+        <PromptInputTextarea
+          aria-label="Message"
+          placeholder="Describe the damage"
+        />
+        <PromptInputToolbar>
+          <PromptInputTools>
+            <PromptInputCamera />
+            <PromptInputAttach label="Choose photos" />
+          </PromptInputTools>
+          <PromptInputSubmit />
+        </PromptInputToolbar>
+      </PromptInput>
+      <p role="status" style={{ margin: 0 }}>
+        {sent}
+      </p>
+    </div>
+  );
+}
+```
+
+## Voice
+
+`PromptInputVoice` is a button that records from the microphone. It works in every browser, and isn't drawn where the browser can't record or on the server. A press starts a recording. While it runs the button stops it, a second button throws it away, and how long it has been going is shown beside them. <kbd>Escape</kbd> throws it away as well. Nothing can be sent until it's over. It stops by itself after `maxDuration` seconds, five minutes unless you say otherwise.
+
+### As a voice message
+
+Without `transcribe`, the recording waits in the box as a file named "Voice message", with the kind of sound the browser made: WebM in Chrome, Edge and Firefox, MP4 in Safari. It can be played there before it's sent. It goes through the same checks as any other file, so `accept` has to let sound in, and it needs a `PromptInputAttachments` to be seen.
+
+```tsx
+"use client";
+
+import {
+  PromptInput,
+  PromptInputAttachments,
+  PromptInputSubmit,
+  PromptInputTextarea,
+  PromptInputToolbar,
+  PromptInputTools,
+  PromptInputVoice,
+  type PromptInputVoiceError,
+} from "@nuvui/chat";
+import { useState } from "react";
+
+const problems = {
+  denied: "The microphone isn't allowed for this page.",
+  unavailable: "No microphone was found, or another app is using it.",
+  transcribe: "That couldn't be written out.",
+};
+
+export default function Example() {
+  const [sent, setSent] = useState("Nothing sent yet.");
+  const [problem, setProblem] = useState("");
+
+  return (
+    <div
+      style={{
+        display: "grid",
+        gap: "0.75rem",
+        inlineSize: "100%",
+        maxInlineSize: 520,
+      }}
+    >
+      <PromptInput
+        accept="audio/*,image/*"
+        onSubmit={(text, { files }) =>
+          setSent(
+            `Sent ${text ? `"${text}"` : "no text"} with ${files.length === 1 ? "1 file" : `${files.length} files`}.`,
+          )
+        }
+      >
+        <PromptInputAttachments />
+        <PromptInputTextarea
+          aria-label="Message"
+          placeholder="Write, or record a voice message"
+        />
+        <PromptInputToolbar>
+          <PromptInputTools>
+            <PromptInputVoice
+              onError={({ reason }: PromptInputVoiceError) =>
+                setProblem(problems[reason])
+              }
+            />
+          </PromptInputTools>
+          <PromptInputSubmit />
+        </PromptInputToolbar>
+      </PromptInput>
+      <p role="alert" style={{ margin: 0, minBlockSize: "1.5em" }}>
+        {problem}
+      </p>
+      <p role="status" style={{ margin: 0 }}>
+        {sent}
+      </p>
+    </div>
+  );
+}
+```
+
+### As words in the field
+
+With `transcribe`, the recording is handed to your function, which sends it to a speech-to-text service and returns the words. They're added to the field, after what's there already, to be read over and sent. While it works the button shows a spinner and says so.
+
+```tsx
+<PromptInputVoice
+  transcribe={async (audio, { signal }) => {
+    const body = new FormData();
+    body.append("audio", audio);
+    const response = await fetch("/api/transcribe", { method: "POST", body, signal });
+    if (!response.ok) throw new Error(response.statusText);
+    return (await response.json()).text;
+  }}
+/>
+```
+
+The signal is aborted if the box goes away before the words come back. This example's function waits a moment and returns a sentence of its own.
+
+```tsx
+"use client";
+
+import {
+  PromptInput,
+  PromptInputSubmit,
+  PromptInputTextarea,
+  PromptInputToolbar,
+  PromptInputTools,
+  PromptInputVoice,
+} from "@nuvui/chat";
+import { useState } from "react";
+
+// Stands in for a speech-to-text service. Yours would send the audio to
+// it, with the signal, and return the words it hears.
+async function transcribe(audio: File, { signal }: { signal: AbortSignal }) {
+  await new Promise((resolve) => setTimeout(resolve, 1200));
+  signal.throwIfAborted();
+  return audio.size > 0
+    ? "Which orders from the Harbor Street store are still waiting to ship?"
+    : "";
+}
+
+export default function Example() {
+  const [sent, setSent] = useState("Nothing sent yet.");
+
+  return (
+    <div
+      style={{
+        display: "grid",
+        gap: "0.75rem",
+        inlineSize: "100%",
+        maxInlineSize: 520,
+      }}
+    >
+      <PromptInput onSubmit={(text) => setSent(`Sent "${text}".`)}>
+        <PromptInputTextarea aria-label="Message" placeholder="Ask anything" />
+        <PromptInputToolbar>
+          <PromptInputTools>
+            <PromptInputVoice transcribe={transcribe} />
+          </PromptInputTools>
+          <PromptInputSubmit />
+        </PromptInputToolbar>
+      </PromptInput>
+      <p role="status" style={{ margin: 0 }}>
+        {sent}
+      </p>
+    </div>
+  );
+}
+```
+
+The sound goes nowhere but where your function sends it. Browsers can also turn speech into text by themselves, but Chrome does that on Google's servers and Firefox can't, so the component doesn't use it.
+
+### When the microphone can't be used
+
+`onError` is called with the reason: `"denied"` when the person or the browser didn't allow it, `"unavailable"` when there's no microphone or another app has it, and `"transcribe"` when your function threw. The box is as it was before the press. Tell the person, as for a file that's turned away.
+
+A browser asks for the microphone only on a page served over HTTPS, or from `localhost`.
+
 ## Keeping the text yourself
 
 Pass `value` and `onValueChange` to hold the text: to limit it, to keep a draft, or to put a [suggestion](prompt-suggestion.md) in the box. `onValueChange` is called with an empty text after a send.
@@ -461,6 +681,34 @@ It also takes the attributes of a `ul`.
 
 It also takes the attributes of a `button`.
 
+## PromptInputCamera props
+
+| Prop | Type | Default | What it's for |
+| --- | --- | --- | --- |
+| `label` | `string` | `"Take a photo"` | The button's name for a screen reader. |
+| `facing` | `"environment" \| "user"` | `"environment"` | Which camera a phone opens: the one on the back, or the one facing the person. |
+| `children` | `ReactNode` |  | In place of the camera. |
+
+It also takes the attributes of a `button`.
+
+## PromptInputVoice props
+
+| Prop | Type | Default | What it's for |
+| --- | --- | --- | --- |
+| `transcribe` | `((audio: File, options: { signal: AbortSignal; }) => Promise<string>)` |  | Turns a recording into text. It's called with the recording as a file, and what it returns is added to the field, to be read over and sent. Without it, the recording waits in the box as a voice message, in a `PromptInputAttachments`, and is sent as a file. |
+| `maxDuration` | `number` | `300` | The longest a recording can be, in seconds. It stops by itself then. |
+| `onError` | `((error: PromptInputVoiceError) => void)` |  | Called when the microphone can't be used, or `transcribe` fails. |
+| `label` | `string` | `"Dictate" with 'transcribe', "Record a voice message" without` | The button's name for a screen reader. |
+| `stopLabel` | `string` | `"Stop recording"` | Its name while it records, and stops the recording. |
+| `discardLabel` | `string` | `"Discard recording"` | The name of the button that throws a recording away. |
+| `recordingLabel` | `string` | `"Recording"` | Said to a screen reader when a recording starts. |
+| `transcribingLabel` | `string` | `"Writing out what you said"` | The button's name, and what's said, while `transcribe` works. |
+| `fileName` | `string` | `"Voice message"` | The name of a voice message, before the part that says what kind of file it is. |
+| `formatTime` | `((seconds: number) => string)` | `Minutes and seconds, such as "1:05"` | Writes how long it has been recording, from a number of seconds. |
+| `children` | `ReactNode` |  | In place of the microphone. |
+
+It also takes the attributes of a `button`.
+
 `PromptInputToolbar` and `PromptInputTools` take the attributes of a `div`. Every part passes `ref` to its element.
 
 ## Accessibility
@@ -472,6 +720,7 @@ It also takes the attributes of a `button`.
 | <kbd>Enter</kbd> | Sends, where there's a keyboard. |
 | <kbd>Shift</kbd> + <kbd>Enter</kbd> | Starts a new line. |
 | <kbd>Tab</kbd> | Goes from the field to the buttons in the row, and on to the button that sends. |
+| <kbd>Escape</kbd> | While a recording runs, with focus on one of its buttons, throws it away. |
 
 ### What the component handles
 
@@ -485,17 +734,22 @@ It also takes the attributes of a `button`.
 - When a file is added or taken out, how many are waiting is said to a screen reader: "2 files attached".
 - When a file is taken out, focus goes to the field. Its button went with it.
 - Dropping is a shortcut for a mouse. The button does the same with a keyboard and on a touch screen.
+- The button that takes a photo is named "Take a photo".
+- The button that records is named "Record a voice message", or "Dictate" with `transcribe`. While it records it's the same button, named "Stop recording", so focus stays on it, and "Recording" is said to a screen reader. The button before it is named "Discard recording". How long it has been recording is drawn and not read out, as it changes every second.
+- While the words are written out, the button is marked as busy, named "Writing out what you said", and that's said as well. The words are put in the field, and focus goes there.
+- A voice message waiting in the box has a button that plays it: "Play Voice message.webm".
 
 ### What you need to handle
 
 - Name the field with `aria-label`, or a `<label>`. The placeholder isn't a name: it's gone as soon as something is typed.
-- Translate `label` and `stopLabel`, and for files `removeLabel` and `announce`.
+- Translate `label` and `stopLabel`, and for files `removeLabel` and `announce`. On `PromptInputCamera`, translate `label`. On `PromptInputVoice`, translate `label`, `stopLabel`, `discardLabel`, `recordingLabel`, `transcribingLabel` and `fileName`.
+- Tell the person when the microphone can't be used, from `onError`.
 - Tell the person when a file is turned away, and why, from `onFilesReject`. Use a `role="alert"`, or a [toast](../components/toast.md).
 - If there's a limit on the text, say what's left where a screen reader finds it, with `aria-describedby`.
 
 ## On small screens
 
-The button that sends is 44 pixels on a touch screen and 36 with a mouse, and so is the button that attaches. Enter starts a new line there, as said above.
+The button that sends is 44 pixels on a touch screen and 36 with a mouse, and so are the buttons that attach, take a photo, record and throw a recording away. Enter starts a new line there, as said above.
 
 ## CSS variables
 
@@ -522,6 +776,10 @@ Set any of these on the `PromptInput`, or on anything around it.
 | `--nuv-prompt-input-attach-fg` | `var(--color-muted-foreground)` | Color of the paperclip in the button that attaches. Keep it at 3:1. |
 | `--nuv-prompt-input-attach-hover-bg` | `var(--color-muted)` | Background of that button under the pointer. |
 | `--nuv-prompt-input-attach-hover-fg` | `var(--color-foreground)` | Color of its icon under the pointer. |
+| `--nuv-prompt-input-recording-bg` | `var(--color-danger)` | Background of the button that stops a recording, and color of the dot beside the time. |
+| `--nuv-prompt-input-recording-fg` | `var(--color-danger-foreground)` | Color of the square in that button. Keep it at 3:1 against the background. |
+| `--nuv-prompt-input-recording-hover-bg` | `color-mix(in oklab, var(--color-danger) 88%, var(--color-foreground))` | Its background under the pointer. |
+| `--nuv-prompt-input-recording-time-fg` | `var(--color-foreground)` | Color of how long it has been recording. |
 | `--nuv-prompt-input-submit-bg` | `var(--color-primary)` | Background of the button that sends. |
 | `--nuv-prompt-input-submit-fg` | `var(--color-primary-foreground)` | Color of its icon. Keep it at 3:1 against the background. |
 | `--nuv-prompt-input-submit-hover-bg` | `color-mix(in oklab, var(--color-primary) 88%, var(--color-foreground))` | Its background under the pointer. |
@@ -533,13 +791,19 @@ Set any of these on the `PromptInput`, or on anything around it.
 | `.nuv-prompt-input` | PromptInput: the form, and the frame. |
 | `.nuv-prompt-input__attach` | PromptInputAttach |
 | `.nuv-prompt-input__attachments` | PromptInputAttachments, next to nuv-attachments. |
-| `.nuv-prompt-input__status` | How many files are waiting. Read out and drawn for nobody. |
+| `.nuv-prompt-input__camera` | PromptInputCamera |
+| `.nuv-prompt-input__discard` | The button that throws a recording away. |
+| `.nuv-prompt-input__recording` | How long it has been recording. |
+| `.nuv-prompt-input__recording-dot` | The dot before it, which pulses unless motion is reduced. |
+| `.nuv-prompt-input__status` | How many files are waiting, and that a recording has started. Read out and drawn for nobody. |
 | `.nuv-prompt-input__submit` | PromptInputSubmit |
 | `.nuv-prompt-input__textarea` | PromptInputTextarea |
 | `.nuv-prompt-input__toolbar` | PromptInputToolbar |
 | `.nuv-prompt-input__tools` | PromptInputTools |
+| `.nuv-prompt-input__voice` | PromptInputVoice: the button that records, and stops. |
+| `.nuv-prompt-input__voice-group` | Round that button, the one that throws a recording away, and the time. |
 
-The box has `data-busy` and `data-disabled`, and `data-dragging` while files are held over it. The button has `data-stop` while it stops a reply.
+The box has `data-busy` and `data-disabled`, and `data-dragging` while files are held over it. The button has `data-stop` while it stops a reply. The button that records, and the group round it, have `data-recording` while it records.
 
 ## Server components
 

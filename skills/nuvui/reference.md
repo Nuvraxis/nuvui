@@ -150,7 +150,7 @@ A file for each page of the docs. Read the one for a component before using it: 
 - [MessageLoader](reference/chat/message-loader.md): Three dots for the wait between sending a message and the first words of the reply.
 - [Markdown](reference/chat/markdown.md): A reply's markdown drawn with the library's own type. Headings, lists, tables, links and code, safe to give text a model wrote, and able to take text that's still arriving.
 - [CodeBlock](reference/chat/code-block.md): Code in a box of its own, with its language over it, a button that copies it, and colors from a highlighter you plug in. One for Shiki is ready-made.
-- [PromptInput](reference/chat/prompt-input.md): The box a prompt is written in. A field that grows with the text, sends on Enter, takes files, and has a row under it for buttons, with a button that sends or stops.
+- [PromptInput](reference/chat/prompt-input.md): The box a prompt is written in. A field that grows with the text, sends on Enter, takes files, photos and voice, and has a row under it for buttons, with a button that sends or stops.
 - [PromptSuggestion](reference/chat/prompt-suggestion.md): Prompts to start from, as buttons in a row that wraps, for a conversation with nothing in it yet.
 - [Attachment](reference/chat/attachment.md): A file shown in a message or waiting in the prompt box, with its name, its size, a picture where there is one, and a button that takes it out.
 - [Source](reference/chat/source.md): What a reply was drawn from. A line under the reply that says how many sources there are and opens to a numbered list of links.

@@ -278,6 +278,46 @@ A data table takes all its text in one prop, `labels`. Pass the ones to change:
 
 `empty` and `error`, on `DataTable`, replace "No rows." and the error message for one table.
 
+## Chat
+
+Each chat component's words are props, on the component's own page. These are the ones for voice, photos and feedback.
+
+### PromptInputVoice
+
+| Prop | Type | Default | What it's for |
+| --- | --- | --- | --- |
+| `label` | `string` | `"Dictate" with 'transcribe', "Record a voice message" without` | The button's name: "Dictate" with transcribe, "Record a voice message" without. |
+| `stopLabel` | `string` | `"Stop recording"` | Its name while it records. |
+| `discardLabel` | `string` | `"Discard recording"` | The name of the button that throws a recording away. |
+| `recordingLabel` | `string` | `"Recording"` | What a screen reader is told when a recording starts. |
+| `transcribingLabel` | `string` | `"Writing out what you said"` | The button's name, and what's said, while the words are written out. |
+| `fileName` | `string` | `"Voice message"` | The name of a voice message, before its extension. |
+| `formatTime` | `((seconds: number) => string)` | `Minutes and seconds, such as "1:05"` | Writes how long it has been recording. |
+
+### PromptInputCamera
+
+| Prop | Type | Default | What it's for |
+| --- | --- | --- | --- |
+| `label` | `string` | `"Take a photo"` | The button's name. |
+
+### Attachment
+
+| Prop | Type | Default | What it's for |
+| --- | --- | --- | --- |
+| `playLabel` | `((name: string) => string)` | `(name) => 'Play ${name}'` | The name of the button that plays a sound, from the file's name. |
+| `pauseLabel` | `((name: string) => string)` | `(name) => 'Pause ${name}'` | Its name while the sound plays. |
+| `formatTime` | `((seconds: number) => string)` | `Minutes and seconds, such as "1:05"` | Writes how long the sound is, and how far it has played. |
+
+### MessageFeedback, MessageRetryAction and MessageEditAction
+
+| Prop | Type | Default | What it's for |
+| --- | --- | --- | --- |
+| `label` | `string` | `"Feedback"` | The name of the pair. |
+| `upLabel` | `string` | `"Good response"` | The name of the thumb up. |
+| `downLabel` | `string` | `"Bad response"` | The name of the thumb down. |
+
+`label` on `MessageRetryAction` and `MessageEditAction` replaces "Try again" and "Edit".
+
 ## Charts
 
 A chart writes no text of its own. Its name is the `aria-label` you give it, a series is named by its `label` in the config, and numbers are written by `formatValue`.

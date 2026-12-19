@@ -51,6 +51,20 @@ With `href` the name is a link that opens the file. `linkProps` takes the rest o
 
 The prompt box draws the files that wait in it with this component, and keeps the list for you. [PromptInput](/docs/chat/prompt-input#files) covers that.
 
+## Voice messages
+
+`audio` is the address of a sound, such as a voice message. A button that plays it takes the icon's place, and under the name a line fills as it plays, beside how long it is. While it plays it's the button that pauses, and starting another pauses the one before, so only one is heard at a time.
+
+<Preview name="attachment/voice" />
+
+```tsx
+<Attachment name="Voice message.webm" audio={url} duration={12} />
+```
+
+`duration` is how long it is in seconds. Without it, it's read from the file once the file's details have loaded. Give it for a recording made by Chrome's recorder, which doesn't say how long it is until it has been played through: the player finds out by reading to the end, which fetches the whole file. The prompt box gives it for the recordings it makes.
+
+A file that's uploading or has failed shows that, and not the player.
+
 ## Attachment props
 
 <PropsTable package="chat" component="attachment" name="AttachmentOwnProps" />
@@ -67,6 +81,8 @@ It also takes the attributes of an `li`. `Attachments` takes the attributes of a
 - A file that failed says why in text. The red edge is for the eye and isn't the only sign.
 - The picture and the icon are hidden from screen readers.
 - The button is 44 pixels on a touch screen and 28 with a mouse.
+- The button that plays a sound is named after its file, "Play Voice message.webm", and "Pause Voice message.webm" while it plays. It's 44 pixels on a touch screen and 36 with a mouse.
+- The line that shows how far a sound has played is hidden from screen readers. The time beside it is text.
 
 ### What you need to handle
 
@@ -74,7 +90,8 @@ It also takes the attributes of an `li`. `Attachments` takes the attributes of a
 - Write `error` so that it says what to do: "Too large. The limit is 25 MB."
 - A file that fails some time after it was added changes on a page the reader may not be looking at. Say so where it will be heard, with a [toast](/docs/components/toast) or a `role="alert"` of your own.
 - When a file is taken out, its button goes with it. Move focus somewhere that's still there. The prompt box does this for the files it keeps.
-- Translate `removeLabel` and `uploadingLabel`.
+- Translate `removeLabel` and `uploadingLabel`, and `playLabel` and `pauseLabel` for sounds.
+- A voice message has no captions. If what's said in it matters to the conversation, show the words as well, from your speech-to-text service.
 
 ## CSS variables
 
@@ -106,6 +123,11 @@ Set any of these on an `Attachments`, or on anything around it.
     "--nuv-attachment-picture-bg": "Background behind the icon.",
     "--nuv-attachment-picture-fg": "Color of the icon. Keep it at 3:1.",
     "--nuv-attachment-picture-size": "Width and height of the picture.",
+    "--nuv-attachment-play-bg": "Background of the button that plays a sound.",
+    "--nuv-attachment-play-fg": "Color of its triangle. Keep it at 3:1 against the background.",
+    "--nuv-attachment-play-hover-bg": "Its background under the pointer.",
+    "--nuv-attachment-progress-bg": "Color of the line a sound fills as it plays.",
+    "--nuv-attachment-progress-fg": "Color of the part that has played.",
     "--nuv-attachment-remove-fg":
       "Color of the cross in the button. Keep it at 3:1.",
     "--nuv-attachment-remove-hover-bg":
@@ -129,14 +151,18 @@ Set any of these on an `Attachments`, or on anything around it.
     "nuv-attachment__detail": "The detail and the size, or that it's uploading.",
     "nuv-attachment__error": "What went wrong.",
     "nuv-attachment__remove": "The button that takes it out.",
+    "nuv-attachment__play": "The button that plays a sound, and pauses it.",
+    "nuv-attachment__progress": "The line a sound fills as it plays.",
+    "nuv-attachment__progress-bar": "The part of it that has played.",
+    "nuv-attachment__time": "How long the sound is, and how far it has played.",
   }}
 />
 
-A file has `data-uploading` while it uploads and `data-error` when it has failed.
+A file has `data-uploading` while it uploads, `data-error` when it has failed, and `data-audio` when it's a sound that plays. The button has `data-playing` while it plays.
 
 ## Server components
 
-Neither part is a client component. A server component can render both, without the functions: `onRemove`, `removeLabel`, `formatSize`.
+Neither part is a client component. A server component can render both, without the functions: `onRemove`, `removeLabel`, `formatSize`, `playLabel`, `pauseLabel` and `formatTime`. The player that `audio` brings is a client component of the package's own, and is sent to the browser only for a file that has `audio`.
 
 ## Do and don't
 

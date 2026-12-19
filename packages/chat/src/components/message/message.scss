@@ -124,5 +124,18 @@
       opacity: var(--nuv-disabled-opacity);
       cursor: not-allowed;
     }
+
+    // A thumb that's pressed is filled in, which says so in any color, and
+    // is in the text's color.
+    &[aria-pressed="true"] {
+      color: var(--nuv-message-action-pressed-fg, var(--color-foreground));
+    }
+  }
+
+  // The two thumbs, as close together as the rest of the row.
+  .nuv-message__feedback {
+    display: flex;
+    gap: calc(var(--spacing) * 1);
+    align-items: center;
   }
 }

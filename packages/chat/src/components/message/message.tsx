@@ -12,6 +12,7 @@ import {
   useState,
 } from "react";
 import { cx } from "../../utils/cx";
+import { useControllable } from "../../utils/use-controllable";
 
 export interface MessageOwnProps {
   /**
@@ -291,5 +292,220 @@ export const MessageCopyAction = forwardRef<
         {copied ? copiedLabel : ""}
       </span>
     </>
+  );
+});
+
+export type MessageFeedbackValue = "up" | "down" | null;
+
+export interface MessageFeedbackOwnProps {
+  /**
+   * Which of the two is pressed, when you keep it: `"up"`, `"down"` or
+   * `null` for neither. Use it with `onValueChange`.
+   */
+  value?: MessageFeedbackValue;
+  /**
+   * Which is pressed to begin with, when it's kept here.
+   * @default null
+   */
+  defaultValue?: MessageFeedbackValue;
+  /**
+   * Called when one is pressed, with which. Pressing the one that's
+   * pressed already lets it go, and this is called with `null`.
+   */
+  onValueChange?: (value: MessageFeedbackValue) => void;
+  /**
+   * The name of the pair for a screen reader.
+   * @default "Feedback"
+   */
+  label?: string;
+  /**
+   * The name of the thumb up.
+   * @default "Good response"
+   */
+  upLabel?: string;
+  /**
+   * The name of the thumb down.
+   * @default "Bad response"
+   */
+  downLabel?: string;
+  /**
+   * Neither can be pressed.
+   * @default false
+   */
+  disabled?: boolean;
+}
+
+export interface MessageFeedbackProps
+  extends MessageFeedbackOwnProps,
+    Omit<
+      HTMLAttributes<HTMLDivElement>,
+      keyof MessageFeedbackOwnProps | "children"
+    > {}
+
+const thumb =
+  "M5.5 7 8 2.5c.9 0 1.6.7 1.6 1.6V6h2.6a1.3 1.3 0 0 1 1.3 1.5l-.7 4.5a1.3 1.3 0 0 1-1.3 1.1H5.5ZM5.5 7H3.3a.8.8 0 0 0-.8.8v4.5a.8.8 0 0 0 .8.8h2.2";
+
+function Thumb({ down, filled }: { down?: boolean; filled: boolean }) {
+  return (
+    <svg
+      aria-hidden="true"
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill={filled ? "currentColor" : "none"}
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinejoin="round"
+      style={down ? { transform: "scaleY(-1)" } : undefined}
+    >
+      <path d={thumb} />
+    </svg>
+  );
+}
+
+/**
+ * A thumb up and a thumb down for what the assistant said. Each is a
+ * button that stays pressed, and pressing one lets go of the other. It
+ * goes in a `MessageActions`.
+ */
+export const MessageFeedback = forwardRef<HTMLDivElement, MessageFeedbackProps>(
+  function MessageFeedback(
+    {
+      value: valueProp,
+      defaultValue = null,
+      onValueChange,
+      label = "Feedback",
+      upLabel = "Good response",
+      downLabel = "Bad response",
+      disabled = false,
+      className,
+      ...props
+    },
+    ref,
+  ) {
+    const [value, setValue] = useControllable(
+      valueProp,
+      defaultValue,
+      onValueChange,
+    );
+    const press = (which: "up" | "down") =>
+      setValue(value === which ? null : which);
+
+    return (
+      // biome-ignore lint/a11y/useSemanticElements: see MessageActions
+      <div
+        ref={ref}
+        role="group"
+        aria-label={label}
+        className={cx("nuv-message__feedback", className)}
+        {...props}
+      >
+        <MessageAction
+          label={upLabel}
+          aria-pressed={value === "up"}
+          disabled={disabled}
+          onClick={() => press("up")}
+        >
+          <Thumb filled={value === "up"} />
+        </MessageAction>
+        <MessageAction
+          label={downLabel}
+          aria-pressed={value === "down"}
+          disabled={disabled}
+          onClick={() => press("down")}
+        >
+          <Thumb down filled={value === "down"} />
+        </MessageAction>
+      </div>
+    );
+  },
+);
+
+export interface MessageRetryActionOwnProps {
+  /** @default "Try again" */
+  label?: string;
+  /** In place of the circling arrow. */
+  children?: ReactNode;
+}
+
+export interface MessageRetryActionProps
+  extends MessageRetryActionOwnProps,
+    Omit<
+      ButtonHTMLAttributes<HTMLButtonElement>,
+      keyof MessageRetryActionOwnProps
+    > {}
+
+/**
+ * A button that asks for the reply again. What it does is yours, in
+ * `onClick`.
+ */
+export const MessageRetryAction = forwardRef<
+  HTMLButtonElement,
+  MessageRetryActionProps
+>(function MessageRetryAction(
+  { label = "Try again", children, ...props },
+  ref,
+) {
+  return (
+    <MessageAction ref={ref} label={label} {...props}>
+      {children ?? (
+        <svg
+          aria-hidden="true"
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M13 8a5 5 0 1 1-1.5-3.5M13 2.5v3h-3" />
+        </svg>
+      )}
+    </MessageAction>
+  );
+});
+
+export interface MessageEditActionOwnProps {
+  /** @default "Edit" */
+  label?: string;
+  /** In place of the pencil. */
+  children?: ReactNode;
+}
+
+export interface MessageEditActionProps
+  extends MessageEditActionOwnProps,
+    Omit<
+      ButtonHTMLAttributes<HTMLButtonElement>,
+      keyof MessageEditActionOwnProps
+    > {}
+
+/**
+ * A button that edits a message the person sent. What it does is yours,
+ * in `onClick`: most often the text goes back into the prompt box.
+ */
+export const MessageEditAction = forwardRef<
+  HTMLButtonElement,
+  MessageEditActionProps
+>(function MessageEditAction({ label = "Edit", children, ...props }, ref) {
+  return (
+    <MessageAction ref={ref} label={label} {...props}>
+      {children ?? (
+        <svg
+          aria-hidden="true"
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="m10.5 3 2.5 2.5L6 12.5l-3.5 1 1-3.5Z" />
+        </svg>
+      )}
+    </MessageAction>
   );
 });

@@ -14,12 +14,16 @@ import {
   MessageAction,
   MessageActions,
   MessageContent,
+  MessageFeedback,
+  MessageRetryAction,
   PromptInput,
   PromptInputAttach,
   PromptInputAttachments,
+  PromptInputCamera,
   PromptInputSubmit,
   PromptInputTextarea,
   PromptInputToolbar,
+  PromptInputVoice,
   PromptSuggestion,
   PromptSuggestions,
   Reasoning,
@@ -216,6 +220,80 @@ test("the button to attach and the one that takes a file out are 44px", async ()
   expect(attach.height).toBe(44);
   expect(remove.width).toBe(44);
   expect(remove.height).toBe(44);
+});
+
+test("the buttons that take a photo and record are 44px, and so is the one that throws a recording away", async () => {
+  const audio = new AudioContext();
+  vi.spyOn(navigator.mediaDevices, "getUserMedia").mockImplementation(
+    async () => audio.createMediaStreamDestination().stream,
+  );
+  await render(
+    <PromptInput>
+      <PromptInputTextarea aria-label="Message" />
+      <PromptInputToolbar>
+        <PromptInputCamera />
+        <PromptInputVoice />
+        <PromptInputSubmit />
+      </PromptInputToolbar>
+    </PromptInput>,
+  );
+  const size = (name: string) =>
+    rect(page.getByRole("button", { name, exact: true }).element());
+
+  expect(size("Take a photo").width).toBe(44);
+  expect(size("Take a photo").height).toBe(44);
+  expect(size("Record a voice message").width).toBe(44);
+  await page.getByRole("button", { name: "Record a voice message" }).click();
+  await expect
+    .element(page.getByRole("button", { name: "Stop recording" }))
+    .toBeInTheDocument();
+  expect(size("Stop recording").height).toBe(44);
+  expect(size("Discard recording").width).toBe(44);
+  expect(size("Discard recording").height).toBe(44);
+  expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
+    window.innerWidth,
+  );
+  vi.restoreAllMocks();
+  await audio.close();
+});
+
+test("the button that plays a voice message is 44px, and a tap plays it", async () => {
+  const play = vi
+    .spyOn(HTMLMediaElement.prototype, "play")
+    .mockImplementation(function (this: HTMLMediaElement) {
+      this.dispatchEvent(new Event("play"));
+      return Promise.resolve();
+    });
+  await render(
+    <Attachments aria-label="Files">
+      <Attachment name="Voice message.webm" audio="data:," duration={8} />
+    </Attachments>,
+  );
+  const button = page.getByRole("button", { name: "Play Voice message.webm" });
+
+  expect(rect(button.element()).width).toBe(44);
+  expect(rect(button.element()).height).toBe(44);
+  await button.click();
+  expect(play).toHaveBeenCalledTimes(1);
+  await expect
+    .element(page.getByRole("button", { name: "Pause Voice message.webm" }))
+    .toBeInTheDocument();
+  play.mockRestore();
+});
+
+test("the thumbs and the button to try again are 44px", async () => {
+  await render(
+    <MessageActions>
+      <MessageRetryAction />
+      <MessageFeedback />
+    </MessageActions>,
+  );
+
+  for (const name of ["Try again", "Good response", "Bad response"]) {
+    const button = rect(page.getByRole("button", { name }).element());
+    expect(button.width).toBe(44);
+    expect(button.height).toBe(44);
+  }
 });
 
 test("a file in a message has a button of 44px too, and stays inside the screen", async () => {

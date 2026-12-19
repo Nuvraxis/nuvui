@@ -2,9 +2,9 @@ import "@nuvui/react/styles.css";
 import "../../styles/index.scss";
 import { axe } from "@nuvui/tooling/test/axe";
 import { contrast } from "@nuvui/tooling/test/contrast";
-import { setViewport } from "@nuvui/tooling/test/media";
+import { emulateMedia, setViewport } from "@nuvui/tooling/test/media";
 import { renderThemed, themes } from "@nuvui/tooling/test/themed";
-import { createRef } from "react";
+import { type ComponentProps, createRef } from "react";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
@@ -14,7 +14,10 @@ import {
   MessageActions,
   MessageContent,
   MessageCopyAction,
+  MessageEditAction,
+  MessageFeedback,
   MessageMeta,
+  MessageRetryAction,
 } from ".";
 
 const rect = (element: Element) => element.getBoundingClientRect();
@@ -578,5 +581,221 @@ describe.each(themes)("accessibility in %s", (theme) => {
         ground,
       ),
     ).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe("feedback", () => {
+  function Rated(props: ComponentProps<typeof MessageFeedback>) {
+    return (
+      <Message from="assistant">
+        <MessageContent>Fourteen returns came in.</MessageContent>
+        <MessageActions>
+          <MessageFeedback {...props} />
+        </MessageActions>
+      </Message>
+    );
+  }
+  const up = () => page.getByRole("button", { name: "Good response" });
+  const down = () => page.getByRole("button", { name: "Bad response" });
+  const pressed = () => [
+    up().element().getAttribute("aria-pressed"),
+    down().element().getAttribute("aria-pressed"),
+  ];
+  const filled = (button: Element) =>
+    button.querySelector("svg")?.getAttribute("fill");
+
+  test("it's a named group of two toggle buttons, neither pressed, inside the actions", async () => {
+    await render(<Rated />);
+    const group = page.getByRole("group", { name: "Feedback" });
+
+    expect(group.element().className).toBe("nuv-message__feedback");
+    expect(group.element().closest(".nuv-message__actions")).not.toBeNull();
+    expect(group.getByRole("button").elements()).toHaveLength(2);
+    expect(pressed()).toEqual(["false", "false"]);
+    for (const button of group.getByRole("button").elements()) {
+      expect(button.getAttribute("type")).toBe("button");
+      expect(button.className).toBe("nuv-message__action");
+      expect(filled(button)).toBe("none");
+    }
+  });
+
+  test("a press presses one and lets go of the other, and a second press lets it go", async () => {
+    const onValueChange = vi.fn();
+    await render(<Rated onValueChange={onValueChange} />);
+
+    await up().click();
+    expect(pressed()).toEqual(["true", "false"]);
+    expect(filled(up().element())).toBe("currentColor");
+    await down().click();
+    expect(pressed()).toEqual(["false", "true"]);
+    expect(filled(up().element())).toBe("none");
+    await down().click();
+    expect(pressed()).toEqual(["false", "false"]);
+    expect(onValueChange.mock.calls).toEqual([["up"], ["down"], [null]]);
+  });
+
+  test("Space and Enter press them from the keyboard", async () => {
+    await render(<Rated />);
+    up().element().focus();
+
+    await userEvent.keyboard(" ");
+    expect(pressed()).toEqual(["true", "false"]);
+    await userEvent.tab();
+    await userEvent.keyboard("{Enter}");
+    expect(pressed()).toEqual(["false", "true"]);
+  });
+
+  test("it starts with defaultValue, and when you keep it, it's what you say", async () => {
+    const { rerender } = await render(<Rated defaultValue="down" />);
+    expect(pressed()).toEqual(["false", "true"]);
+
+    const onValueChange = vi.fn();
+    await rerender(<Rated value="up" onValueChange={onValueChange} />);
+    expect(pressed()).toEqual(["true", "false"]);
+    await down().click();
+    expect(onValueChange).toHaveBeenCalledWith("down");
+    // Kept by you, and not changed.
+    expect(pressed()).toEqual(["true", "false"]);
+    await rerender(<Rated value={null} onValueChange={onValueChange} />);
+    expect(pressed()).toEqual(["false", "false"]);
+  });
+
+  test("disabled, neither can be pressed", async () => {
+    const onValueChange = vi.fn();
+    await render(<Rated disabled onValueChange={onValueChange} />);
+
+    expect((up().element() as HTMLButtonElement).disabled).toBe(true);
+    expect((down().element() as HTMLButtonElement).disabled).toBe(true);
+    await up().click({ force: true });
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  test("its names, a ref, a class and other attributes are yours", async () => {
+    const ref = createRef<HTMLDivElement>();
+    await render(
+      <Rated
+        ref={ref}
+        className="mine"
+        data-id="x"
+        label="Bewertung"
+        upLabel="Gute Antwort"
+        downLabel="Schlechte Antwort"
+      />,
+    );
+
+    expect(ref.current).toBe(
+      page.getByRole("group", { name: "Bewertung" }).element(),
+    );
+    expect(ref.current?.className).toBe("nuv-message__feedback mine");
+    expect(ref.current?.dataset.id).toBe("x");
+    expect(
+      page.getByRole("button", { name: "Gute Antwort" }).element(),
+    ).toBeTruthy();
+    expect(
+      page.getByRole("button", { name: "Schlechte Antwort" }).element(),
+    ).toBeTruthy();
+  });
+
+  test("a pressed thumb is in the text's color, and still filled in with forced colors", async () => {
+    await render(<Rated defaultValue="up" />);
+    // Off the buttons, so their color isn't the one under the pointer.
+    await userEvent.hover(page.getByText("Fourteen returns came in."));
+    const probe = document.createElement("span");
+    probe.style.color = "var(--color-foreground)";
+    document.body.append(probe);
+
+    expect(style(up().element()).color).toBe(style(probe).color);
+    expect(style(down().element()).color).not.toBe(style(probe).color);
+
+    await emulateMedia({ forcedColors: "active" });
+    expect(filled(up().element())).toBe("currentColor");
+    expect(filled(down().element())).toBe("none");
+    await emulateMedia({ forcedColors: null });
+    probe.remove();
+  });
+
+  test("with a mouse each is 32px, 4px from the next", async () => {
+    await setViewport("desktop");
+    await render(<Rated />);
+
+    expect(rect(up().element()).width).toBe(32);
+    expect(rect(up().element()).height).toBe(32);
+    expect(rect(down().element()).left - rect(up().element()).right).toBe(4);
+  });
+
+  test.each(themes)("passes axe with one pressed in %s", async (theme) => {
+    const { container } = await renderThemed(
+      theme,
+      <Rated defaultValue="up" />,
+    );
+
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("try again and edit", () => {
+  test("each is an action with its icon and name, and does what you say", async () => {
+    const onRetry = vi.fn();
+    const onEdit = vi.fn();
+    await render(
+      <MessageActions>
+        <MessageRetryAction onClick={onRetry} />
+        <MessageEditAction onClick={onEdit} />
+      </MessageActions>,
+    );
+    const retry = page.getByRole("button", { name: "Try again" });
+    const edit = page.getByRole("button", { name: "Edit" });
+
+    for (const button of [retry.element(), edit.element()]) {
+      expect(button.className).toBe("nuv-message__action");
+      expect(button.getAttribute("type")).toBe("button");
+      expect(button.querySelector("svg")?.getAttribute("aria-hidden")).toBe(
+        "true",
+      );
+    }
+    await retry.click();
+    await edit.click();
+    expect(onRetry).toHaveBeenCalledTimes(1);
+    expect(onEdit).toHaveBeenCalledTimes(1);
+  });
+
+  test("a label is its tooltip, and its name, icon and ref are yours", async () => {
+    const ref = createRef<HTMLButtonElement>();
+    await render(
+      <MessageActions>
+        <MessageRetryAction ref={ref} label="Erneut versuchen">
+          <span data-testid="icon" />
+        </MessageRetryAction>
+        <MessageEditAction label="Bearbeiten" disabled />
+      </MessageActions>,
+    );
+    const retry = page.getByRole("button", { name: "Erneut versuchen" });
+
+    expect(ref.current).toBe(retry.element());
+    expect(page.getByTestId("icon").element()).toBeTruthy();
+    expect(
+      (
+        page
+          .getByRole("button", { name: "Bearbeiten" })
+          .element() as HTMLButtonElement
+      ).disabled,
+    ).toBe(true);
+    await userEvent.tab();
+    expect(document.activeElement).toBe(retry.element());
+    await expect
+      .element(page.getByRole("tooltip"))
+      .toHaveTextContent("Erneut versuchen");
+  });
+
+  test.each(themes)("passes axe in %s", async (theme) => {
+    const { container } = await renderThemed(
+      theme,
+      <MessageActions>
+        <MessageRetryAction />
+        <MessageEditAction />
+      </MessageActions>,
+    );
+
+    expect(await axe(container)).toHaveNoViolations();
   });
 });

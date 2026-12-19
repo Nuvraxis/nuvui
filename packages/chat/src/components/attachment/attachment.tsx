@@ -8,6 +8,8 @@ import {
 } from "react";
 import { cx } from "../../utils/cx";
 import { formatSize as defaultFormatSize } from "../../utils/format-size";
+import { formatTime as defaultFormatTime } from "../../utils/format-time";
+import { AttachmentPlayer } from "./player";
 
 export interface AttachmentsProps extends HTMLAttributes<HTMLUListElement> {}
 
@@ -31,6 +33,8 @@ export const Attachments = forwardRef<HTMLUListElement, AttachmentsProps>(
 );
 
 const defaultRemoveLabel = (name: string) => `Remove ${name}`;
+const defaultPlayLabel = (name: string) => `Play ${name}`;
+const defaultPauseLabel = (name: string) => `Pause ${name}`;
 
 export interface AttachmentOwnProps {
   /** The file's name. */
@@ -44,6 +48,34 @@ export interface AttachmentOwnProps {
    * a file that's a picture, the picture itself.
    */
   src?: string;
+  /**
+   * The address of the file when it's a sound, such as a voice message.
+   * With it, a button in place of the icon plays it, and how long it is
+   * takes the place of the size.
+   */
+  audio?: string;
+  /**
+   * How long the sound is, in seconds. Left out, it's read from the file.
+   * Give it for a recording from Chrome, which doesn't say until it has
+   * been played through.
+   */
+  duration?: number;
+  /**
+   * The name of the button that plays the sound, from the file's name.
+   * @default (name) => `Play ${name}`
+   */
+  playLabel?: (name: string) => string;
+  /**
+   * Its name while the sound plays, and it pauses it.
+   * @default (name) => `Pause ${name}`
+   */
+  pauseLabel?: (name: string) => string;
+  /**
+   * Writes how long the sound is, and how far it has played, from a number
+   * of seconds.
+   * @default Minutes and seconds, such as "1:05"
+   */
+  formatTime?: (seconds: number) => string;
   /** Where the file opens. With it, the name is a link. */
   href?: string;
   /** More for that link: `target`, `download`, `rel`. */
@@ -95,6 +127,11 @@ export const Attachment = forwardRef<HTMLLIElement, AttachmentProps>(
       size,
       detail,
       src,
+      audio,
+      duration,
+      playLabel = defaultPlayLabel,
+      pauseLabel = defaultPauseLabel,
+      formatTime = defaultFormatTime,
       href,
       linkProps,
       icon,
@@ -131,44 +168,62 @@ export const Attachment = forwardRef<HTMLLIElement, AttachmentProps>(
       picture = <img className="nuv-attachment__image" src={src} alt="" />;
     if (uploading) picture = <Spinner size="sm" label="" />;
 
+    const title = href ? (
+      <a
+        className="nuv-attachment__name"
+        title={name}
+        {...linkProps}
+        href={href}
+      >
+        {name}
+      </a>
+    ) : (
+      <span className="nuv-attachment__name" title={name}>
+        {name}
+      </span>
+    );
+    const plays = audio !== undefined && !uploading && !failed;
+
     return (
       <li
         ref={ref}
         className={cx("nuv-attachment", className)}
         data-uploading={uploading ? "" : undefined}
         data-error={failed ? "" : undefined}
+        data-audio={plays ? "" : undefined}
         aria-busy={uploading || undefined}
         {...props}
       >
-        <span className="nuv-attachment__picture" aria-hidden="true">
-          {picture}
-        </span>
-        <span className="nuv-attachment__text">
-          {href ? (
-            <a
-              className="nuv-attachment__name"
-              title={name}
-              {...linkProps}
-              href={href}
-            >
-              {name}
-            </a>
-          ) : (
-            <span className="nuv-attachment__name" title={name}>
-              {name}
+        {plays ? (
+          <AttachmentPlayer
+            audio={audio}
+            name={name}
+            title={title}
+            duration={duration}
+            playLabel={playLabel}
+            pauseLabel={pauseLabel}
+            formatTime={formatTime}
+          />
+        ) : (
+          <>
+            <span className="nuv-attachment__picture" aria-hidden="true">
+              {picture}
             </span>
-          )}
-          {failed ? (
-            <span className="nuv-attachment__error">{error}</span>
-          ) : uploading ? (
-            <span className="nuv-attachment__detail">{uploadingLabel}</span>
-          ) : detail || size !== undefined ? (
-            <span className="nuv-attachment__detail">
-              {detail ? <span>{detail}</span> : null}
-              {size !== undefined ? <span>{formatSize(size)}</span> : null}
+            <span className="nuv-attachment__text">
+              {title}
+              {failed ? (
+                <span className="nuv-attachment__error">{error}</span>
+              ) : uploading ? (
+                <span className="nuv-attachment__detail">{uploadingLabel}</span>
+              ) : detail || size !== undefined ? (
+                <span className="nuv-attachment__detail">
+                  {detail ? <span>{detail}</span> : null}
+                  {size !== undefined ? <span>{formatSize(size)}</span> : null}
+                </span>
+              ) : null}
             </span>
-          ) : null}
-        </span>
+          </>
+        )}
         {onRemove ? (
           <button
             type="button"

@@ -126,6 +126,77 @@ export default function Example() {
 
 The prompt box draws the files that wait in it with this component, and keeps the list for you. [PromptInput](prompt-input.md#files) covers that.
 
+## Voice messages
+
+`audio` is the address of a sound, such as a voice message. A button that plays it takes the icon's place, and under the name a line fills as it plays, beside how long it is. While it plays it's the button that pauses, and starting another pauses the one before, so only one is heard at a time.
+
+```tsx
+"use client";
+
+import { Attachment, Attachments } from "@nuvui/chat";
+import { useEffect, useState } from "react";
+
+// Four seconds of two soft notes, made here so the example needs no file.
+function voiceMessage() {
+  const rate = 8000;
+  const seconds = 4;
+  const samples = rate * seconds;
+  const buffer = new ArrayBuffer(44 + samples * 2);
+  const view = new DataView(buffer);
+  const text = (at: number, value: string) => {
+    for (let i = 0; i < value.length; i += 1) {
+      view.setUint8(at + i, value.charCodeAt(i));
+    }
+  };
+  text(0, "RIFF");
+  view.setUint32(4, 36 + samples * 2, true);
+  text(8, "WAVEfmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, rate, true);
+  view.setUint32(28, rate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  text(36, "data");
+  view.setUint32(40, samples * 2, true);
+  for (let i = 0; i < samples; i += 1) {
+    const time = i / rate;
+    const pitch = time % 1 < 0.5 ? 330 : 440;
+    const fade = Math.min(1, (time % 0.5) * 20, (0.5 - (time % 0.5)) * 20);
+    const value = Math.sin(2 * Math.PI * pitch * time) * 0.15 * fade;
+    view.setInt16(44 + i * 2, value * 0x7fff, true);
+  }
+  return URL.createObjectURL(new Blob([buffer], { type: "audio/wav" }));
+}
+
+export default function Example() {
+  const [audio, setAudio] = useState<string>();
+  useEffect(() => {
+    const made = voiceMessage();
+    setAudio(made);
+    return () => URL.revokeObjectURL(made);
+  }, []);
+
+  return (
+    <Attachments aria-label="Files with this message">
+      {audio ? (
+        <Attachment name="Voice message.wav" audio={audio} duration={4} />
+      ) : null}
+      <Attachment name="delivery-note.pdf" detail="PDF" size={182_000} />
+    </Attachments>
+  );
+}
+```
+
+```tsx
+<Attachment name="Voice message.webm" audio={url} duration={12} />
+```
+
+`duration` is how long it is in seconds. Without it, it's read from the file once the file's details have loaded. Give it for a recording made by Chrome's recorder, which doesn't say how long it is until it has been played through: the player finds out by reading to the end, which fetches the whole file. The prompt box gives it for the recordings it makes.
+
+A file that's uploading or has failed shows that, and not the player.
+
 ## Attachment props
 
 | Prop | Type | Default | What it's for |
@@ -134,6 +205,11 @@ The prompt box draws the files that wait in it with this component, and keeps th
 | `size` | `number` |  | Its size in bytes, written after the name. |
 | `detail` | `ReactNode` |  | A word or two about it, before the size: "PDF", "3 pages". |
 | `src` | `string` |  | The address of a small picture of it, shown in place of the icon. For a file that's a picture, the picture itself. |
+| `audio` | `string` |  | The address of the file when it's a sound, such as a voice message. With it, a button in place of the icon plays it, and how long it is takes the place of the size. |
+| `duration` | `number` |  | How long the sound is, in seconds. Left out, it's read from the file. Give it for a recording from Chrome, which doesn't say until it has been played through. |
+| `playLabel` | `((name: string) => string)` | `(name) => 'Play ${name}'` | The name of the button that plays the sound, from the file's name. |
+| `pauseLabel` | `((name: string) => string)` | `(name) => 'Pause ${name}'` | Its name while the sound plays, and it pauses it. |
+| `formatTime` | `((seconds: number) => string)` | `Minutes and seconds, such as "1:05"` | Writes how long the sound is, and how far it has played, from a number of seconds. |
 | `href` | `string` |  | Where the file opens. With it, the name is a link. |
 | `linkProps` | `Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href">` |  | More for that link: `target`, `download`, `rel`. |
 | `icon` | `ReactNode` |  | In place of the icon, for a file with no picture. |
@@ -156,6 +232,8 @@ It also takes the attributes of an `li`. `Attachments` takes the attributes of a
 - A file that failed says why in text. The red edge is for the eye and isn't the only sign.
 - The picture and the icon are hidden from screen readers.
 - The button is 44 pixels on a touch screen and 28 with a mouse.
+- The button that plays a sound is named after its file, "Play Voice message.webm", and "Pause Voice message.webm" while it plays. It's 44 pixels on a touch screen and 36 with a mouse.
+- The line that shows how far a sound has played is hidden from screen readers. The time beside it is text.
 
 ### What you need to handle
 
@@ -163,7 +241,8 @@ It also takes the attributes of an `li`. `Attachments` takes the attributes of a
 - Write `error` so that it says what to do: "Too large. The limit is 25 MB."
 - A file that fails some time after it was added changes on a page the reader may not be looking at. Say so where it will be heard, with a [toast](../components/toast.md) or a `role="alert"` of your own.
 - When a file is taken out, its button goes with it. Move focus somewhere that's still there. The prompt box does this for the files it keeps.
-- Translate `removeLabel` and `uploadingLabel`.
+- Translate `removeLabel` and `uploadingLabel`, and `playLabel` and `pauseLabel` for sounds.
+- A voice message has no captions. If what's said in it matters to the conversation, show the words as well, from your speech-to-text service.
 
 ## CSS variables
 
@@ -190,6 +269,11 @@ Set any of these on an `Attachments`, or on anything around it.
 | `--nuv-attachment-picture-fg` | `var(--color-muted-foreground)` | Color of the icon. Keep it at 3:1. |
 | `--nuv-attachment-detail-fg` | `var(--color-muted-foreground)` | Color of the line under the name. Keep it at 4.5:1. |
 | `--nuv-attachment-error-fg` | `var(--color-danger)` | Color of what went wrong. Keep it at 4.5:1. |
+| `--nuv-attachment-play-bg` | `var(--color-primary)` | Background of the button that plays a sound. |
+| `--nuv-attachment-play-fg` | `var(--color-primary-foreground)` | Color of its triangle. Keep it at 3:1 against the background. |
+| `--nuv-attachment-play-hover-bg` | `color-mix(in oklab, var(--color-primary) 88%, var(--color-foreground))` | Its background under the pointer. |
+| `--nuv-attachment-progress-bg` | `var(--color-muted)` | Color of the line a sound fills as it plays. |
+| `--nuv-attachment-progress-fg` | `var(--color-muted-foreground)` | Color of the part that has played. |
 | `--nuv-attachment-remove-fg` | `var(--color-muted-foreground)` | Color of the cross in the button. Keep it at 3:1. |
 | `--nuv-attachment-remove-hover-bg` | `var(--color-muted)` | Background of the button under the pointer. |
 | `--nuv-attachment-remove-hover-fg` | `var(--color-foreground)` | Color of its cross under the pointer. |
@@ -204,15 +288,19 @@ Set any of these on an `Attachments`, or on anything around it.
 | `.nuv-attachment__image` | The picture, from src. |
 | `.nuv-attachment__name` | The name. A link when there's an href. |
 | `.nuv-attachment__picture` | The box the icon, the picture or the spinner is in. |
+| `.nuv-attachment__play` | The button that plays a sound, and pauses it. |
+| `.nuv-attachment__progress` | The line a sound fills as it plays. |
+| `.nuv-attachment__progress-bar` | The part of it that has played. |
 | `.nuv-attachment__remove` | The button that takes it out. |
 | `.nuv-attachment__text` | The name and the line under it. |
+| `.nuv-attachment__time` | How long the sound is, and how far it has played. |
 | `.nuv-attachments` | Attachments |
 
-A file has `data-uploading` while it uploads and `data-error` when it has failed.
+A file has `data-uploading` while it uploads, `data-error` when it has failed, and `data-audio` when it's a sound that plays. The button has `data-playing` while it plays.
 
 ## Server components
 
-Neither part is a client component. A server component can render both, without the functions: `onRemove`, `removeLabel`, `formatSize`.
+Neither part is a client component. A server component can render both, without the functions: `onRemove`, `removeLabel`, `formatSize`, `playLabel`, `pauseLabel` and `formatTime`. The player that `audio` brings is a client component of the package's own, and is sent to the browser only for a file that has `audio`.
 
 ## Do and don't
 

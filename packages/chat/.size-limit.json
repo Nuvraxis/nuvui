@@ -2,12 +2,12 @@
   {
     "name": "@nuvui/chat",
     "path": "dist/index.js",
-    "limit": "7.5 kB"
+    "limit": "10.5 kB"
   },
   {
     "name": "@nuvui/chat/attachment",
     "path": "dist/components/attachment/index.js",
-    "limit": "1 kB"
+    "limit": "1.75 kB"
   },
   {
     "name": "@nuvui/chat/code-block",
@@ -37,7 +37,7 @@
   {
     "name": "@nuvui/chat/prompt-input",
     "path": "dist/components/prompt-input/index.js",
-    "limit": "4.5 kB"
+    "limit": "6.5 kB"
   },
   {
     "name": "@nuvui/chat/prompt-suggestion",

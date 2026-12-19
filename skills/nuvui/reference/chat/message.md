@@ -49,7 +49,10 @@ import {
   MessageActions,
   MessageContent,
   MessageCopyAction,
+  MessageEditAction,
+  MessageFeedback,
   MessageMeta,
+  MessageRetryAction,
 } from "@nuvui/chat";
 ```
 
@@ -71,6 +74,9 @@ The styles come from `@nuvui/chat/styles.css`, which you load once for the whole
 | `MessageActions` | A row of buttons under it. |
 | `MessageAction` | One of those buttons: an icon, named by `label`. |
 | `MessageCopyAction` | A button that copies the message. |
+| `MessageRetryAction` | A button that asks for the reply again. |
+| `MessageEditAction` | A button that edits a message the person sent. |
+| `MessageFeedback` | A thumb up and a thumb down for a reply. |
 
 ## What it says
 
@@ -246,6 +252,78 @@ The buttons are always there. Showing them only under the pointer would hide the
 
 Copying needs a page served over HTTPS, or `localhost`. Where the browser refuses, `onCopyError` is called and nothing is shown as copied.
 
+### Try again, edit and feedback
+
+`MessageRetryAction` and `MessageEditAction` are actions with their icon and name already in them, "Try again" and "Edit". What they do is yours, in `onClick`: ask for the reply again, or put the person's message back in the prompt box to be changed.
+
+`MessageFeedback` is a thumb up and a thumb down. Each stays pressed, and pressing one lets go of the other. Pressing the one that's pressed lets it go, and `onValueChange` is called with `null`. A pressed thumb is filled in. Keep the value with `value` and `onValueChange` to send it to your server, or start it with `defaultValue`.
+
+```tsx
+"use client";
+
+import {
+  Message,
+  MessageActions,
+  MessageContent,
+  MessageCopyAction,
+  MessageEditAction,
+  MessageFeedback,
+  type MessageFeedbackValue,
+  MessageRetryAction,
+} from "@nuvui/chat";
+import { useState } from "react";
+
+const question =
+  "How many returns came in at the Harbor Street store this week?";
+const answer =
+  "Fourteen returns came in at Harbor Street this week, nine of them on Monday.";
+
+const said = {
+  up: "Marked as a good response.",
+  down: "Marked as a bad response.",
+};
+
+export default function Example() {
+  const [feedback, setFeedback] = useState<MessageFeedbackValue>(null);
+  const [last, setLast] = useState("");
+
+  return (
+    <div
+      style={{
+        display: "grid",
+        gap: "1rem",
+        inlineSize: "100%",
+        maxInlineSize: 520,
+      }}
+    >
+      <Message from="user">
+        <MessageContent>{question}</MessageContent>
+        <MessageActions>
+          <MessageEditAction onClick={() => setLast("Editing the question.")} />
+        </MessageActions>
+      </Message>
+      <Message from="assistant">
+        <MessageContent>{answer}</MessageContent>
+        <MessageActions>
+          <MessageCopyAction text={answer} />
+          <MessageRetryAction onClick={() => setLast("Asked again.")} />
+          <MessageFeedback
+            value={feedback}
+            onValueChange={(value) => {
+              setFeedback(value);
+              setLast(value ? said[value] : "Feedback taken back.");
+            }}
+          />
+        </MessageActions>
+      </Message>
+      <p role="status" style={{ margin: 0, minBlockSize: "1.5em" }}>
+        {last}
+      </p>
+    </div>
+  );
+}
+```
+
 ## Message props
 
 | Prop | Type | Default | What it's for |
@@ -278,6 +356,36 @@ Copying needs a page served over HTTPS, or `localhost`. Where the browser refuse
 | --- | --- | --- | --- |
 | `label` | `string` | `"Message actions"` | The name of the group for a screen reader. |
 
+## MessageFeedback props
+
+| Prop | Type | Default | What it's for |
+| --- | --- | --- | --- |
+| `value` | `MessageFeedbackValue` |  | Which of the two is pressed, when you keep it: `"up"`, `"down"` or `null` for neither. Use it with `onValueChange`. |
+| `defaultValue` | `MessageFeedbackValue` | `null` | Which is pressed to begin with, when it's kept here. |
+| `onValueChange` | `((value: MessageFeedbackValue) => void)` |  | Called when one is pressed, with which. Pressing the one that's pressed already lets it go, and this is called with `null`. |
+| `label` | `string` | `"Feedback"` | The name of the pair for a screen reader. |
+| `upLabel` | `string` | `"Good response"` | The name of the thumb up. |
+| `downLabel` | `string` | `"Bad response"` | The name of the thumb down. |
+| `disabled` | `boolean` | `false` | Neither can be pressed. |
+
+It also takes the attributes of a `div`.
+
+## MessageRetryAction props
+
+| Prop | Type | Default | What it's for |
+| --- | --- | --- | --- |
+| `label` | `string` | `"Try again"` |  |
+| `children` | `ReactNode` |  | In place of the circling arrow. |
+
+## MessageEditAction props
+
+| Prop | Type | Default | What it's for |
+| --- | --- | --- | --- |
+| `label` | `string` | `"Edit"` |  |
+| `children` | `ReactNode` |  | In place of the pencil. |
+
+The two take the attributes of a `button`, as `MessageAction` does.
+
 `MessageContent` and `MessageMeta` take the attributes of a `div`. Every part passes `ref` to its element.
 
 ## Accessibility
@@ -290,10 +398,12 @@ Copying needs a page served over HTTPS, or `localhost`. Where the browser refuse
 - The actions are a group with a name. Each is a real button with a name, and its tooltip shows on focus as well as under the pointer.
 - When a message has been copied, the button's name changes and "Copied" is announced.
 - An action is 44 pixels on a touch screen and 32 with a mouse.
+- The thumbs are a group named "Feedback". Each is a toggle button, with `aria-pressed`, named "Good response" and "Bad response". Which is pressed is said by the button, and shown by its icon being filled in, not by color alone.
 
 ### What you need to handle
 
-- Translate `label` with the rest of your app, and the actions' labels.
+- Translate `label` with the rest of your app, and the actions' labels: `label` on `MessageRetryAction` and `MessageEditAction`, and `label`, `upLabel` and `downLabel` on `MessageFeedback`.
+- After feedback is pressed, say what happens to it if anything does, such as a form that asks for more. Don't move focus there without a press that asks for it.
 - Give every `MessageAction` a `label` that says what it does: "Try again", not "Action 2".
 - Don't mark who a message is from by color alone if you restyle. Keep the side, the bubble or a name.
 
@@ -321,17 +431,19 @@ Set any of these on a `Message`, or on anything around it.
 | `--nuv-message-action-fg` | `var(--color-muted-foreground)` | Color of an action's icon. Keep it at 3:1. |
 | `--nuv-message-action-hover-bg` | `var(--color-muted)` | Background of an action under the pointer. |
 | `--nuv-message-action-hover-fg` | `var(--color-foreground)` | Color of its icon under the pointer. |
+| `--nuv-message-action-pressed-fg` | `var(--color-foreground)` | Color of a thumb that's pressed. |
 
 ## Classes
 
 | Class | What it's on |
 | --- | --- |
 | `.nuv-message` | Message |
-| `.nuv-message__action` | MessageAction and MessageCopyAction. |
+| `.nuv-message__action` | MessageAction, and the actions made from it: copy, try again, edit and the thumbs. |
 | `.nuv-message__actions` | MessageActions |
 | `.nuv-message__avatar` | The picture, from the avatar prop. |
 | `.nuv-message__body` | The column beside the picture, with everything else in it. |
 | `.nuv-message__content` | MessageContent |
+| `.nuv-message__feedback` | MessageFeedback: the two thumbs. |
 | `.nuv-message__label` | Who the message is from, and that it was copied. Read out and drawn for nobody. |
 | `.nuv-message__meta` | MessageMeta |
 
@@ -346,7 +458,7 @@ Message starts with `"use client"`, for the copy button and the tooltips. A serv
 **Do**
 
 - Set `streaming` for exactly as long as the reply is being written.
-- Keep the actions to a few. Copy and try again cover most of it.
+- Keep the actions to a few. Copy and try again cover most of it, and feedback where you read it.
 
 **Don't**
 

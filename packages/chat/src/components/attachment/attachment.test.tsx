@@ -2,7 +2,7 @@ import "@nuvui/react/styles.css";
 import "../../styles/index.scss";
 import { axe } from "@nuvui/tooling/test/axe";
 import { contrast } from "@nuvui/tooling/test/contrast";
-import { setViewport } from "@nuvui/tooling/test/media";
+import { emulateMedia, setViewport } from "@nuvui/tooling/test/media";
 import { renderThemed, themes } from "@nuvui/tooling/test/themed";
 import { createRef } from "react";
 import { describe, expect, test, vi } from "vitest";
@@ -348,4 +348,245 @@ describe.each(themes)("accessibility in %s", (theme) => {
       contrast(style(one(".nuv-attachment__remove")).color, ground),
     ).toBeGreaterThanOrEqual(3);
   });
+});
+
+// A WAV file of silence, made here so no request leaves the test.
+function silence(seconds: number) {
+  const rate = 8000;
+  const samples = Math.round(rate * seconds);
+  const buffer = new ArrayBuffer(44 + samples * 2);
+  const view = new DataView(buffer);
+  const text = (at: number, value: string) => {
+    for (let i = 0; i < value.length; i += 1) {
+      view.setUint8(at + i, value.charCodeAt(i));
+    }
+  };
+  text(0, "RIFF");
+  view.setUint32(4, 36 + samples * 2, true);
+  text(8, "WAVEfmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, rate, true);
+  view.setUint32(28, rate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  text(36, "data");
+  view.setUint32(40, samples * 2, true);
+  return URL.createObjectURL(new Blob([buffer], { type: "audio/wav" }));
+}
+
+const play = (name: string) =>
+  page.getByRole("button", { name: `Play ${name}`, exact: true });
+const pause = (name: string) =>
+  page.getByRole("button", { name: `Pause ${name}`, exact: true });
+const time = () => one(".nuv-attachment__time").textContent;
+
+describe("a sound", () => {
+  test("a button that plays it takes the icon's place, and how long it is takes the size's", async () => {
+    await render(
+      <Attachments aria-label="Files">
+        <Attachment
+          name="Voice message.webm"
+          audio={silence(1)}
+          duration={12}
+          size={2048}
+          detail="Voice"
+        />
+      </Attachments>,
+    );
+    const file = one(".nuv-attachment");
+
+    expect(file.hasAttribute("data-audio")).toBe(true);
+    expect(play("Voice message.webm").element().getAttribute("type")).toBe(
+      "button",
+    );
+    expect(
+      one(".nuv-attachment__picture").contains(
+        play("Voice message.webm").element(),
+      ),
+    ).toBe(true);
+    expect(time()).toBe("0:12");
+    expect(file.textContent).not.toContain("kB");
+    expect(one(".nuv-attachment__progress").getAttribute("aria-hidden")).toBe(
+      "true",
+    );
+    expect((document.querySelector("audio") as HTMLAudioElement).hidden).toBe(
+      true,
+    );
+  });
+
+  test("without duration, how long it is is read from the file", async () => {
+    await render(
+      <Attachments aria-label="Files">
+        <Attachment name="note.wav" audio={silence(3)} />
+      </Attachments>,
+    );
+
+    await expect.poll(time).toBe("0:03");
+  });
+
+  test("a press plays it, the line fills and the time counts, and a second press pauses it", async () => {
+    await render(
+      <Attachments aria-label="Files">
+        <Attachment name="note.wav" audio={silence(3)} duration={3} />
+      </Attachments>,
+    );
+    await play("note.wav").click();
+
+    await expect.element(pause("note.wav")).toBeInTheDocument();
+    expect(pause("note.wav").element().hasAttribute("data-playing")).toBe(true);
+    await expect
+      .poll(() =>
+        Number.parseFloat(
+          (one(".nuv-attachment__progress-bar") as HTMLElement).style
+            .inlineSize,
+        ),
+      )
+      .toBeGreaterThan(0);
+    expect(time()).toMatch(/^0:0\d \/ 0:03$/);
+
+    await pause("note.wav").click();
+    await expect.element(play("note.wav")).toBeInTheDocument();
+    expect((document.querySelector("audio") as HTMLAudioElement).paused).toBe(
+      true,
+    );
+  });
+
+  test("at the end it's back at the start, ready to play again", async () => {
+    await render(
+      <Attachments aria-label="Files">
+        <Attachment name="note.wav" audio={silence(0.5)} duration={0.5} />
+      </Attachments>,
+    );
+    await play("note.wav").click();
+    await expect.element(pause("note.wav")).toBeInTheDocument();
+
+    await expect
+      .element(play("note.wav"), { timeout: 3000 })
+      .toBeInTheDocument();
+    expect(time()).toBe("0:00");
+    expect(
+      (one(".nuv-attachment__progress-bar") as HTMLElement).style.inlineSize,
+    ).toBe("0%");
+  });
+
+  test("starting one pauses the one that was playing", async () => {
+    await render(
+      <Attachments aria-label="Files">
+        <Attachment name="first.wav" audio={silence(3)} duration={3} />
+        <Attachment name="second.wav" audio={silence(3)} duration={3} />
+      </Attachments>,
+    );
+    await play("first.wav").click();
+    await expect.element(pause("first.wav")).toBeInTheDocument();
+    await play("second.wav").click();
+
+    await expect.element(pause("second.wav")).toBeInTheDocument();
+    await expect.element(play("first.wav")).toBeInTheDocument();
+  });
+
+  test("uploading or failed, it shows that and not the player", async () => {
+    await render(
+      <Attachments aria-label="Files">
+        <Attachment name="a.webm" audio={silence(1)} uploading />
+        <Attachment name="b.webm" audio={silence(1)} error="Too large." />
+      </Attachments>,
+    );
+
+    expect(document.querySelector(".nuv-attachment__play")).toBeNull();
+    expect(document.querySelector("[data-audio]")).toBeNull();
+    expect(document.querySelector("audio")).toBeNull();
+  });
+
+  test("its names and the time are yours, and a link and a button that takes it out stay", async () => {
+    const onRemove = vi.fn();
+    await render(
+      <Attachments aria-label="Files">
+        <Attachment
+          name="note.wav"
+          href="#note"
+          audio={silence(3)}
+          duration={65}
+          playLabel={(name) => `${name} abspielen`}
+          pauseLabel={(name) => `${name} anhalten`}
+          formatTime={(seconds) => `${seconds} s`}
+          onRemove={onRemove}
+        />
+      </Attachments>,
+    );
+
+    expect(
+      page.getByRole("button", { name: "note.wav abspielen" }).element(),
+    ).toBeTruthy();
+    expect(time()).toBe("65 s");
+    expect(page.getByRole("link", { name: "note.wav" }).element()).toBeTruthy();
+    await page.getByRole("button", { name: "Remove note.wav" }).click();
+    expect(onRemove).toHaveBeenCalledTimes(1);
+  });
+
+  test("with a mouse the button is 36px, round and in the primary color, and shows a ring from the keyboard", async () => {
+    await setViewport("desktop");
+    await render(
+      <Attachments aria-label="Files">
+        <Attachment name="note.wav" audio={silence(1)} duration={1} />
+      </Attachments>,
+    );
+    const button = play("note.wav").element();
+    const probe = document.createElement("span");
+    probe.style.color = "var(--color-primary)";
+    document.body.append(probe);
+
+    expect(rect(button).width).toBe(36);
+    expect(rect(button).height).toBe(36);
+    expect(style(button).backgroundColor).toBe(style(probe).color);
+    await userEvent.tab();
+    expect(document.activeElement).toBe(button);
+    expect(style(button).outlineStyle).toBe("solid");
+    probe.remove();
+  });
+
+  test("with forced colors the line has an edge, and the part that has played is the text's color", async () => {
+    await emulateMedia({ forcedColors: "active" });
+    await render(
+      <Attachments aria-label="Files">
+        <Attachment name="note.wav" audio={silence(1)} duration={1} />
+      </Attachments>,
+    );
+    const probe = document.createElement("span");
+    probe.style.color = "CanvasText";
+    document.body.append(probe);
+
+    expect(style(one(".nuv-attachment__progress")).outlineStyle).toBe("solid");
+    expect(style(one(".nuv-attachment__progress-bar")).backgroundColor).toBe(
+      style(probe).color,
+    );
+    probe.remove();
+    await emulateMedia({ forcedColors: null });
+  });
+
+  test.each(themes)(
+    "passes axe, and the time can be read, in %s",
+    async (theme) => {
+      const { container } = await renderThemed(
+        theme,
+        <Attachments aria-label="Files">
+          <Attachment
+            name="note.wav"
+            audio={silence(1)}
+            duration={1}
+            onRemove={() => {}}
+          />
+        </Attachments>,
+      );
+
+      expect(await axe(container)).toHaveNoViolations();
+      expect(
+        contrast(
+          style(one(".nuv-attachment__detail")).color,
+          style(one(".nuv-attachment")).backgroundColor,
+        ),
+      ).toBeGreaterThanOrEqual(4.5);
+    },
+  );
 });

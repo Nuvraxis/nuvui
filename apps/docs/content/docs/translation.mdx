@@ -371,6 +371,67 @@ A data table takes all its text in one prop, `labels`. Pass the ones to change:
 
 `empty` and `error`, on `DataTable`, replace "No rows." and the error message for one table.
 
+## Chat
+
+Each chat component's words are props, on the component's own page. These are the ones for voice, photos and feedback.
+
+### PromptInputVoice
+
+<PropsTable
+  package="chat"
+  component="prompt-input"
+  file="voice"
+  name="PromptInputVoiceOwnProps"
+  props={{
+    label: 'The button\'s name: "Dictate" with transcribe, "Record a voice message" without.',
+    stopLabel: "Its name while it records.",
+    discardLabel: "The name of the button that throws a recording away.",
+    recordingLabel: "What a screen reader is told when a recording starts.",
+    transcribingLabel: "The button's name, and what's said, while the words are written out.",
+    fileName: "The name of a voice message, before its extension.",
+    formatTime: "Writes how long it has been recording.",
+  }}
+/>
+
+### PromptInputCamera
+
+<PropsTable
+  package="chat"
+  component="prompt-input"
+  name="PromptInputCameraOwnProps"
+  props={{
+    label: "The button's name.",
+  }}
+/>
+
+### Attachment
+
+<PropsTable
+  package="chat"
+  component="attachment"
+  name="AttachmentOwnProps"
+  props={{
+    playLabel: "The name of the button that plays a sound, from the file's name.",
+    pauseLabel: "Its name while the sound plays.",
+    formatTime: "Writes how long the sound is, and how far it has played.",
+  }}
+/>
+
+### MessageFeedback, MessageRetryAction and MessageEditAction
+
+<PropsTable
+  package="chat"
+  component="message"
+  name="MessageFeedbackOwnProps"
+  props={{
+    label: "The name of the pair.",
+    upLabel: "The name of the thumb up.",
+    downLabel: "The name of the thumb down.",
+  }}
+/>
+
+`label` on `MessageRetryAction` and `MessageEditAction` replaces "Try again" and "Edit".
+
 ## Charts
 
 A chart writes no text of its own. Its name is the `aria-label` you give it, a series is named by its `label` in the config, and numbers are written by `formatValue`.

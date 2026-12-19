@@ -114,8 +114,13 @@
     min-inline-size: 0;
   }
 
-  // An icon and nothing else, as large as the button to send.
-  .nuv-prompt-input__attach {
+  // An icon and nothing else, as large as the button to send: the buttons
+  // for files, the camera and the microphone, and the one that throws a
+  // recording away.
+  .nuv-prompt-input__attach,
+  .nuv-prompt-input__camera,
+  .nuv-prompt-input__voice,
+  .nuv-prompt-input__discard {
     display: inline-flex;
     flex: none;
     align-items: center;
@@ -154,6 +159,82 @@
 
     &:disabled {
       cursor: not-allowed;
+    }
+  }
+
+  // While it records, the microphone's button is the one that stops, in
+  // the danger color and with a square in it. The square is what tells it
+  // apart where colors are the system's.
+  .nuv-prompt-input__voice[data-recording] {
+    background-color: var(
+      --nuv-prompt-input-recording-bg,
+      var(--color-danger)
+    );
+    color: var(--nuv-prompt-input-recording-fg, var(--color-danger-foreground));
+
+    @include mixins.hover {
+      background-color: var(
+        --nuv-prompt-input-recording-hover-bg,
+        color-mix(in oklab, var(--color-danger) 88%, var(--color-foreground))
+      );
+      color: var(
+        --nuv-prompt-input-recording-fg,
+        var(--color-danger-foreground)
+      );
+    }
+  }
+
+  // Busy writing out what was said.
+  .nuv-prompt-input__voice[aria-disabled="true"] {
+    cursor: progress;
+  }
+
+  .nuv-prompt-input__voice-group {
+    display: inline-flex;
+    flex: none;
+    gap: calc(var(--spacing) * 1);
+    align-items: center;
+  }
+
+  // How long it has been recording, after a dot that pulses. The numbers
+  // keep their width, so the buttons beside them stay still.
+  .nuv-prompt-input__recording {
+    display: inline-flex;
+    gap: calc(var(--spacing) * 1.5);
+    align-items: center;
+    padding-inline: calc(var(--spacing) * 1);
+    color: var(--nuv-prompt-input-recording-time-fg, var(--color-foreground));
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--text-sm--line-height);
+  }
+
+  .nuv-prompt-input__recording-dot {
+    inline-size: calc(var(--spacing) * 2);
+    block-size: calc(var(--spacing) * 2);
+    border-radius: var(--radius-full);
+    background-color: var(
+      --nuv-prompt-input-recording-bg,
+      var(--color-danger)
+    );
+
+    @include mixins.motion-safe {
+      animation: nuv-prompt-input-recording 1.2s ease-in-out infinite;
+    }
+
+    @media (forced-colors: active) {
+      background-color: CanvasText;
+    }
+  }
+
+  @keyframes nuv-prompt-input-recording {
+    0%,
+    100% {
+      opacity: 1;
+    }
+
+    50% {
+      opacity: 0.3;
     }
   }
 

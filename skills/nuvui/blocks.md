@@ -56,12 +56,12 @@ A block's SCSS uses the library's mixins, `@use "@nuvui/react/scss/mixins"`, so 
 
 ## Chat
 
-- **Assistant chat** (`assistant-chat`): A whole conversation with an assistant: messages that follow a reply as it arrives and draw its markdown, prompts to start from, copy and try again under each answer, and a box to write in that sends on Enter, takes files and stops a reply. Needs `@nuvui/chat`, `@nuvui/react`.
+- **Assistant chat** (`assistant-chat`): A whole conversation with an assistant: messages that follow a reply as it arrives and draw its markdown, prompts to start from, copy, try again and a thumb up or down under each answer, and a box to write in that sends on Enter, takes files, writes out what's said into it and stops a reply. Needs `@nuvui/chat`, `@nuvui/react`.
 - **Assistant beside a record** (`assistant-sidebar`): An invoice with an assistant in a panel beside it that answers about that invoice: prompts to start from, a reply that can be stopped, and copy under each answer. On a phone the panel takes the whole screen. Needs `@nuvui/chat`, `@nuvui/react`, `lucide-react`.
 - **Assistant workspace** (`assistant-workspace`): An assistant with its past conversations down the side. A reply is drawn from its markdown and shows the steps it took, the tools it called and its sources, a call that sends something waits to be approved, and the box to write in takes files. On a phone the list opens in a sheet. Needs `@nuvui/chat`, `@nuvui/react`, `lucide-react`.
 - **Message reactions** (`message-reactions`): Messages with emoji reactions under them: each an EmojiReaction, a button with a count that joins a reaction or takes yours away, and a button that opens an emoji picker in a popover to add another. What was done is said to a screen reader. Needs `@nuvui/emoji`, `@nuvui/react`.
 - **Support chat** (`support-chat`): A help desk in the corner of a page: a button that opens a conversation in a popover, replies to choose from, automatic answers, and a hand-over to a person. Needs `@nuvui/chat`, `@nuvui/react`, `lucide-react`.
-- **Team messages** (`team-chat`): Messages between people: a list of conversations with what's unread, and the open one beside it with names, times and a box to write in. On a phone it's the list, then the conversation, with a way back. Needs `@nuvui/chat`, `@nuvui/react`, `lucide-react`.
+- **Team messages** (`team-chat`): Messages between people: a list of conversations with what's unread, and the open one beside it with names, times and a box to write in that takes files, photos and voice messages. On a phone it's the list, then the conversation, with a way back. Needs `@nuvui/chat`, `@nuvui/react`, `lucide-react`.
 
 ## Dashboard
 

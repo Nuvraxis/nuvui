@@ -13,6 +13,7 @@ import {
 } from "../src/lib/blocks";
 import {
   drawsMaps,
+  fakeMicrophone,
   open,
   overflow,
   pageProblems,
@@ -3024,6 +3025,82 @@ test.describe("team messages", () => {
       )
       .toBe(0);
   });
+
+  test("team messages: a photo and a voice message wait in the box, are sent together, and the voice message plays", async ({
+    page,
+    isMobile,
+  }) => {
+    await fakeMicrophone(page);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await open(page, "/blocks/view/team-chat");
+
+    await page.locator("input[capture]").setInputFiles([
+      {
+        name: "IMG_0042.jpg",
+        mimeType: "image/jpeg",
+        buffer: Buffer.from("jpeg"),
+      },
+    ]);
+    const record = page.getByRole("button", {
+      name: "Record a voice message",
+    });
+    await press(record, isMobile);
+    const stop = page.getByRole("button", { name: "Stop recording" });
+    await expect(stop).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Discard recording" }),
+    ).toBeVisible();
+    // Nothing is sent while it records.
+    await expect(sendButton(page)).toHaveAttribute("aria-disabled", "true");
+    await page.waitForTimeout(1200);
+    await press(stop, isMobile);
+
+    const waiting = page.getByRole("list", { name: "Files to send" });
+    await expect(waiting.locator(".nuv-attachment__name")).toHaveText([
+      "IMG_0042.jpg",
+      "Voice message.webm",
+    ]);
+    await press(sendButton(page), isMobile);
+
+    const sent = log(page, "Grace Hopper").getByRole("list", {
+      name: "Files with this message",
+    });
+    await expect(sent.locator(".nuv-attachment__name")).toHaveText([
+      "IMG_0042.jpg",
+      "Voice message.webm",
+    ]);
+    await expect(row(page, "Grace Hopper")).toContainText("You: IMG_0042.jpg");
+    const play = sent.getByRole("button", { name: "Play Voice message.webm" });
+    await press(play, isMobile);
+    await expect(
+      sent.getByRole("button", { name: "Pause Voice message.webm" }),
+    ).toBeVisible();
+  });
+
+  test("team messages: on a phone the buttons for files, the camera and the microphone share a line with the button to send", async ({
+    page,
+    isMobile,
+  }) => {
+    await page.setViewportSize(phone);
+    await open(page, "/blocks/view/team-chat");
+    await press(row(page, "Grace Hopper"), isMobile);
+    const middle = async (name: string) => {
+      const box = await page
+        .getByRole("button", { name, exact: true })
+        .boundingBox();
+      return (box?.y ?? 0) + (box?.height ?? 0) / 2;
+    };
+
+    const send = await middle("Send");
+    for (const name of [
+      "Attach files",
+      "Take a photo",
+      "Record a voice message",
+    ]) {
+      expect(Math.abs((await middle(name)) - send)).toBeLessThanOrEqual(1);
+    }
+    expect(await overflow(page)).toBe(0);
+  });
 });
 
 test.describe("assistant workspace", () => {
@@ -3410,6 +3487,74 @@ test.describe("assistant chat, files", () => {
     expect((scope?.x ?? 0) + (scope?.width ?? 0)).toBeLessThanOrEqual(
       send?.x ?? 0,
     );
+  });
+});
+
+test.describe("assistant chat, voice and feedback", () => {
+  test("assistant chat: what's said is written into the box, to be read over and sent", async ({
+    page,
+    isMobile,
+  }) => {
+    await fakeMicrophone(page);
+    await open(page, "/blocks/view/assistant-chat");
+    const field = page.getByRole("textbox", {
+      name: "Message to the billing assistant",
+    });
+
+    await press(page.getByRole("button", { name: "Dictate" }), isMobile);
+    const stop = page.getByRole("button", { name: "Stop recording" });
+    await expect(stop).toBeVisible();
+    await page.waitForTimeout(600);
+    await press(stop, isMobile);
+
+    await expect(
+      page.getByRole("button", { name: "Writing out what you said" }),
+    ).toBeVisible();
+    await expect(field).toHaveValue("Who hasn't paid yet?");
+    await expect(field).toBeFocused();
+    await expect(page.getByRole("button", { name: "Dictate" })).toBeVisible();
+  });
+
+  test("assistant chat: an answer can be marked good or bad, and asked for again", async ({
+    page,
+    isMobile,
+  }) => {
+    await open(page, "/blocks/view/assistant-chat");
+    const log = page.getByRole("log", {
+      name: "Conversation with the billing assistant",
+    });
+
+    await press(
+      page.getByRole("button", { name: "Who hasn't paid yet?" }),
+      isMobile,
+    );
+    await expect(
+      page.getByRole("button", { name: "Send", exact: true }),
+    ).toBeVisible({ timeout: 15_000 });
+    const answer = log.locator('.nuv-message[data-from="assistant"]').last();
+    const feedback = answer.getByRole("group", { name: "Feedback" });
+    const good = feedback.getByRole("button", { name: "Good response" });
+    const bad = feedback.getByRole("button", { name: "Bad response" });
+
+    await expect(good).toHaveAttribute("aria-pressed", "false");
+    await press(good, isMobile);
+    await expect(good).toHaveAttribute("aria-pressed", "true");
+    await press(bad, isMobile);
+    await expect(good).toHaveAttribute("aria-pressed", "false");
+    await expect(bad).toHaveAttribute("aria-pressed", "true");
+
+    await press(answer.getByRole("button", { name: "Try again" }), isMobile);
+    await expect(
+      page.getByRole("button", { name: "Send", exact: true }),
+    ).toBeVisible({ timeout: 15_000 });
+    // A new answer, with no feedback yet.
+    await expect(
+      log
+        .locator('.nuv-message[data-from="assistant"]')
+        .last()
+        .getByRole("button", { name: "Bad response" }),
+    ).toHaveAttribute("aria-pressed", "false");
+    expect(await overflow(page)).toBe(0);
   });
 });
 

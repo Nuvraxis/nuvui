@@ -299,7 +299,7 @@ None of these check what the agent wrote. Run your lint and typecheck, and look 
 | --- | --- |
 | React | 18.2 and later 18 releases, and 19. Browser tests run on 19; 18.2 is type-checked, built and rendered on a server. |
 | Server components | Yes. Components that need the browser are marked `"use client"`. Tested with Next.js. |
-| Node | 18 or newer, and 20 or newer for `@nuvui/table`. Tests run on Node 24. |
+| Node | 22 or newer. Tests run on Node 26. |
 | Browsers | Chrome and Edge 111, Firefox 113, Safari 16.4, or newer. |
 | TypeScript | Types ship with each package, checked for ES modules and CommonJS. |
 
@@ -323,7 +323,7 @@ A release becomes 1.0 when all of this is true:
 
 ## Working on it
 
-You need Node 22.18 or newer and pnpm 12.
+You need Node 26 or newer and pnpm 12.
 
 ```sh
 pnpm install

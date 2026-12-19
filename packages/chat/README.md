@@ -88,7 +88,7 @@ The messages are a log: a message is read when it's added. One that's still arri
 
 Two things come from outside, each for one entry:
 
-- `@nuvui/chat/markdown` reads markdown with [react-markdown](https://github.com/remarkjs/react-markdown) and [remark-gfm](https://github.com/remarkjs/remark-gfm). They're installed with the package and loaded only by an app that imports that entry, which is about 42 kB compressed. `Markdown` isn't exported from `@nuvui/chat` for that reason. Both are ESM only: with `require`, that entry needs Node 20.19, or 22.12 and later.
+- `@nuvui/chat/markdown` reads markdown with [react-markdown](https://github.com/remarkjs/react-markdown) and [remark-gfm](https://github.com/remarkjs/remark-gfm). They're installed with the package and loaded only by an app that imports that entry, which is about 42 kB compressed. `Markdown` isn't exported from `@nuvui/chat` for that reason. Both are ESM only: with `require`, that entry needs Node 22.12 or later.
 - `@nuvui/chat/shiki` uses [Shiki](https://shiki.style), an optional peer dependency. Install it if you use that entry.
 
 The docs are at https://nuvui.nuvraxis.com/docs/chat.

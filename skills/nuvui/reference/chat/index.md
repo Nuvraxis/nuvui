@@ -150,7 +150,7 @@ pnpm add @nuvui/chat @nuvui/react
 
 Two things come from outside, each only for the part that needs it:
 
-- **`Markdown`** reads markdown with [react-markdown](https://github.com/remarkjs/react-markdown) and [remark-gfm](https://github.com/remarkjs/remark-gfm), which are installed with the package. It has an entry of its own, `@nuvui/chat/markdown`, and isn't exported from `@nuvui/chat`, so they're loaded only by an app that imports it. They're ESM only: an app that's bundled doesn't notice, and one that loads `@nuvui/chat/markdown` with `require` needs Node 20.19, or 22.12 and later.
+- **`Markdown`** reads markdown with [react-markdown](https://github.com/remarkjs/react-markdown) and [remark-gfm](https://github.com/remarkjs/remark-gfm), which are installed with the package. It has an entry of its own, `@nuvui/chat/markdown`, and isn't exported from `@nuvui/chat`, so they're loaded only by an app that imports it. They're ESM only: an app that's bundled doesn't notice, and one that loads `@nuvui/chat/markdown` with `require` needs Node 22.12 or later.
 - **The ready highlighter** at `@nuvui/chat/shiki` uses [Shiki](https://shiki.style), which is an optional peer dependency: install it if you use that entry. Nothing else needs it.
 
 ## Load the styles

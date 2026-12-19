@@ -45,10 +45,13 @@
   letter-spacing: var(--tracking-tight);
 }
 
-// As wide as the messages above it, and no wider.
+// As wide as the messages above it, and no wider. The column can be
+// narrower than the box's widest row, so on a phone the choice of
+// customers gives way instead of the page scrolling sideways.
 .assistant-chat__foot {
   display: grid;
   flex: none;
+  grid-template-columns: minmax(0, 1fr);
   gap: calc(var(--spacing) * 2);
   box-sizing: border-box;
   inline-size: 100%;

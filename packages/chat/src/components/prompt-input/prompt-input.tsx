@@ -10,6 +10,7 @@ import {
   Fragment,
   forwardRef,
   type HTMLAttributes,
+  type InputHTMLAttributes,
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
@@ -26,6 +27,7 @@ import { cx } from "../../utils/cx";
 import { useControllable } from "../../utils/use-controllable";
 import { Attachment, Attachments } from "../attachment/attachment";
 import { useOptionalConversation } from "../conversation/conversation";
+import { recordedLength } from "./recorded";
 
 export interface PromptInputFileRejection {
   file: File;
@@ -60,11 +62,19 @@ interface PromptInputContextValue {
   takesFiles: boolean;
   /** Called by such a part while it's there. Returns the way to leave. */
   takeFiles: () => () => void;
+  /**
+   * Called while something is on its way into the box, such as a
+   * recording, so that nothing is sent without it. Returns the way to let
+   * go.
+   */
+  holdSubmit: () => () => void;
+  /** Adds text after what's in the field, with a space between. */
+  appendText: (text: string) => void;
 }
 
 const PromptInputContext = createContext<PromptInputContextValue | null>(null);
 
-function usePromptInput(part: string) {
+export function usePromptInput(part: string) {
   const context = useContext(PromptInputContext);
   if (!context) throw new Error(`${part} has to be inside a PromptInput.`);
   return context;
@@ -206,17 +216,28 @@ export const PromptInput = forwardRef<HTMLFormElement, PromptInputProps>(
       onFilesChange,
     );
     const [parts, setParts] = useState(0);
+    const [held, setHeld] = useState(0);
     const [dragging, setDragging] = useState(false);
     const textarea = useRef<HTMLTextAreaElement | null>(null);
     const conversation = useOptionalConversation();
     const takesFiles = parts > 0;
     const canSubmit =
-      !disabled && !busy && (value.trim() !== "" || files.length > 0);
+      !disabled &&
+      !busy &&
+      held === 0 &&
+      (value.trim() !== "" || files.length > 0);
 
     // Read when a file arrives, so that the two functions below stay the
     // same from one render to the next.
-    const now = useRef({ files, accept, maxFiles, maxFileSize, disabled });
-    now.current = { files, accept, maxFiles, maxFileSize, disabled };
+    const now = useRef({
+      value,
+      files,
+      accept,
+      maxFiles,
+      maxFileSize,
+      disabled,
+    });
+    now.current = { value, files, accept, maxFiles, maxFileSize, disabled };
     const rejected = useRef(onFilesReject);
     rejected.current = onFilesReject;
 
@@ -261,6 +282,37 @@ export const PromptInput = forwardRef<HTMLFormElement, PromptInputProps>(
       return () => setParts((count) => count - 1);
     }, []);
 
+    const holdSubmit = useCallback(() => {
+      setHeld((count) => count + 1);
+      let released = false;
+      return () => {
+        if (released) return;
+        released = true;
+        setHeld((count) => count - 1);
+      };
+    }, []);
+
+    const appendText = useCallback(
+      (text: string) => {
+        const added = text.trim();
+        if (!added || now.current.disabled) return;
+        const before = now.current.value;
+        const joined =
+          before === "" || /\s$/.test(before)
+            ? before + added
+            : `${before} ${added}`;
+        setValue(joined);
+        const field = textarea.current;
+        if (!field) return;
+        field.focus();
+        // The caret goes after what was added, once React has put it in.
+        requestAnimationFrame(() =>
+          field.setSelectionRange(joined.length, joined.length),
+        );
+      },
+      [setValue],
+    );
+
     const context = useMemo(
       () => ({
         value,
@@ -277,6 +329,8 @@ export const PromptInput = forwardRef<HTMLFormElement, PromptInputProps>(
         multiple: maxFiles !== 1,
         takesFiles,
         takeFiles,
+        holdSubmit,
+        appendText,
       }),
       [
         value,
@@ -292,6 +346,8 @@ export const PromptInput = forwardRef<HTMLFormElement, PromptInputProps>(
         maxFiles,
         takesFiles,
         takeFiles,
+        holdSubmit,
+        appendText,
       ],
     );
 
@@ -513,8 +569,9 @@ const defaultAnnounce = (count: number) =>
       ? "1 file attached"
       : `${count} files attached`;
 
-// A file as it waits. One that's a picture shows the picture, from an
-// address that lasts as long as the file is here.
+// A file as it waits. One that's a picture shows the picture, and one
+// that's a sound can be played, from an address that lasts as long as the
+// file is here.
 function WaitingFile({
   file,
   ...props
@@ -524,15 +581,26 @@ function WaitingFile({
   removeLabel: ((name: string) => string) | undefined;
   formatSize: ((bytes: number) => string) | undefined;
 }) {
-  const [src, setSrc] = useState<string>();
+  const [address, setAddress] = useState<string>();
+  const picture = file.type.startsWith("image/");
+  const sound = file.type.startsWith("audio/");
   useEffect(() => {
-    if (!file.type.startsWith("image/")) return;
-    const address = URL.createObjectURL(file);
-    setSrc(address);
-    return () => URL.revokeObjectURL(address);
-  }, [file]);
+    if (!picture && !sound) return;
+    const made = URL.createObjectURL(file);
+    setAddress(made);
+    return () => URL.revokeObjectURL(made);
+  }, [file, picture, sound]);
 
-  return <Attachment name={file.name} size={file.size} src={src} {...props} />;
+  return (
+    <Attachment
+      name={file.name}
+      size={file.size}
+      src={picture ? address : undefined}
+      audio={sound ? address : undefined}
+      duration={recordedLength.get(file)}
+      {...props}
+    />
+  );
 }
 
 /**
@@ -604,6 +672,56 @@ export const PromptInputAttachments = forwardRef<
   );
 });
 
+// A button that opens a file input nobody sees or reaches. The input has
+// no name, so the form around it doesn't send it.
+const FilePickerButton = forwardRef<
+  HTMLButtonElement,
+  Omit<ButtonHTMLAttributes<HTMLButtonElement>, "type"> & {
+    label: string;
+    part: string;
+    input: Pick<InputHTMLAttributes<HTMLInputElement>, "accept" | "capture">;
+    multiple: boolean;
+  }
+>(function FilePickerButton(
+  { label, part, input: inputProps, multiple, onClick, disabled, ...props },
+  ref,
+) {
+  const context = usePromptInput(part);
+  const { addFiles, takeFiles } = context;
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => takeFiles(), [takeFiles]);
+
+  return (
+    <>
+      <button
+        ref={ref}
+        type="button"
+        aria-label={label}
+        disabled={disabled ?? context.disabled}
+        onClick={(event) => {
+          onClick?.(event);
+          if (!event.defaultPrevented) input.current?.click();
+        }}
+        {...props}
+      />
+      <input
+        ref={input}
+        type="file"
+        hidden
+        tabIndex={-1}
+        multiple={multiple}
+        {...inputProps}
+        onChange={(event) => {
+          addFiles([...(event.target.files ?? [])]);
+          // Emptied, so the same file can be picked again once it has
+          // been taken out.
+          event.target.value = "";
+        }}
+      />
+    </>
+  );
+});
+
 export interface PromptInputAttachOwnProps {
   /**
    * The button's name for a screen reader.
@@ -629,61 +747,109 @@ export const PromptInputAttach = forwardRef<
   HTMLButtonElement,
   PromptInputAttachProps
 >(function PromptInputAttach(
-  { label = "Attach files", children, className, onClick, disabled, ...props },
+  { label = "Attach files", children, className, ...props },
   ref,
 ) {
-  const context = usePromptInput("PromptInputAttach");
-  const { addFiles, takeFiles } = context;
-  const input = useRef<HTMLInputElement>(null);
-  useEffect(() => takeFiles(), [takeFiles]);
+  const { accept, multiple } = usePromptInput("PromptInputAttach");
 
   return (
-    <>
-      <button
-        ref={ref}
-        type="button"
-        className={cx("nuv-prompt-input__attach", className)}
-        aria-label={label}
-        disabled={disabled ?? context.disabled}
-        onClick={(event) => {
-          onClick?.(event);
-          if (!event.defaultPrevented) input.current?.click();
-        }}
-        {...props}
-      >
-        {children ?? (
-          <svg
-            aria-hidden="true"
-            width="16"
-            height="16"
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="m13.5 7.5-5.3 5.3a3.2 3.2 0 0 1-4.5-4.5l5.6-5.6a2.1 2.1 0 0 1 3 3l-5.6 5.6a1.1 1.1 0 0 1-1.5-1.5l5-5" />
-          </svg>
-        )}
-      </button>
-      {/* The picker's own input, which nobody sees or reaches. It has no
-          name, so the form around it doesn't send it. */}
-      <input
-        ref={input}
-        type="file"
-        hidden
-        tabIndex={-1}
-        accept={context.accept}
-        multiple={context.multiple}
-        onChange={(event) => {
-          addFiles([...(event.target.files ?? [])]);
-          // Emptied, so the same file can be picked again once it has
-          // been taken out.
-          event.target.value = "";
-        }}
-      />
-    </>
+    <FilePickerButton
+      ref={ref}
+      part="PromptInputAttach"
+      label={label}
+      className={cx("nuv-prompt-input__attach", className)}
+      input={{ accept }}
+      multiple={multiple}
+      {...props}
+    >
+      {children ?? (
+        <svg
+          aria-hidden="true"
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="m13.5 7.5-5.3 5.3a3.2 3.2 0 0 1-4.5-4.5l5.6-5.6a2.1 2.1 0 0 1 3 3l-5.6 5.6a1.1 1.1 0 0 1-1.5-1.5l5-5" />
+        </svg>
+      )}
+    </FilePickerButton>
+  );
+});
+
+export interface PromptInputCameraOwnProps {
+  /**
+   * The button's name for a screen reader.
+   * @default "Take a photo"
+   */
+  label?: string;
+  /**
+   * Which camera a phone opens: the one on the back, or the one facing
+   * the person.
+   * @default "environment"
+   */
+  facing?: "environment" | "user";
+  /** In place of the camera. */
+  children?: ReactNode;
+}
+
+export interface PromptInputCameraProps
+  extends PromptInputCameraOwnProps,
+    Omit<
+      ButtonHTMLAttributes<HTMLButtonElement>,
+      keyof PromptInputCameraOwnProps | "type"
+    > {}
+
+/**
+ * A button that opens a phone's camera, and adds the photo to the box as
+ * a file. A computer has no camera to open this way, and shows its file
+ * picker for pictures instead. The photo goes through the box's checks,
+ * so `accept` has to let pictures in.
+ */
+export const PromptInputCamera = forwardRef<
+  HTMLButtonElement,
+  PromptInputCameraProps
+>(function PromptInputCamera(
+  {
+    label = "Take a photo",
+    facing = "environment",
+    children,
+    className,
+    ...props
+  },
+  ref,
+) {
+  return (
+    <FilePickerButton
+      ref={ref}
+      part="PromptInputCamera"
+      label={label}
+      className={cx("nuv-prompt-input__camera", className)}
+      input={{ accept: "image/*", capture: facing }}
+      multiple={false}
+      {...props}
+    >
+      {children ?? (
+        <svg
+          aria-hidden="true"
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M2 5.5a1 1 0 0 1 1-1h2l1-1.5h4l1 1.5h2a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1Z" />
+          <circle cx="8" cy="8.5" r="2.25" />
+        </svg>
+      )}
+    </FilePickerButton>
   );
 });
 

@@ -6,6 +6,9 @@ export {
   type PromptInputAttachmentsProps,
   type PromptInputAttachOwnProps,
   type PromptInputAttachProps,
+  PromptInputCamera,
+  type PromptInputCameraOwnProps,
+  type PromptInputCameraProps,
   type PromptInputFileRejection,
   type PromptInputOwnProps,
   type PromptInputProps,
@@ -21,3 +24,9 @@ export {
   PromptInputTools,
   type PromptInputToolsProps,
 } from "./prompt-input";
+export {
+  PromptInputVoice,
+  type PromptInputVoiceError,
+  type PromptInputVoiceOwnProps,
+  type PromptInputVoiceProps,
+} from "./voice";

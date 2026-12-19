@@ -15,6 +15,7 @@ import {
   PromptInput,
   PromptInputAttach,
   PromptInputAttachments,
+  PromptInputCamera,
   PromptInputSubmit,
   PromptInputTextarea,
   PromptInputToolbar,
@@ -998,6 +999,29 @@ describe("files", () => {
   });
 });
 
+describe("a sound that waits", () => {
+  test("plays from an address that's let go when it's taken out, and says how long it is", async () => {
+    const made = vi.spyOn(URL, "createObjectURL");
+    const letGo = vi.spyOn(URL, "revokeObjectURL");
+    await render(
+      <Files defaultFiles={[file("Voice message.webm", "audio/webm")]} />,
+    );
+
+    await expect
+      .element(page.getByRole("button", { name: "Play Voice message.webm" }))
+      .toBeVisible();
+    const address = made.mock.results.at(-1)?.value as string;
+    expect(document.querySelector("audio")?.getAttribute("src")).toBe(address);
+
+    await page
+      .getByRole("button", { name: "Remove Voice message.webm" })
+      .click();
+    expect(letGo).toHaveBeenCalledWith(address);
+    made.mockRestore();
+    letGo.mockRestore();
+  });
+});
+
 describe("sending files", () => {
   test("they're handed over with the text, and the box is emptied of both", async () => {
     const onSubmit = vi.fn();
@@ -1275,6 +1299,118 @@ describe("pasting and dropping", () => {
           .element() as HTMLButtonElement
       ).disabled,
     ).toBe(true);
+  });
+});
+
+describe("photos", () => {
+  type CameraProps = ComponentProps<typeof PromptInput> & {
+    camera?: ComponentProps<typeof PromptInputCamera>;
+  };
+
+  function Camera({ camera, ...props }: CameraProps) {
+    return (
+      <PromptInput data-testid="box" style={{ width: 320 }} {...props}>
+        <PromptInputAttachments />
+        <PromptInputTextarea aria-label="Message" />
+        <PromptInputToolbar>
+          <PromptInputTools>
+            <PromptInputCamera {...camera} />
+          </PromptInputTools>
+          <PromptInputSubmit />
+        </PromptInputToolbar>
+      </PromptInput>
+    );
+  }
+
+  const camera = () => page.getByRole("button", { name: "Take a photo" });
+
+  test("the button is named, isn't the kind that sends, and opens the back camera for one picture", async () => {
+    await render(<Camera />);
+    const button = camera().element();
+
+    expect(button.getAttribute("type")).toBe("button");
+    expect(button.className).toBe("nuv-prompt-input__camera");
+    expect(style(picker()).display).toBe("none");
+    expect(picker().tabIndex).toBe(-1);
+    expect(picker().accept).toBe("image/*");
+    expect(picker().getAttribute("capture")).toBe("environment");
+    expect(picker().multiple).toBe(false);
+    expect(picker().name).toBe("");
+  });
+
+  test("facing user opens the camera that faces the person", async () => {
+    await render(<Camera camera={{ facing: "user" }} />);
+
+    expect(picker().getAttribute("capture")).toBe("user");
+  });
+
+  test("a press opens the camera, and one you've handled yourself doesn't", async () => {
+    const { rerender } = await render(<Camera />);
+    const opened = vi.fn((event: Event) => event.preventDefault());
+    picker().addEventListener("click", opened);
+    await camera().click();
+    expect(opened).toHaveBeenCalledTimes(1);
+
+    await rerender(
+      <Camera camera={{ onClick: (event) => event.preventDefault() }} />,
+    );
+    await camera().click();
+    expect(opened).toHaveBeenCalledTimes(1);
+  });
+
+  test("the photo waits in the box with the other files, and goes through its checks", async () => {
+    const onFilesReject = vi.fn();
+    const { rerender } = await render(<Camera />);
+    await userEvent.upload(picker(), [file("IMG_0042.jpg", "image/jpeg")]);
+
+    await expect.poll(waiting).toEqual(["IMG_0042.jpg"]);
+
+    await rerender(<Camera accept=".pdf" onFilesReject={onFilesReject} />);
+    await userEvent.upload(picker(), [file("IMG_0043.jpg", "image/jpeg")]);
+    await expect.poll(() => onFilesReject.mock.calls.length).toBe(1);
+    expect(onFilesReject.mock.calls[0]?.[0][0].reason).toBe("type");
+  });
+
+  test("its name, its icon, a ref and other attributes are yours, and a disabled box disables it", async () => {
+    const ref = createRef<HTMLButtonElement>();
+    const { rerender } = await render(
+      <Camera
+        camera={{
+          ref,
+          label: "Foto aufnehmen",
+          className: "mine",
+          children: <span data-testid="icon" />,
+        }}
+      />,
+    );
+
+    expect(ref.current).toBe(
+      page.getByRole("button", { name: "Foto aufnehmen" }).element(),
+    );
+    expect(ref.current?.className).toBe("nuv-prompt-input__camera mine");
+    expect(page.getByTestId("icon").element()).toBeTruthy();
+
+    await rerender(<Camera disabled />);
+    expect((camera().element() as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  test("with a mouse it's 36px and round, and shows a ring from the keyboard", async () => {
+    await setViewport("desktop");
+    await render(<Camera />);
+    const button = camera().element();
+
+    expect(rect(button).width).toBe(36);
+    expect(rect(button).height).toBe(36);
+    field().focus();
+    await userEvent.tab();
+    expect(document.activeElement).toBe(button);
+    expect(style(button).outlineStyle).toBe("solid");
+  });
+
+  test.each(themes)("passes axe in %s", async (theme) => {
+    const { container } = await renderThemed(theme, <Camera />);
+
+    expect(await axe(container)).toHaveNoViolations();
   });
 });
 

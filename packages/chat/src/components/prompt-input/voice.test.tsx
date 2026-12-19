@@ -339,7 +339,9 @@ describe("writing out what was said", () => {
     await render(<Box voice={{ transcribe }} />);
     await record("Dictate");
     await button("Stop recording").click();
-    await button("Writing out what you said").click();
+    // Marked as disabled, which Playwright waits on before a click. A
+    // press reaches it all the same, and has to do nothing.
+    await button("Writing out what you said").click({ force: true });
 
     expect(asked).toHaveBeenCalledTimes(1);
     expect(transcribe).toHaveBeenCalledTimes(1);
@@ -479,9 +481,10 @@ describe("styles and accessibility", () => {
     probe.style.color = "var(--color-danger)";
     document.body.append(probe);
 
-    expect(style(button("Stop recording").element()).backgroundColor).toBe(
-      style(probe).color,
-    );
+    // The color fades in, so it's read once the fade is over.
+    await expect
+      .poll(() => style(button("Stop recording").element()).backgroundColor)
+      .toBe(style(probe).color);
     expect(style(one(".nuv-prompt-input__recording-dot")).animationName).toBe(
       "nuv-prompt-input-recording",
     );

@@ -1,6 +1,8 @@
 "use client";
 
 import {
+  Attachment,
+  Attachments,
   Conversation,
   ConversationContent,
   ConversationScrollButton,
@@ -8,9 +10,14 @@ import {
   MessageContent,
   MessageMeta,
   PromptInput,
+  PromptInputAttach,
+  PromptInputAttachments,
+  PromptInputCamera,
   PromptInputSubmit,
   PromptInputTextarea,
   PromptInputToolbar,
+  PromptInputTools,
+  PromptInputVoice,
 } from "@nuvui/chat";
 import { Avatar, AvatarFallback, Badge, Button } from "@nuvui/react";
 import { ArrowLeft } from "lucide-react";
@@ -20,12 +27,22 @@ import "./team-chat.scss";
 // Made-up people and made-up messages. Nothing here is sent anywhere: a
 // real one loads each conversation from your server and posts to it.
 
+// A file sent with a message, with an address it can be opened from. A
+// real one is uploaded, and the address is your server's.
+interface Sent {
+  name: string;
+  size: number;
+  type: string;
+  url: string;
+}
+
 interface Line {
   id: number;
   // Who wrote it, or nobody's name for the person reading.
   from: string | null;
   text: string;
   when: string;
+  files?: Sent[];
 }
 
 interface Thread {
@@ -134,6 +151,15 @@ export default function TeamChat() {
   // Set by a press, and used up by the effect that follows it.
   const moved = useRef<"in" | "out" | null>(null);
   const thread = all.find((item) => item.id === openId) ?? all[0];
+  // The addresses made for files that were sent, let go of when the page
+  // is left.
+  const addresses = useRef<string[]>([]);
+  useEffect(
+    () => () => {
+      for (const address of addresses.current) URL.revokeObjectURL(address);
+    },
+    [],
+  );
 
   // Where the two are side by side, focus stays on what was pressed. Where
   // one replaces the other, what was pressed is gone, and focus goes to
@@ -158,7 +184,12 @@ export default function TeamChat() {
     );
   }
 
-  function send(text: string) {
+  function send(text: string, { files }: { files: File[] }) {
+    const sent = files.map((file) => {
+      const url = URL.createObjectURL(file);
+      addresses.current.push(url);
+      return { name: file.name, size: file.size, type: file.type, url };
+    });
     setAll((now) =>
       now.map((item) =>
         item.id === openId
@@ -171,6 +202,7 @@ export default function TeamChat() {
                   from: null,
                   text,
                   when: "Just now",
+                  files: sent,
                 },
               ],
             }
@@ -211,7 +243,7 @@ export default function TeamChat() {
                     <span className="team-chat__name">{item.name}</span>
                     <span className="team-chat__last">
                       {last?.from === null ? "You: " : ""}
-                      {last?.text}
+                      {last?.text || last?.files?.[0]?.name}
                     </span>
                   </span>
                   <span className="team-chat__side">
@@ -263,7 +295,36 @@ export default function TeamChat() {
             {thread.lines.map((line) =>
               line.from === null ? (
                 <Message key={line.id} from="user">
-                  <MessageContent>{line.text}</MessageContent>
+                  {line.text ? (
+                    <MessageContent>{line.text}</MessageContent>
+                  ) : null}
+                  {line.files && line.files.length > 0 ? (
+                    <Attachments aria-label="Files with this message">
+                      {line.files.map((file) => (
+                        <Attachment
+                          key={file.url}
+                          name={file.name}
+                          size={file.size}
+                          src={
+                            file.type.startsWith("image/")
+                              ? file.url
+                              : undefined
+                          }
+                          audio={
+                            file.type.startsWith("audio/")
+                              ? file.url
+                              : undefined
+                          }
+                          href={
+                            file.type.startsWith("audio/")
+                              ? undefined
+                              : file.url
+                          }
+                          linkProps={{ target: "_blank", rel: "noreferrer" }}
+                        />
+                      ))}
+                    </Attachments>
+                  ) : null}
                   <MessageMeta>{line.when}</MessageMeta>
                 </Message>
               ) : (
@@ -291,12 +352,23 @@ export default function TeamChat() {
           <ConversationScrollButton />
 
           <div className="team-chat__foot">
-            <PromptInput onSubmit={send}>
+            <PromptInput
+              accept="image/*,audio/*,.pdf"
+              maxFiles={4}
+              maxFileSize={10 * 1024 * 1024}
+              onSubmit={send}
+            >
+              <PromptInputAttachments />
               <PromptInputTextarea
                 aria-label={`Message to ${thread.name}`}
                 placeholder={`Message ${thread.name}`}
               />
               <PromptInputToolbar>
+                <PromptInputTools>
+                  <PromptInputAttach />
+                  <PromptInputCamera />
+                  <PromptInputVoice />
+                </PromptInputTools>
                 <PromptInputSubmit />
               </PromptInputToolbar>
             </PromptInput>

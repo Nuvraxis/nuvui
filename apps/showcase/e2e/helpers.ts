@@ -112,3 +112,21 @@ export function pageProblems(page: Page) {
   });
   return problems;
 }
+
+// A microphone made of a soft tone, so nothing asks for a real one and the
+// page has a recording to make. Call it before the page is opened.
+export function fakeMicrophone(page: Page) {
+  return page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      const audio = new AudioContext();
+      await audio.resume();
+      const tone = audio.createOscillator();
+      const quiet = audio.createGain();
+      quiet.gain.value = 0.05;
+      const out = audio.createMediaStreamDestination();
+      tone.connect(quiet).connect(out);
+      tone.start();
+      return out.stream;
+    };
+  });
+}

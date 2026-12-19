@@ -8,11 +8,13 @@ import {
   ConversationEmpty,
   ConversationScrollButton,
   Message,
-  MessageAction,
   MessageActions,
   MessageContent,
   MessageCopyAction,
+  MessageFeedback,
+  type MessageFeedbackValue,
   MessageLoader,
+  MessageRetryAction,
   PromptInput,
   PromptInputAttach,
   PromptInputAttachments,
@@ -20,6 +22,7 @@ import {
   PromptInputTextarea,
   PromptInputToolbar,
   PromptInputTools,
+  PromptInputVoice,
   PromptSuggestion,
   PromptSuggestions,
 } from "@nuvui/chat";
@@ -34,6 +37,8 @@ type Turn = {
   text: string;
   // What was sent with it: the names and sizes, which is all that's shown.
   files?: { name: string; size: number }[];
+  // A thumb up or down, for an answer.
+  feedback?: MessageFeedbackValue;
 };
 
 // A stand-in for a model. A real one is fetched from your server: this
@@ -62,6 +67,14 @@ const starters = [
   "Summarize last month's invoices",
   "Draft a reminder for an overdue invoice",
 ];
+
+// A stand-in for a speech-to-text service. A real one is sent the
+// recording, with the signal, and returns the words it hears.
+async function transcribe(_audio: File, { signal }: { signal: AbortSignal }) {
+  await new Promise((resolve) => setTimeout(resolve, 900));
+  signal.throwIfAborted();
+  return "Who hasn't paid yet?";
+}
 
 function answerTo(question: string) {
   const asked = question.toLowerCase();
@@ -170,25 +183,22 @@ export default function AssistantChat() {
               {turn.from === "assistant" ? (
                 <MessageActions>
                   <MessageCopyAction text={turn.text} />
-                  <MessageAction
-                    label="Try again"
+                  <MessageRetryAction
                     disabled={reply !== null}
                     onClick={() => again(index)}
-                  >
-                    <svg
-                      aria-hidden="true"
-                      width="16"
-                      height="16"
-                      viewBox="0 0 16 16"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v2.5H11" />
-                    </svg>
-                  </MessageAction>
+                  />
+                  {/* A real one sends this to your server, with the answer
+                      it's about. */}
+                  <MessageFeedback
+                    value={turn.feedback ?? null}
+                    onValueChange={(feedback) =>
+                      setTurns((now) =>
+                        now.map((other) =>
+                          other.id === turn.id ? { ...other, feedback } : other,
+                        ),
+                      )
+                    }
+                  />
                 </MessageActions>
               ) : null}
             </Message>
@@ -225,6 +235,7 @@ export default function AssistantChat() {
             <PromptInputToolbar>
               <PromptInputTools className="assistant-chat__tools">
                 <PromptInputAttach />
+                <PromptInputVoice transcribe={transcribe} />
                 <NativeSelect
                   className="assistant-chat__scope"
                   aria-label="Which customers to look at"

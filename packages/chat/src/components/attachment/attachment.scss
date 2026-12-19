@@ -110,6 +110,83 @@
     overflow-wrap: anywhere;
   }
 
+  // A sound: the button that plays it fills the picture's place, in the
+  // primary color, and is as large as a finger needs on a touch screen.
+  .nuv-attachment[data-audio] .nuv-attachment__picture {
+    inline-size: auto;
+    block-size: auto;
+    overflow: visible;
+    background: none;
+  }
+
+  .nuv-attachment__play {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    inline-size: var(--nuv-touch-size);
+    block-size: var(--nuv-touch-size);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-full);
+    background-color: var(--nuv-attachment-play-bg, var(--color-primary));
+    color: var(--nuv-attachment-play-fg, var(--color-primary-foreground));
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    @include mixins.motion-safe {
+      transition: background-color var(--nuv-duration-fast) var(--ease-out);
+    }
+
+    @include mixins.fine-pointer {
+      inline-size: calc(var(--spacing) * 9);
+      block-size: calc(var(--spacing) * 9);
+    }
+
+    @include mixins.hover {
+      background-color: var(
+        --nuv-attachment-play-hover-bg,
+        color-mix(in oklab, var(--color-primary) 88%, var(--color-foreground))
+      );
+    }
+
+    @include mixins.focus-ring;
+  }
+
+  // How far it has played, as a line that fills, then the time.
+  .nuv-attachment__progress {
+    flex: 1;
+    align-self: center;
+    min-inline-size: calc(var(--spacing) * 8);
+    block-size: calc(var(--spacing) * 1);
+    overflow: hidden;
+    border-radius: var(--radius-full);
+    background-color: var(--nuv-attachment-progress-bg, var(--color-muted));
+
+    @media (forced-colors: active) {
+      outline: 1px solid CanvasText;
+    }
+  }
+
+  .nuv-attachment__progress-bar {
+    display: block;
+    block-size: 100%;
+    background-color: var(
+      --nuv-attachment-progress-fg,
+      var(--color-muted-foreground)
+    );
+
+    @media (forced-colors: active) {
+      background-color: CanvasText;
+    }
+  }
+
+  .nuv-attachment__time {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+  }
+
   // As large as a finger needs on a touch screen, and smaller with a
   // mouse.
   .nuv-attachment__remove {

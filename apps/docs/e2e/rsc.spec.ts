@@ -493,6 +493,16 @@ test("components used from a server component hydrate and work", async ({
     )
     .toBe(true);
 
+  // The departures board is sent with its text whole for a screen reader,
+  // and a cell for each letter. The pile of photos opens in CSS, and what's
+  // laid on it is there to read.
+  const board = page.locator(".nuv-split-flap");
+  await expect(board.locator(".nuv-split-flap__text")).toHaveText("SERVER");
+  await expect(board.locator(".nuv-split-flap__cell")).toHaveCount(6);
+  const opening = page.locator(".nuv-stack-intro");
+  await expect(opening.getByText("Server opening")).toBeVisible();
+  await expect(opening.locator(".nuv-stack-intro__cover")).toBeVisible();
+
   // The model viewer's name came from the server. Once the page's script
   // has run, three draws the model where the browser has WebGL, and the
   // viewer says it can't where it hasn't, as in headless Firefox on Linux.

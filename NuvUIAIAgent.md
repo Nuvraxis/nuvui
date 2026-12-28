@@ -34,6 +34,7 @@ Three things are different from the libraries you may expect, and most mistakes 
 | `@nuvui/flow` | `Flow`, a diagram of shapes joined by arrows that pans, zooms and can be edited | |
 | `@nuvui/media` | `VideoPlayer`, `AudioPlayer`, `MediaTranscript` and their parts: captions, chapters, qualities, a waveform, streams | `hls.js` or `dashjs`, only for streams |
 | `@nuvui/backgrounds` | `GradientBackground`, `GridBackground`, `StarsBackground`, `TopographyBackground`, `HexagonBackground`, `FireworksBackground`, `HoleBackground`, `GlyphBackground` | |
+| `@nuvui/effects` | `CurtainIntro` and `StackIntro`, openings for a page, `GlassReveal` and `PixelReveal`, pictures that arrive, `ImageTrail`, photos along the pointer's path, `SplitFlap`, a departures board, and `HorizonWordmark`, a word with the sun for its full stop | |
 | `@nuvui/3d` | `ModelViewer`, a glTF, GLB or STL model to turn and zoom, from an address or picked files, and `ModelScene`, several placed in one view, each named on a tag and picked. Needs React 19 | `three`, `@react-three/fiber` |
 | `@nuvui/scheduler` | `EventCalendar`, events in day, week, month and agenda views, and `EventTimeline`, resources in rows over time. Both have resources, recurring events and loading from a server | `@nuvui/date-picker` |
 | `@nuvui/org-chart` | `OrgChart`, people under their managers, with teams that open and close and a box that finds a person | |
@@ -125,6 +126,7 @@ Each links to a file with the reasons and the code. Read the file before working
 | Steps joined by arrows, a process or an approval path | [`@nuvui/flow`](skills/nuvui/reference/flow/index.md) |
 | A video, a lesson, a recording, a podcast, a voice message | [`@nuvui/media`](skills/nuvui/reference/media/index.md) |
 | A moving background behind a hero, a sign-in page or an empty state | [`@nuvui/backgrounds`](skills/nuvui/reference/backgrounds/index.md) |
+| An opening for a landing page, a picture that arrives, a departures board | [`@nuvui/effects`](skills/nuvui/reference/effects/index.md) |
 | A 3D model of a product or a part, or one the person uploads to check | [`@nuvui/3d`](skills/nuvui/reference/3d/index.md) |
 | Events on a calendar: a team's week, appointments, bookings | [`@nuvui/scheduler`](skills/nuvui/reference/scheduler/index.md) |
 | Who reports to whom: a company, a department, a team | [`@nuvui/org-chart`](skills/nuvui/reference/org-chart/index.md) |

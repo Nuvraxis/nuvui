@@ -2,7 +2,7 @@
 
 # Blocks
 
-A block is a part of an app, such as a sign-in screen or a table with a toolbar, built from the library's components: one TSX file and one SCSS file, to copy into an app and change. There are 102. Each is shown at https://nuvui.nuvraxis.com/blocks.
+A block is a part of an app, such as a sign-in screen or a table with a toolbar, built from the library's components: one TSX file and one SCSS file, to copy into an app and change. There are 104. Each is shown at https://nuvui.nuvraxis.com/blocks.
 
 Before building a screen from nothing, look here for one that's close. To add one, with the packages it needs:
 
@@ -80,6 +80,7 @@ A block's SCSS uses the library's mixins, `@use "@nuvui/react/scss/mixins"`, so 
 - **Deal pipeline** (`deal-pipeline`): A sales pipeline as a board. Each column adds up the worth of its deals and the heading adds up what's still open, both following a deal as it's moved. A button adds a deal to the first column, and a deal that's won is locked where it is. Needs `@nuvui/kanban`, `@nuvui/react`.
 - **Delivery route** (`delivery-route`): A van's round: the stops in order as a list, each done, next or planned, beside a map with the way drawn on it, solid for what's behind the van and in dashes for what's ahead. Choosing a stop in the list opens it on the map, as pressing its number does in the list. The map's tiles come from a provider you choose. Needs `@nuvui/map`, `maplibre-gl`, `@nuvui/react`.
 - **Detail panel beside a list** (`detail-panel`): A list where a row opens a panel at the side, with tabs for what there is to know about it. Needs `@nuvui/react`, `lucide-react`.
+- **Departures board** (`dispatch-board`): A depot's vans leaving this morning, on a board whose cells flip through the letters to the next van every few seconds, the one leaving in the theme's main color, with a button that pauses the updates. Needs `@nuvui/effects`, `@nuvui/react`, `lucide-react`.
 - **No projects yet** (`empty-projects`): A list page with nothing in it yet: what a project is, and the two ways to start, over hexagons that light up under the pointer. Needs `@nuvui/backgrounds`, `@nuvui/react`, `lucide-react`.
 - **Event ticket** (`event-ticket`): A ticket to show at the door: the event, when and where it is, the seat and who holds it, and a QR code to scan with the same code written under it and a link beside it. Needs `@nuvui/barcodes`, `@nuvui/react`.
 - **File browser** (`file-browser`): Folders and files in a tree, with the chosen one's details in a panel beside it. A folder's panel lists what's inside, and choosing from there opens the tree to it. Files and folders can be moved by dragging, with the keyboard, or from a list in the panel. Needs `@nuvui/react`, `lucide-react`.
@@ -139,6 +140,7 @@ A block's SCSS uses the library's mixins, `@use "@nuvui/react/scss/mixins"`, so 
 - **Reviews** (`reviews`): An average rating with how the stars are shared out, a few reviews, and a form to leave one that asks for a number of stars. Needs `@nuvui/react`.
 - **Hero under the stars** (`stars-hero`): The top of a product's home page on a night sky in both themes: a line of news, the headline and two actions, over stars that drift and lean away from the pointer. Needs `@nuvui/backgrounds`, `@nuvui/react`, `lucide-react`.
 - **Waiting list** (`waitlist`): A page for something that isn't out yet: what's coming, and a field to join the list, which says so once it's sent, over a tunnel of rings in the dark in both themes. Needs `@nuvui/backgrounds`, `@nuvui/react`, `lucide-react`.
+- **Landing page with effects** (`walking-tours`): A made-up walking company's home page: a curtain that says hello in five languages and lifts, photos that land on a pile until the last opens out under the headline, routes whose pictures arrive through glass or out of large pixels, a box where photos follow the pointer, and the company's name on the horizon with the sun for its full stop. Needs `@nuvui/effects`, `@nuvui/react`, `lucide-react`.
 
 ## Media
 

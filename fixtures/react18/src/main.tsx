@@ -11,6 +11,7 @@ import "@nuvui/map/styles.css";
 import "@nuvui/flow/styles.css";
 import "@nuvui/media/styles.css";
 import "@nuvui/backgrounds/styles.css";
+import "@nuvui/effects/styles.css";
 import "@nuvui/scheduler/styles.css";
 import "@nuvui/org-chart/styles.css";
 import { setMapWorkerUrl } from "@nuvui/map/map";

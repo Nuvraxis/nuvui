@@ -1,0 +1,92 @@
+---
+title: SplitFlap
+description: Text on a row of cells, like a departures board. When it changes, each cell flips through the characters between until it shows its new one.
+added: "2026-12-28"
+---
+
+<Preview name="split-flap/basic" />
+
+## Install
+
+```sh
+pnpm add @nuvui/effects @nuvui/react
+```
+
+## Import
+
+```tsx
+import { SplitFlap } from "@nuvui/effects/split-flap";
+```
+
+It's a client component. A server component can render it, and the server sends the text, on its cells.
+
+## What it does
+
+Each character of `value` is on a cell of its own, split across the middle. When `value` changes, each cell's upper flap falls and the lower one lands with the next character on it, again and again, through every character between the old one and the new, in the order of `characters`. So a cell that goes from A to D shows B and C on the way, and a cell that's already right doesn't move.
+
+A character that isn't one of `characters` is shown at once. The default is the capital letters, the digits, a space and `.:-/`, so write in capitals, or give characters of your own.
+
+The size follows the font size around it, as text does.
+
+## A board
+
+`length` gives each column a fixed number of cells, so they line up from one row to the next.
+
+<Preview name="split-flap/board" />
+
+## Props
+
+<PropsTable package="effects" component="split-flap" name="SplitFlapOwnProps" />
+
+It also takes the attributes of a `span`, which is what it's drawn as.
+
+## Accessibility
+
+### What the component handles
+
+- **A screen reader reads the text as it is,** at once, not the characters it flips through. The cells are hidden from it.
+- **For anyone who asked for less motion,** the new text is shown at once.
+- **Where the browser forces its colors,** the cells are drawn in the system's colors, with a border.
+
+### What you need to handle
+
+- **Saying that it changed,** if that matters. Pass `aria-live="polite"` for a screen reader to read the new text when it comes.
+
+## CSS variables
+
+<CssVariables
+  package="effects"
+  component="split-flap"
+  descriptions={{
+    "--nuv-split-flap-bg": "Color of the cells.",
+    "--nuv-split-flap-fg": "Color of the characters.",
+    "--nuv-split-flap-line": "Color of the line across the middle of each cell.",
+    "--nuv-split-flap-font": "Font of the characters.",
+    "--nuv-split-flap-font-weight": "Weight of the characters.",
+    "--nuv-split-flap-cell-width": "Width of a cell.",
+    "--nuv-split-flap-cell-height": "Height of a cell.",
+    "--nuv-split-flap-gap": "Space between cells.",
+    "--nuv-split-flap-radius": "Corner radius of a cell.",
+    "--nuv-split-flap-duration": "How long one flip takes, from one character to the next.",
+  }}
+/>
+
+## Classes
+
+<BemClasses
+  package="effects"
+  component="split-flap"
+  descriptions={{
+    "nuv-split-flap": "SplitFlap",
+    "nuv-split-flap__text": "The text, for a screen reader.",
+    "nuv-split-flap__cells": "The cells.",
+    "nuv-split-flap__cell": "One cell.",
+    "nuv-split-flap__half": "One half of a cell.",
+    "nuv-split-flap__half--top": "The upper half.",
+    "nuv-split-flap__half--bottom": "The lower half.",
+    "nuv-split-flap__flap": "A flap, while the cell flips.",
+    "nuv-split-flap__flap--top": "The upper flap, which falls.",
+    "nuv-split-flap__flap--bottom": "The lower flap, which lands.",
+    "nuv-split-flap__glyph": "The character on a half or a flap.",
+  }}
+/>

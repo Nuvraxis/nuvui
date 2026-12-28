@@ -1,0 +1,81 @@
+---
+title: GlassReveal
+description: A picture that arrives through a wall of glass blocks. Each block bends the picture its own way, and the wall clears from the middle out.
+added: "2026-12-28"
+---
+
+<Preview name="glass-reveal/basic" wide />
+
+## Install
+
+```sh
+pnpm add @nuvui/effects @nuvui/react
+```
+
+## Import
+
+```tsx
+import { GlassReveal } from "@nuvui/effects/glass-reveal";
+```
+
+It's a client component. A server component can render it, and the server sends the picture.
+
+## What it does
+
+A wall of square glass blocks is drawn over the picture. Each block magnifies or shrinks what's behind it, and moves it a little, its own way, and is frosted and lit at its edges. The wall clears from the middle out, each block a moment after the ones nearer the middle, until the picture is whole. Then the canvas is put away and `onFinish` is called.
+
+The picture is an `img`, with the `alt` you give it. It covers the box, as `object-fit: cover` does: give the box a size with `className`, or give the picture its `width` and `height` so it keeps its shape. An SVG needs a `width` and a `height` of its own, on its `svg` element, to be drawn on a canvas at its size.
+
+## When it plays
+
+With `trigger="view"`, the default, it plays the first time it's scrolled into view, and a picture that's already in view as the page opens is shown as it is. For a picture at the top of a page, `trigger="mount"` plays it as soon as it's drawn. The examples on this page use it, and a new `key` to play again.
+
+[When the effects play](/docs/effects#when-they-play) has the rest.
+
+## More blocks
+
+<Preview name="glass-reveal/columns" wide />
+
+## Props
+
+<PropsTable package="effects" component="glass-reveal" name="GlassRevealOwnProps" />
+
+It also takes the attributes of a `div`, which is what it's drawn as.
+
+## Accessibility
+
+### What the component handles
+
+- **The picture is an `img`,** read as any other. The canvas over it is hidden from screen readers.
+- **For anyone who asked for less motion,** the picture is shown as it is.
+- **Where the browser forces its colors,** nothing is drawn over the picture.
+
+### What you need to handle
+
+- **An `alt` that says what the picture shows,** or an empty one when it's decoration.
+
+## CSS variables
+
+<CssVariables
+  package="effects"
+  component="glass-reveal"
+  descriptions={{
+    "--nuv-glass-reveal-radius": "Corner radius of the picture.",
+    "--nuv-glass-reveal-highlight": "Color of the light on the glass.",
+    "--nuv-glass-reveal-shadow": "Color of the shadow at the glass's edges.",
+  }}
+/>
+
+`--nuv-image-effect-fallback` is on [the start page](/docs/effects#a-picture-whose-script-never-comes).
+
+## Classes
+
+<BemClasses
+  package="effects"
+  component="glass-reveal"
+  descriptions={{
+    "nuv-glass-reveal": "GlassReveal",
+  }}
+/>
+
+It also has the classes on [the start page](/docs/effects#classes).

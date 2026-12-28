@@ -58,6 +58,7 @@ export const addons = {
   flow: pkg("flow", "@nuvui/flow"),
   media: pkg("media", "@nuvui/media"),
   backgrounds: pkg("backgrounds", "@nuvui/backgrounds"),
+  effects: pkg("effects", "@nuvui/effects"),
   "3d": pkg("3d", "@nuvui/3d"),
   scheduler: pkg("scheduler", "@nuvui/scheduler"),
   "org-chart": pkg("org-chart", "@nuvui/org-chart"),

@@ -1,0 +1,85 @@
+---
+title: StackIntro
+description: Photos that land on a pile one after another as the page opens. The last opens out to fill the box, and what's laid on it comes up with it.
+added: "2026-12-28"
+---
+
+<Preview name="stack-intro/basic" wide />
+
+## Install
+
+```sh
+pnpm add @nuvui/effects @nuvui/react
+```
+
+## Import
+
+```tsx
+import { StackIntro } from "@nuvui/effects/stack-intro";
+```
+
+It's a client component. A server component can render it, and the server sends the photos and what's laid on them.
+
+## What it does
+
+The photos in `images` drop onto a pile in the middle of the box, one after another, each turned a little. The photo in `src` lands last, then opens out to the edges of the box and stays as its background, and what you pass as children comes up over it. Then `onFinish` is called.
+
+It plays in CSS, from the HTML the server sends, so it starts before the page's script has come and ends even if it never does. It shows the first 7 photos of `images`.
+
+Under a `CurtainIntro`, set `--nuv-stack-intro-delay` to about as long as the curtain takes, so the photos land once it has lifted.
+
+## Laying things on it
+
+It's a `div` with the photos behind what you pass as children. Give it a size and a layout with `className`, as you would any box. The children are in one box of their own, which comes up as a whole.
+
+Over a photo, text needs a background of its own to read, as in the example at the top of the page.
+
+## Props
+
+<PropsTable package="effects" component="stack-intro" name="StackIntroOwnProps" />
+
+It also takes the attributes of a `div`, which is what it's drawn as.
+
+## Accessibility
+
+### What the component handles
+
+- **The photos on the pile are decoration,** hidden from screen readers. The photo that opens has the `alt` you give it.
+- **What's laid on it is in the page from the start,** so a screen reader reads it while it's still coming up.
+- **For anyone who asked for less motion,** it's shown open, with the children over it, and `onFinish` is called at once.
+
+### What you need to handle
+
+- **Text that reads** over the photo, such as on a background of its own.
+- **An `alt` that says what the photo shows,** or an empty one when it's only a backdrop.
+
+## CSS variables
+
+<CssVariables
+  package="effects"
+  component="stack-intro"
+  descriptions={{
+    "--nuv-stack-intro-photo-width": "Width of each photo on the pile. They're a quarter taller than they are wide.",
+    "--nuv-stack-intro-radius": "Corner radius of the photos on the pile.",
+    "--nuv-stack-intro-shadow": "Shadow under each photo on the pile.",
+    "--nuv-stack-intro-delay": "How long it waits before the first photo lands, such as for a CurtainIntro to lift first.",
+    "--nuv-stack-intro-interval": "Time between one photo landing and the next.",
+    "--nuv-stack-intro-land": "How long a photo takes to land.",
+    "--nuv-stack-intro-hold": "How long the last photo stays on the pile before it opens.",
+    "--nuv-stack-intro-open": "How long it takes to open out.",
+  }}
+/>
+
+## Classes
+
+<BemClasses
+  package="effects"
+  component="stack-intro"
+  descriptions={{
+    "nuv-stack-intro": "StackIntro",
+    "nuv-stack-intro__pile": "The photos that land first.",
+    "nuv-stack-intro__photo": "One photo on the pile.",
+    "nuv-stack-intro__cover": "The photo that opens out.",
+    "nuv-stack-intro__content": "What's laid on it.",
+  }}
+/>

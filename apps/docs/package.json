@@ -20,6 +20,7 @@
     "@nuvui/chat": "workspace:*",
     "@nuvui/date-picker": "workspace:*",
     "@nuvui/editor": "workspace:*",
+    "@nuvui/effects": "workspace:*",
     "@nuvui/emoji": "workspace:*",
     "@nuvui/flow": "workspace:*",
     "@nuvui/icons": "workspace:*",

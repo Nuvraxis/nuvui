@@ -1,0 +1,132 @@
+@use "@nuvui/react/scss/mixins";
+
+.walking-tours {
+  display: grid;
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+// The whole first screen, the photo that opens out under the words. The
+// photos start to land as the curtain lifts: five words of 420ms, the
+// 300ms it waits, and half of its lift.
+.walking-tours__hero {
+  --nuv-stack-intro-delay: 2.85s;
+
+  display: grid;
+  place-items: center;
+  min-block-size: 100dvh;
+  padding: calc(var(--spacing) * 6) calc(var(--spacing) * 4);
+}
+
+// Over a photo, the words have a dark panel of their own to read on, in
+// both themes.
+.walking-tours__intro {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+  justify-items: center;
+  max-inline-size: 36rem;
+  padding: calc(var(--spacing) * 8) calc(var(--spacing) * 6);
+  border-radius: var(--radius-xl);
+  background-color: color-mix(in oklab, var(--color-black) 70%, transparent);
+  color: var(--color-white);
+  text-align: center;
+}
+
+.walking-tours__title {
+  margin: 0;
+  font-size: clamp(2rem, 1.4rem + 3vw, 3.5rem);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.walking-tours__lead {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: var(--leading-relaxed);
+  text-wrap: pretty;
+}
+
+.walking-tours__routes {
+  display: grid;
+  gap: calc(var(--spacing) * 8);
+  inline-size: 100%;
+  max-inline-size: 72rem;
+  margin-inline: auto;
+  padding: calc(var(--spacing) * 20) calc(var(--spacing) * 4);
+}
+
+.walking-tours__heading {
+  margin: 0;
+  font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.25rem);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.02em;
+}
+
+.walking-tours__list {
+  display: grid;
+  gap: calc(var(--spacing) * 8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include mixins.breakpoint("md") {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.walking-tours__route {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+}
+
+.walking-tours__picture {
+  --nuv-glass-reveal-radius: var(--radius-lg);
+  --nuv-pixel-reveal-radius: var(--radius-lg);
+
+  aspect-ratio: 4 / 3;
+  margin-block-end: calc(var(--spacing) * 2);
+}
+
+.walking-tours__name {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: var(--font-weight-semibold);
+}
+
+.walking-tours__length {
+  margin: 0;
+  color: var(--color-muted-foreground);
+}
+
+.walking-tours__trail {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  place-content: center;
+  min-block-size: 28rem;
+  padding: calc(var(--spacing) * 8) calc(var(--spacing) * 4);
+  border-block: var(--nuv-border-width) solid var(--color-border);
+  background-color: var(--color-surface);
+  text-align: center;
+}
+
+.walking-tours__footer {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+  padding: calc(var(--spacing) * 16) calc(var(--spacing) * 4)
+    calc(var(--spacing) * 8);
+}
+
+.walking-tours__wordmark {
+  inline-size: 100%;
+  max-inline-size: 72rem;
+  margin-inline: auto;
+}
+
+.walking-tours__small {
+  margin: 0;
+  color: var(--color-muted-foreground);
+  font-size: var(--text-sm);
+  text-align: center;
+}

@@ -7357,3 +7357,92 @@ test.describe("review changes", () => {
     });
   }
 });
+
+test.describe("effects", () => {
+  test("landing page with effects: the curtain lifts, the photo opens under the headline, and the page is no wider than a phone", async ({
+    page,
+  }) => {
+    await page.setViewportSize(phone);
+    await open(page, "/blocks/view/walking-tours");
+    await expect(page.locator(".nuv-curtain-intro")).toHaveCount(0, {
+      timeout: 10_000,
+    });
+    await expect(page.locator(".nuv-stack-intro")).toHaveAttribute(
+      "data-state",
+      "done",
+      { timeout: 10_000 },
+    );
+    await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name: "Walk the coast, a day at a time",
+      }),
+    ).toBeVisible();
+    expect(await overflow(page)).toBe(0);
+  });
+
+  test("landing page with effects: a route's picture arrives once it's scrolled to, and the name stands on the horizon", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await open(page, "/blocks/view/walking-tours");
+    const first = page.locator(".walking-tours__picture").first();
+    await expect(first).toHaveAttribute("data-state", "waiting");
+
+    await first.scrollIntoViewIfNeeded();
+    await expect(first).toHaveAttribute("data-state", "shown", {
+      timeout: 8000,
+    });
+    await expect(
+      page.getByRole("img", { name: "Green hills with a road over them" }),
+    ).toBeVisible();
+
+    const wordmark = page.locator(".nuv-horizon-wordmark");
+    await wordmark.scrollIntoViewIfNeeded();
+    await expect(wordmark.getByText("Larkspur", { exact: true })).toBeVisible();
+  });
+
+  test("landing page with effects: for less motion, there's no curtain and the photo is open", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await open(page, "/blocks/view/walking-tours");
+    await expect(page.locator(".nuv-curtain-intro")).toHaveCount(0);
+    await expect(page.locator(".nuv-stack-intro")).toHaveAttribute(
+      "data-state",
+      "done",
+    );
+    await expect(
+      page.locator(".walking-tours__picture").first(),
+    ).toHaveAttribute("data-state", "shown");
+  });
+
+  test("departures board: the board moves on by itself, and its button stops it", async ({
+    page,
+    isMobile,
+  }) => {
+    await open(page, "/blocks/view/dispatch-board");
+    const top = page
+      .locator("tbody tr")
+      .first()
+      .locator(".nuv-split-flap__text");
+    await expect(top.nth(1)).toHaveText("NORTH LOOP");
+    await expect(top.nth(1)).toHaveText("HARBOUR", { timeout: 10_000 });
+
+    const pause = page.getByRole("button", { name: "Pause updates" });
+    await expect(pause).toHaveAttribute("aria-pressed", "false");
+    await press(pause, isMobile);
+    await expect(pause).toHaveAttribute("aria-pressed", "true");
+    await page.waitForTimeout(7000);
+    await expect(top.nth(1)).toHaveText("HARBOUR");
+  });
+
+  test("departures board: on a phone the board scrolls in its own box, and the page doesn't", async ({
+    page,
+  }) => {
+    await page.setViewportSize(phone);
+    await open(page, "/blocks/view/dispatch-board");
+    await expect(page.locator(".nuv-split-flap").first()).toBeVisible();
+    expect(await overflow(page)).toBe(0);
+  });
+});

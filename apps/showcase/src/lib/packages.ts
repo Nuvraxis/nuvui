@@ -77,6 +77,11 @@ export const packages = [
     href: "/docs/backgrounds",
   },
   {
+    name: "@nuvui/effects",
+    text: "Openings for a page, pictures that arrive, and a departures board",
+    href: "/docs/effects",
+  },
+  {
     name: "@nuvui/3d",
     text: "A 3D model viewer for glTF, GLB and STL files",
     href: "/docs/3d",

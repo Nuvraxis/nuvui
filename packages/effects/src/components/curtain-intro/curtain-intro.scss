@@ -1,0 +1,144 @@
+@use "../../styles/layers";
+@use "@nuvui/react/scss/mixins";
+
+// As many as CurtainIntro shows.
+$most-words: 12;
+
+// Lifts away, the middle of its lower edge left behind a little while it
+// moves fastest, and straight again by the time it's gone.
+@mixin lift {
+  0% {
+    border-end-start-radius: 0 0;
+    border-end-end-radius: 0 0;
+    transform: translateY(0);
+  }
+
+  45% {
+    border-end-start-radius: 50% var(--nuv-curtain-intro-bend, 18%);
+    border-end-end-radius: 50% var(--nuv-curtain-intro-bend, 18%);
+  }
+
+  100% {
+    border-end-start-radius: 50% 0;
+    border-end-end-radius: 50% 0;
+    visibility: hidden;
+    transform: translateY(-100%);
+  }
+}
+
+@layer components {
+  // Not shown at all for anyone who asked for less motion.
+  .nuv-curtain-intro {
+    display: none;
+  }
+
+  @include mixins.motion-safe {
+    .nuv-curtain-intro {
+      container-type: inline-size;
+      display: grid;
+      place-items: center;
+      background-color: var(--nuv-curtain-intro-bg, var(--color-foreground));
+      color: var(--nuv-curtain-intro-fg, var(--color-background));
+      cursor: default;
+      user-select: none;
+      animation: nuv-curtain-intro-lift var(--nuv-curtain-intro-duration, 900ms)
+        var(--nuv-curtain-intro-easing, var(--ease-in-out))
+        calc(var(--nuv-curtain-words, 1) * var(--nuv-curtain-intro-word-duration, 420ms) + var(--nuv-curtain-intro-hold, 300ms))
+        forwards;
+    }
+
+    // Pressed, or Escape: it lifts now.
+    .nuv-curtain-intro[data-state="skipping"] {
+      animation: nuv-curtain-intro-skip
+        var(--nuv-curtain-intro-duration, 900ms)
+        var(--nuv-curtain-intro-easing, var(--ease-in-out)) forwards;
+    }
+
+    .nuv-curtain-intro__word {
+      animation: nuv-curtain-intro-word
+        var(--nuv-curtain-intro-word-duration, 420ms) var(--ease-out)
+        calc(var(--nuv-curtain-word, 0) * var(--nuv-curtain-intro-word-duration, 420ms))
+        both;
+    }
+
+    .nuv-curtain-intro__word:last-child {
+      animation-name: nuv-curtain-intro-last-word;
+    }
+  }
+
+  .nuv-curtain-intro[data-cover="viewport"] {
+    position: fixed;
+    inset: 0;
+    z-index: var(--nuv-curtain-intro-z-index, var(--nuv-z-overlay));
+  }
+
+  .nuv-curtain-intro[data-cover="parent"] {
+    position: absolute;
+    inset: 0;
+    z-index: var(--nuv-curtain-intro-z-index, 1);
+  }
+
+  @for $count from 1 through $most-words {
+    .nuv-curtain-intro[data-count="#{$count}"] {
+      --nuv-curtain-words: #{$count};
+    }
+
+    .nuv-curtain-intro__word:nth-child(#{$count}) {
+      --nuv-curtain-word: #{$count - 1};
+    }
+  }
+
+  // The words, one on top of another, each in its own turn.
+  .nuv-curtain-intro__words {
+    display: grid;
+    font-size: var(--nuv-curtain-intro-font-size, clamp(2rem, 9cqi, 5.5rem));
+    font-weight: var(--nuv-curtain-intro-font-weight, var(--font-weight-semibold));
+    line-height: 1.1;
+    text-align: center;
+  }
+
+  .nuv-curtain-intro__word {
+    grid-area: 1 / 1;
+  }
+
+  @keyframes nuv-curtain-intro-word {
+    0% {
+      opacity: 0;
+      transform: translateY(0.25em);
+    }
+
+    25%,
+    80% {
+      opacity: 1;
+      transform: none;
+    }
+
+    100% {
+      opacity: 0;
+      transform: translateY(-0.25em);
+    }
+  }
+
+  @keyframes nuv-curtain-intro-last-word {
+    0% {
+      opacity: 0;
+      transform: translateY(0.25em);
+    }
+
+    25%,
+    100% {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes nuv-curtain-intro-lift {
+    @include lift;
+  }
+
+  // The same lift under another name, so a press starts it again from the
+  // top rather than jumping into the middle of the one that's waiting.
+  @keyframes nuv-curtain-intro-skip {
+    @include lift;
+  }
+}

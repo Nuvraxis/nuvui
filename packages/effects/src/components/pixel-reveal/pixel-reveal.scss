@@ -1,0 +1,7 @@
+@use "../../styles/image-effect";
+
+@layer components {
+  .nuv-pixel-reveal {
+    border-radius: var(--nuv-pixel-reveal-radius, 0);
+  }
+}

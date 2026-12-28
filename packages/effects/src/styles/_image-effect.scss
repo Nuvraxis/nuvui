@@ -1,0 +1,83 @@
+@use "layers";
+@use "@nuvui/react/scss/mixins";
+
+// What every effect over a picture shares. --nuv-image-effect-fallback is
+// how long a picture that plays as the page opens waits for its script
+// before it's shown anyway, in case the script failed.
+@layer components {
+  .nuv-image-effect {
+    position: relative;
+    display: block;
+    overflow: hidden;
+  }
+
+  // As wide as the box, and as tall as the picture unless the box is given
+  // a height, when the picture covers it.
+  .nuv-image-effect__image,
+  .nuv-image-effect__fallback {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  // Only on a page whose script doesn't run: over the picture the script
+  // would have drawn on.
+  .nuv-image-effect__fallback {
+    position: absolute;
+    inset: 0;
+  }
+
+  .nuv-image-effect__layer {
+    position: absolute;
+    inset: 0;
+    display: none;
+    pointer-events: none;
+  }
+
+  .nuv-image-effect[data-state="playing"] .nuv-image-effect__layer {
+    display: block;
+  }
+
+  .nuv-image-effect__canvas {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  @include mixins.motion-safe {
+    // Out of view and waiting to be scrolled to, or arriving. Only the
+    // script sets the first, once it knows where the picture is.
+    .nuv-image-effect[data-state="waiting"] .nuv-image-effect__image,
+    .nuv-image-effect[data-state="playing"] .nuv-image-effect__image {
+      opacity: 0;
+    }
+
+    // Playing as the page opens is what the server sends. If the script
+    // hasn't taken over by now, it failed, and the picture is shown.
+    .nuv-image-effect[data-state="playing"][data-trigger="mount"]
+      .nuv-image-effect__image {
+      animation: nuv-image-effect-fallback 0s
+        var(--nuv-image-effect-fallback, 8s) forwards;
+    }
+  }
+
+  @keyframes nuv-image-effect-fallback {
+    to {
+      opacity: 1;
+    }
+  }
+
+  // Nothing is drawn over the browser's own colors. The picture is shown
+  // as it is.
+  @media (forced-colors: active) {
+    .nuv-image-effect .nuv-image-effect__image {
+      opacity: 1;
+      animation: none;
+    }
+
+    .nuv-image-effect .nuv-image-effect__layer {
+      display: none;
+    }
+  }
+}

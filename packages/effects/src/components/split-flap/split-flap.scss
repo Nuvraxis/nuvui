@@ -1,0 +1,139 @@
+@use "../../styles/layers";
+@use "@nuvui/react/scss/mixins";
+
+@layer components {
+  // A row of cells, in the line of text it's in. Its size follows the
+  // font size around it. It has a position, so the text for a screen
+  // reader is placed inside it, and a box that scrolls around the board
+  // also cuts that text off, rather than the page growing to fit it.
+  .nuv-split-flap {
+    position: relative;
+    display: inline-flex;
+    font-family: var(--nuv-split-flap-font, var(--font-mono));
+    font-weight: var(--nuv-split-flap-font-weight, var(--font-weight-semibold));
+    vertical-align: middle;
+  }
+
+  // What a screen reader reads, and what's copied: the text as it is.
+  .nuv-split-flap__text {
+    position: absolute;
+    overflow: hidden;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+
+  .nuv-split-flap__cells {
+    display: inline-flex;
+    gap: var(--nuv-split-flap-gap, 0.12em);
+  }
+
+  // Two halves, each a window on half of the character, and a line
+  // between them where the flaps hinge.
+  .nuv-split-flap__cell {
+    position: relative;
+    display: inline-block;
+    inline-size: var(--nuv-split-flap-cell-width, 1.1em);
+    block-size: var(--nuv-split-flap-cell-height, 1.6em);
+    line-height: var(--nuv-split-flap-cell-height, 1.6em);
+    text-align: center;
+    perspective: 6em;
+  }
+
+  .nuv-split-flap__cell::after {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: calc(50% - 0.5px);
+    block-size: 1px;
+    background-color: var(
+      --nuv-split-flap-line,
+      color-mix(in oklab, var(--nuv-split-flap-bg, var(--color-foreground)), var(--color-background) 35%)
+    );
+    content: "";
+  }
+
+  .nuv-split-flap__half,
+  .nuv-split-flap__flap {
+    position: absolute;
+    inset-inline: 0;
+    overflow: hidden;
+    block-size: 50%;
+    background-color: var(--nuv-split-flap-bg, var(--color-foreground));
+    color: var(--nuv-split-flap-fg, var(--color-background));
+    backface-visibility: hidden;
+  }
+
+  .nuv-split-flap__half--top,
+  .nuv-split-flap__flap--top {
+    inset-block-start: 0;
+    border-start-start-radius: var(--nuv-split-flap-radius, 0.15em);
+    border-start-end-radius: var(--nuv-split-flap-radius, 0.15em);
+    transform-origin: 50% 100%;
+  }
+
+  .nuv-split-flap__half--bottom,
+  .nuv-split-flap__flap--bottom {
+    inset-block-end: 0;
+    border-end-start-radius: var(--nuv-split-flap-radius, 0.15em);
+    border-end-end-radius: var(--nuv-split-flap-radius, 0.15em);
+    transform-origin: 50% 0;
+  }
+
+  // The whole character, as tall as the cell. The lower window shows its
+  // lower half.
+  .nuv-split-flap__glyph {
+    display: block;
+    block-size: 200%;
+    white-space: pre;
+  }
+
+  .nuv-split-flap__half--bottom .nuv-split-flap__glyph,
+  .nuv-split-flap__flap--bottom .nuv-split-flap__glyph {
+    translate: 0 -50%;
+  }
+
+  // The upper flap falls to the hinge, and the lower one, with the next
+  // character on it, lands from there. Each takes half a flip. The flaps
+  // are only there while a cell flips, and the script doesn't flip one for
+  // anyone who asked for less motion, so this isn't behind motion-safe: a
+  // flip that has started always ends.
+  .nuv-split-flap__flap--top {
+    animation: nuv-split-flap-fall
+      calc(var(--nuv-split-flap-duration, 90ms) / 2) var(--ease-in) forwards;
+  }
+
+  .nuv-split-flap__flap--bottom {
+    animation: nuv-split-flap-land
+      calc(var(--nuv-split-flap-duration, 90ms) / 2) var(--ease-out)
+      calc(var(--nuv-split-flap-duration, 90ms) / 2) both;
+  }
+
+  @keyframes nuv-split-flap-fall {
+    to {
+      transform: rotateX(-90deg);
+    }
+  }
+
+  @keyframes nuv-split-flap-land {
+    from {
+      transform: rotateX(90deg);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .nuv-split-flap__half,
+    .nuv-split-flap__flap {
+      border: 1px solid CanvasText;
+      background-color: Canvas;
+      color: CanvasText;
+    }
+
+    .nuv-split-flap__cell::after {
+      background-color: CanvasText;
+    }
+  }
+}

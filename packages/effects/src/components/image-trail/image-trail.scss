@@ -1,0 +1,64 @@
+@use "../../styles/layers";
+@use "@nuvui/react/scss/mixins";
+
+@layer components {
+  // The photos pass under what's laid on the box, and don't spill out of
+  // it.
+  .nuv-image-trail {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  .nuv-image-trail__layer {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  // Each photo is put where the pointer was from script, as a distance
+  // from the top left corner, and is hidden until then.
+  .nuv-image-trail__image {
+    position: absolute;
+    inset-block-start: 0;
+    left: 0;
+    inline-size: var(--nuv-image-trail-size, 10rem);
+    aspect-ratio: var(--nuv-image-trail-ratio, 3 / 4);
+    object-fit: cover;
+    border-radius: var(--nuv-image-trail-radius, var(--radius-md));
+    box-shadow: var(--nuv-image-trail-shadow, var(--shadow-lg));
+    opacity: 0;
+    user-select: none;
+  }
+
+  @include mixins.motion-safe {
+    .nuv-image-trail__image[data-shown] {
+      animation: nuv-image-trail-photo var(--nuv-image-trail-duration, 1.1s)
+        var(--ease-out) forwards;
+    }
+  }
+
+  // Grows in quickly, stays a moment, and shrinks away.
+  @keyframes nuv-image-trail-photo {
+    0% {
+      opacity: 0;
+      scale: 0.6;
+    }
+
+    12% {
+      opacity: 1;
+      scale: 1;
+    }
+
+    55% {
+      opacity: 1;
+      scale: 1;
+    }
+
+    100% {
+      opacity: 0;
+      scale: 0.85;
+    }
+  }
+}

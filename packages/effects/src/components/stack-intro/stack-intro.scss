@@ -1,0 +1,145 @@
+@use "sass:list";
+@use "../../styles/layers";
+@use "@nuvui/react/scss/mixins";
+
+// How each photo on the pile lies: turned a little, and a little off the
+// middle, so the pile looks thrown down rather than stacked. The photo
+// that opens lies straight.
+$lie: (
+  (-7deg, -4%, 2%),
+  (5deg, 3%, -3%),
+  (-3deg, -2%, -4%),
+  (8deg, 4%, 3%),
+  (-5deg, -5%, 1%),
+  (3deg, 2%, 4%),
+  (-8deg, 3%, -2%)
+);
+
+@layer components {
+  // What every rule below draws from. The pile is in the middle, its
+  // photos as wide as --nuv-stack-intro-photo-width and a quarter taller.
+  .nuv-stack-intro {
+    --nuv-stack-width: var(--nuv-stack-intro-photo-width, min(16rem, 45cqi));
+    --nuv-stack-height: calc(var(--nuv-stack-width) * 1.25);
+
+    // When the last photo lands: after the wait before the first, and a
+    // turn for each photo before it.
+    --nuv-stack-pile: calc(var(--nuv-stack-intro-delay, 0s) + var(--nuv-stack-count, 0) * var(--nuv-stack-intro-interval, 320ms));
+
+    position: relative;
+    container-type: inline-size;
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  @for $count from 1 through list.length($lie) {
+    .nuv-stack-intro[data-count="#{$count}"] {
+      --nuv-stack-count: #{$count};
+    }
+  }
+
+  // Open: the last photo covers the box, under what's laid on it. This is
+  // how it's drawn for less motion, and once it has played.
+  .nuv-stack-intro__cover {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .nuv-stack-intro__pile {
+    display: none;
+  }
+
+  .nuv-stack-intro__content {
+    position: relative;
+  }
+
+  @include mixins.motion-safe {
+    .nuv-stack-intro[data-state="playing"] .nuv-stack-intro__pile {
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      display: block;
+    }
+
+    .nuv-stack-intro[data-state="playing"] .nuv-stack-intro__photo {
+      position: absolute;
+      inset: 0;
+      inline-size: var(--nuv-stack-width);
+      block-size: var(--nuv-stack-height);
+      margin: auto;
+      object-fit: cover;
+      border-radius: var(--nuv-stack-intro-radius, var(--radius-lg));
+      box-shadow: var(--nuv-stack-intro-shadow, var(--shadow-lg));
+      transform: translate(var(--nuv-stack-x), var(--nuv-stack-y))
+        rotate(var(--nuv-stack-turn));
+      animation: nuv-stack-intro-land var(--nuv-stack-intro-land, 450ms)
+        var(--ease-out)
+        calc(var(--nuv-stack-intro-delay, 0s) + var(--nuv-stack-index) * var(--nuv-stack-intro-interval, 320ms))
+        both;
+    }
+
+    // Lands on the pile last, cut to the size of a photo, then opens out
+    // to the edges of the box.
+    .nuv-stack-intro[data-state="playing"] .nuv-stack-intro__cover {
+      animation:
+        nuv-stack-intro-land var(--nuv-stack-intro-land, 450ms)
+          var(--ease-out) var(--nuv-stack-pile) both,
+        nuv-stack-intro-open var(--nuv-stack-intro-open, 1000ms)
+          var(--ease-in-out)
+          calc(var(--nuv-stack-pile) + var(--nuv-stack-intro-land, 450ms) + var(--nuv-stack-intro-hold, 400ms))
+          both;
+    }
+
+    .nuv-stack-intro[data-state="playing"] .nuv-stack-intro__content {
+      animation: nuv-stack-intro-rise 700ms var(--ease-out)
+        calc(var(--nuv-stack-pile) + var(--nuv-stack-intro-land, 450ms) + var(--nuv-stack-intro-hold, 400ms) + var(--nuv-stack-intro-open, 1000ms) * 0.6)
+        both;
+    }
+  }
+
+  @for $index from 1 through list.length($lie) {
+    $one: list.nth($lie, $index);
+
+    .nuv-stack-intro__photo:nth-child(#{$index}) {
+      --nuv-stack-index: #{$index - 1};
+      --nuv-stack-turn: #{list.nth($one, 1)};
+      --nuv-stack-x: #{list.nth($one, 2)};
+      --nuv-stack-y: #{list.nth($one, 3)};
+    }
+  }
+
+  // From above, larger, as if dropped onto the pile.
+  @keyframes nuv-stack-intro-land {
+    from {
+      opacity: 0;
+      transform: translateY(-12%) scale(1.25)
+        rotate(calc(var(--nuv-stack-turn, 0deg) * 2));
+    }
+  }
+
+  @keyframes nuv-stack-intro-open {
+    from {
+      clip-path: inset(
+        calc(50% - var(--nuv-stack-height) / 2)
+          calc(50% - var(--nuv-stack-width) / 2)
+          round var(--nuv-stack-intro-radius, var(--radius-lg))
+      );
+    }
+
+    to {
+      clip-path: inset(0 round 0);
+    }
+  }
+
+  @keyframes nuv-stack-intro-rise {
+    from {
+      opacity: 0;
+      transform: translateY(1.5rem);
+    }
+  }
+}

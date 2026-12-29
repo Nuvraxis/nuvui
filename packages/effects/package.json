@@ -1,6 +1,6 @@
 {
   "name": "@nuvui/effects",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Effects for @nuvui/react: a curtain and a pile of photos that open a page, a picture that comes in through glass or out of large pixels, photos that follow the pointer, a departures board and a wordmark with the sun on its horizon. Still for anyone who asked for less motion.",
   "license": "MIT",
   "author": "Nuvraxis",

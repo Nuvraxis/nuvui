@@ -22,6 +22,7 @@ import { Calendar, DatePicker } from "@nuvui/date-picker";
 // and the text is written in once the page is in a browser.
 import { RichTextEditor } from "@nuvui/editor";
 import { CodeEditor, DiffEditor } from "@nuvui/editor/code";
+import { SplitFlap } from "@nuvui/effects";
 import { EmojiPicker } from "@nuvui/emoji";
 import { Flow } from "@nuvui/flow";
 import { ArrowRightIcon } from "@nuvui/icons";
@@ -160,6 +161,9 @@ export default function Page() {
       <StarsBackground>
         <p>Under the stars</p>
       </StarsBackground>
+      {/* A client component from the effects, sent with its text on its
+          cells. */}
+      <SplitFlap value="OSLO" />
       {/* The server sends the name, the poster and the buttons. three and
           react-three-fiber come once the page is in a browser. */}
       <ModelViewer label="Chair" src="/chair.glb" poster="/chair.png" />

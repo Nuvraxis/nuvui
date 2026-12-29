@@ -17,6 +17,7 @@
     "@nuvui/flow": "file:../../packages/flow",
     "@nuvui/media": "file:../../packages/media",
     "@nuvui/backgrounds": "file:../../packages/backgrounds",
+    "@nuvui/effects": "file:../../packages/effects",
     "@nuvui/icons": "file:../../packages/icons",
     "@nuvui/map": "file:../../packages/map",
     "@nuvui/org-chart": "file:../../packages/org-chart",

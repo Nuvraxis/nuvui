@@ -1,0 +1,14 @@
+{
+  "title": "Effects",
+  "defaultOpen": true,
+  "pages": [
+    "index",
+    "curtain-intro",
+    "stack-intro",
+    "glass-reveal",
+    "pixel-reveal",
+    "image-trail",
+    "split-flap",
+    "horizon-wordmark"
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "name": "@nuvui/effects",
+  "version": "0.0.0",
+  "description": "Effects for @nuvui/react: a curtain and a pile of photos that open a page, a picture that comes in through glass or out of large pixels, photos that follow the pointer, a departures board and a wordmark with the sun on its horizon. Still for anyone who asked for less motion.",
+  "license": "MIT",
+  "author": "Nuvraxis",
+  "homepage": "https://nuvui.nuvraxis.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Nuvraxis/nuvui.git",
+    "directory": "packages/effects"
+  },
+  "bugs": {
+    "url": "https://github.com/Nuvraxis/nuvui/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.cts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./curtain-intro": {
+      "import": {
+        "types": "./dist/components/curtain-intro/index.d.ts",
+        "default": "./dist/components/curtain-intro/index.js"
+      },
+      "require": {
+        "types": "./dist/components/curtain-intro/index.d.cts",
+        "default": "./dist/components/curtain-intro/index.cjs"
+      }
+    },
+    "./glass-reveal": {
+      "import": {
+        "types": "./dist/components/glass-reveal/index.d.ts",
+        "default": "./dist/components/glass-reveal/index.js"
+      },
+      "require": {
+        "types": "./dist/components/glass-reveal/index.d.cts",
+        "default": "./dist/components/glass-reveal/index.cjs"
+      }
+    },
+    "./horizon-wordmark": {
+      "import": {
+        "types": "./dist/components/horizon-wordmark/index.d.ts",
+        "default": "./dist/components/horizon-wordmark/index.js"
+      },
+      "require": {
+        "types": "./dist/components/horizon-wordmark/index.d.cts",
+        "default": "./dist/components/horizon-wordmark/index.cjs"
+      }
+    },
+    "./image-trail": {
+      "import": {
+        "types": "./dist/components/image-trail/index.d.ts",
+        "default": "./dist/components/image-trail/index.js"
+      },
+      "require": {
+        "types": "./dist/components/image-trail/index.d.cts",
+        "default": "./dist/components/image-trail/index.cjs"
+      }
+    },
+    "./pixel-reveal": {
+      "import": {
+        "types": "./dist/components/pixel-reveal/index.d.ts",
+        "default": "./dist/components/pixel-reveal/index.js"
+      },
+      "require": {
+        "types": "./dist/components/pixel-reveal/index.d.cts",
+        "default": "./dist/components/pixel-reveal/index.cjs"
+      }
+    },
+    "./split-flap": {
+      "import": {
+        "types": "./dist/components/split-flap/index.d.ts",
+        "default": "./dist/components/split-flap/index.js"
+      },
+      "require": {
+        "types": "./dist/components/split-flap/index.d.cts",
+        "default": "./dist/components/split-flap/index.cjs"
+      }
+    },
+    "./stack-intro": {
+      "import": {
+        "types": "./dist/components/stack-intro/index.d.ts",
+        "default": "./dist/components/stack-intro/index.js"
+      },
+      "require": {
+        "types": "./dist/components/stack-intro/index.d.cts",
+        "default": "./dist/components/stack-intro/index.cjs"
+      }
+    },
+    "./styles.css": "./dist/styles.css",
+    "./css/*.css": "./dist/css/*.css",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsdown && node scripts/check-dist.mjs",
+    "dev": "tsdown --watch src",
+    "lint": "stylelint \"src/**/*.scss\"",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check:package": "publint && pnpm pack --out node_modules/.cache/attw/package.tgz && attw node_modules/.cache/attw/package.tgz",
+    "size": "size-limit"
+  },
+  "peerDependencies": {
+    "@nuvui/react": "workspace:^0.12.0",
+    "react": "^18.2.0 || ^19.0.0",
+    "react-dom": "^18.2.0 || ^19.0.0"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "catalog:",
+    "@nuvui/react": "workspace:*",
+    "@nuvui/tooling": "workspace:*",
+    "@nuvui/typescript-config": "workspace:*",
+    "@size-limit/preset-small-lib": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitest/browser-playwright": "catalog:",
+    "axe-core": "catalog:",
+    "playwright": "catalog:",
+    "publint": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "sass-embedded": "catalog:",
+    "size-limit": "catalog:",
+    "stylelint": "catalog:",
+    "tsdown": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "vitest-browser-react": "catalog:"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

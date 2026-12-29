@@ -1,0 +1,9 @@
+{
+  "name": "dispatch-board",
+  "title": "Departures board",
+  "description": "A depot's vans leaving this morning, on a board whose cells flip through the letters to the next van every few seconds, the one leaving in the theme's main color, with a button that pauses the updates.",
+  "category": "data",
+  "files": ["dispatch-board.tsx", "dispatch-board.scss"],
+  "install": ["@nuvui/effects", "@nuvui/react", "lucide-react"],
+  "height": 620
+}

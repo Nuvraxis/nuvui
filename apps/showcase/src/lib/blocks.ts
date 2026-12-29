@@ -64,6 +64,9 @@ import deliveryRoute from "@/blocks/delivery-route/block.json" with {
 import detailPanel from "@/blocks/detail-panel/block.json" with {
   type: "json",
 };
+import dispatchBoard from "@/blocks/dispatch-board/block.json" with {
+  type: "json",
+};
 import documentEditor from "@/blocks/document-editor/block.json" with {
   type: "json",
 };
@@ -209,6 +212,9 @@ import voiceMessages from "@/blocks/voice-messages/block.json" with {
   type: "json",
 };
 import waitlist from "@/blocks/waitlist/block.json" with { type: "json" };
+import walkingTours from "@/blocks/walking-tours/block.json" with {
+  type: "json",
+};
 import whatsNew from "@/blocks/whats-new/block.json" with { type: "json" };
 import workflowBuilder from "@/blocks/workflow-builder/block.json" with {
   type: "json",
@@ -279,7 +285,7 @@ export const categories: BlockCategory[] = [
     label: "Data",
     title: "Data",
     description:
-      "Rows to work with: a table with search, a filter, a column chooser and actions for several rows, saved reports with the ones in use pinned at the top, a list with a bar of actions for the ticked rows, requests to approve with buttons in every row, a retouched photograph to approve with a switch between it and the original, an expense claim to check against a receipt that zooms in,a list filtered from a sentence and a sheet, folders and files in a tree, a panel that opens beside a list, a parcel's label with its barcode, a ticket with a QR code, a board of tasks in columns, a sales pipeline that adds up each column, a list of branches beside a map of them, a van's round as a list of stops and a line on a map, charging points gathered on a map with a list of the same ones, a page in each state it can be in, a list page with nothing in it yet, over hexagons, and the page shown while the app is down for maintenance.",
+      "Rows to work with: a table with search, a filter, a column chooser and actions for several rows, saved reports with the ones in use pinned at the top, a list with a bar of actions for the ticked rows, requests to approve with buttons in every row, a retouched photograph to approve with a switch between it and the original, an expense claim to check against a receipt that zooms in,a list filtered from a sentence and a sheet, folders and files in a tree, a panel that opens beside a list, a parcel's label with its barcode, a ticket with a QR code, a board of tasks in columns, a sales pipeline that adds up each column, a list of branches beside a map of them, a van's round as a list of stops and a line on a map, charging points gathered on a map with a list of the same ones, a depot's vans leaving on a board whose cells flip to the next one, a page in each state it can be in, a list page with nothing in it yet, over hexagons, and the page shown while the app is down for maintenance.",
   },
   {
     slug: "flows",
@@ -342,7 +348,7 @@ export const categories: BlockCategory[] = [
     label: "Marketing",
     title: "Marketing pages",
     description:
-      "A product's public pages in sixteen parts: a navigation bar, a hero, a hero whose headline rises in, a hero under the stars, a hero for an API over a field of characters, a quick start in three steps whose code types itself out, a waiting list over a tunnel of rings, a grid of features, a release's screen before and after, a pricing table, reviews, customer stories, a gallery of products, questions and answers, a call to action over drifting colors, and a footer.",
+      "A product's public pages in seventeen parts: a navigation bar, a hero, a hero whose headline rises in, a hero under the stars, a hero for an API over a field of characters, a whole landing page with a curtain, photos that land and open out, pictures that arrive and a wordmark on the horizon, a quick start in three steps whose code types itself out, a waiting list over a tunnel of rings, a grid of features, a release's screen before and after, a pricing table, reviews, customer stories, a gallery of products, questions and answers, a call to action over drifting colors, and a footer.",
   },
 ];
 
@@ -395,6 +401,7 @@ export const blocks: BlockManifest[] = [
   branchFinder,
   deliveryRoute,
   chargingMap,
+  dispatchBoard,
   pageStates,
   emptyProjects,
   maintenance,
@@ -441,6 +448,7 @@ export const blocks: BlockManifest[] = [
   launchHero,
   starsHero,
   apiHero,
+  walkingTours,
   quickStart,
   waitlist,
   featureGrid,

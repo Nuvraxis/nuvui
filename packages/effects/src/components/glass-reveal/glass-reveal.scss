@@ -1,0 +1,16 @@
+@use "../../styles/image-effect";
+
+@layer components {
+  .nuv-glass-reveal {
+    border-radius: var(--nuv-glass-reveal-radius, 0);
+  }
+
+  // The two colors the glass is drawn in, read by the script from the
+  // canvas.
+  .nuv-glass-reveal .nuv-image-effect__canvas {
+    --nuv-glass-light: var(--nuv-glass-reveal-highlight, var(--color-white));
+    --nuv-glass-shade: var(--nuv-glass-reveal-shadow, var(--color-black));
+    --nuv-glass-light-clear: color-mix(in oklab, var(--nuv-glass-light) 0%, transparent);
+    --nuv-glass-shade-clear: color-mix(in oklab, var(--nuv-glass-shade) 0%, transparent);
+  }
+}

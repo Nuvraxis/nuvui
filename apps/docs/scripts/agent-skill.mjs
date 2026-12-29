@@ -50,6 +50,7 @@ const addons = [
   "flow",
   "media",
   "backgrounds",
+  "effects",
   "3d",
   "scheduler",
   "org-chart",

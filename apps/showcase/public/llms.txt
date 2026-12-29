@@ -209,6 +209,17 @@ Each page below is plain Markdown. All of them in one file: https://nuvui.nuvrax
 - [HoleBackground](https://nuvui.nuvraxis.com/docs/llms/backgrounds/hole-background.md): A tunnel of rings receding into the distance, with motes rising through it toward the viewer. The far end leans toward the pointer, and a press speeds it up for a moment.
 - [GlyphBackground](https://nuvui.nuvraxis.com/docs/llms/backgrounds/glyph-background.md): A field of characters lit by glows that wander over it. The pointer leaves a trail of light, a press sends a ring of it outward, and now and then a character changes.
 
+## @nuvui/effects
+
+- [Effects](https://nuvui.nuvraxis.com/docs/llms/effects/index.md): The @nuvui/effects package. A curtain and a pile of photos that open a page, a picture that arrives through glass or out of large pixels, photos that follow the pointer, a departures board and a wordmark with the sun on its horizon. Still for anyone who asked for less motion, and with no dependencies.
+- [CurtainIntro](https://nuvui.nuvraxis.com/docs/llms/effects/curtain-intro.md): A curtain over the page as it opens. It shows a few words, one after another, then lifts away, its lower edge bending as it's pulled.
+- [StackIntro](https://nuvui.nuvraxis.com/docs/llms/effects/stack-intro.md): Photos that land on a pile one after another as the page opens. The last opens out to fill the box, and what's laid on it comes up with it.
+- [GlassReveal](https://nuvui.nuvraxis.com/docs/llms/effects/glass-reveal.md): A picture that arrives through a wall of glass blocks. Each block bends the picture its own way, and the wall clears from the middle out.
+- [PixelReveal](https://nuvui.nuvraxis.com/docs/llms/effects/pixel-reveal.md): A picture that starts as a few large blocks of its colors. Block by block, each splits into four, and those split again, until the picture is sharp.
+- [ImageTrail](https://nuvui.nuvraxis.com/docs/llms/effects/image-trail.md): A box where photos appear along the way the pointer goes, one after another, and slip away behind it. A tap puts one down where the finger is.
+- [SplitFlap](https://nuvui.nuvraxis.com/docs/llms/effects/split-flap.md): Text on a row of cells, like a departures board. When it changes, each cell flips through the characters between until it shows its new one.
+- [HorizonWordmark](https://nuvui.nuvraxis.com/docs/llms/effects/horizon-wordmark.md): A word set on the horizon, with the sun for its full stop. The sun comes up the first time it's seen, then follows the pointer, and the letters' long shadows swing round with it.
+
 ## @nuvui/3d
 
 - [3D](https://nuvui.nuvraxis.com/docs/llms/3d/index.md): The @nuvui/3d package. A viewer for a 3D model and a scene of several, on react-three-fiber and three.js, for glTF, GLB and STL files, from your site or picked by the person. It needs React 19.

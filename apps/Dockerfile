@@ -17,12 +17,12 @@
 # against the sha256 the release lists, so a bump changes the version and
 # both sums together. There's one for each architecture a build runs on.
 FROM scratch AS pnpm-amd64
-ADD --checksum=sha256:9705e5704b4679fb503c963a18d1ac4f105e39aafafca8a2ed346facdf820cd0 \
-    https://github.com/pnpm/pnpm/releases/download/v12.3.4/pnpm-linux-x64.tar.gz /pnpm.tar.gz
+ADD --checksum=sha256:d944b01e5fd762fef32b70e8ffcfbf52ff59d3c4d68f3c0b0122a4d24ca07c6a \
+    https://github.com/pnpm/pnpm/releases/download/v12.31.0/pnpm-linux-x64.tar.gz /pnpm.tar.gz
 
 FROM scratch AS pnpm-arm64
-ADD --checksum=sha256:95e71a2a30bbc0b77511f95cf096779068dcad6ffcbbfdf0cd4dde9de2b2b97c \
-    https://github.com/pnpm/pnpm/releases/download/v12.3.4/pnpm-linux-arm64.tar.gz /pnpm.tar.gz
+ADD --checksum=sha256:5bc2b54b4840527a9490445953c73c15613042f90a17a046aa80d01ea7677327 \
+    https://github.com/pnpm/pnpm/releases/download/v12.31.0/pnpm-linux-arm64.tar.gz /pnpm.tar.gz
 
 FROM pnpm-$BUILDARCH AS pnpm
 

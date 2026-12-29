@@ -1,0 +1,9 @@
+{
+  "name": "walking-tours",
+  "title": "Landing page with effects",
+  "description": "A made-up walking company's home page: a curtain that says hello in five languages and lifts, photos that land on a pile until the last opens out under the headline, routes whose pictures arrive through glass or out of large pixels, a box where photos follow the pointer, and the company's name on the horizon with the sun for its full stop.",
+  "category": "marketing",
+  "files": ["walking-tours.tsx", "walking-tours.scss", "pictures.ts"],
+  "install": ["@nuvui/effects", "@nuvui/react", "lucide-react"],
+  "height": 900
+}

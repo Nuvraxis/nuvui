@@ -1,0 +1,66 @@
+@use "../../styles/layers";
+
+@layer components {
+  // The wordmark's size follows the box's width, so a word fills it.
+  .nuv-horizon-wordmark {
+    position: relative;
+    container-type: inline-size;
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  .nuv-horizon-wordmark__layer {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  // The colors the script draws with, read from the canvas.
+  .nuv-horizon-wordmark__canvas {
+    --nuv-horizon-sun: var(--nuv-horizon-wordmark-sun, var(--color-warning));
+    --nuv-horizon-shadow: var(
+      --nuv-horizon-wordmark-shadow,
+      var(--color-foreground)
+    );
+    --nuv-horizon-line: var(
+      --nuv-horizon-wordmark-line,
+      var(--color-border-strong)
+    );
+
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  // One line, with room above it for the sun to climb and below it for the
+  // shadows to fall.
+  .nuv-horizon-wordmark__text {
+    margin: 0;
+    padding-block: var(--nuv-horizon-wordmark-sky, 0.6em)
+      var(--nuv-horizon-wordmark-ground, 1.2em);
+    padding-inline: var(--nuv-horizon-wordmark-padding, 0.15em);
+    color: var(--nuv-horizon-wordmark-fg, var(--color-foreground));
+    font-size: var(--nuv-horizon-wordmark-font-size, 15cqi);
+    font-weight: var(--nuv-horizon-wordmark-font-weight, var(--font-weight-bold));
+    line-height: 1;
+    letter-spacing: var(--nuv-horizon-wordmark-letter-spacing, -0.04em);
+    white-space: nowrap;
+  }
+
+  // The sun's place at the end of the word, as wide as a full stop's
+  // round. It's empty: the sun is drawn there, and where it goes from.
+  .nuv-horizon-wordmark__sun {
+    display: inline-block;
+    inline-size: var(--nuv-horizon-wordmark-sun-size, 0.3em);
+    block-size: var(--nuv-horizon-wordmark-sun-size, 0.3em);
+    margin-inline-start: 0.06em;
+  }
+
+  // No sun or shadows over the browser's own colors: the word alone.
+  @media (forced-colors: active) {
+    .nuv-horizon-wordmark__layer {
+      display: none;
+    }
+  }
+}

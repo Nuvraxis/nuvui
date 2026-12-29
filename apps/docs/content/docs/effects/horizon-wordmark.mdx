@@ -1,0 +1,88 @@
+---
+title: HorizonWordmark
+description: A word set on the horizon, with the sun for its full stop. The sun comes up the first time it's seen, then follows the pointer, and the letters' long shadows swing round with it.
+added: "2026-12-28"
+---
+
+<Preview name="horizon-wordmark/basic" wide />
+
+## Install
+
+```sh
+pnpm add @nuvui/effects @nuvui/react
+```
+
+## Import
+
+```tsx
+import { HorizonWordmark } from "@nuvui/effects/horizon-wordmark";
+```
+
+It's a client component. A server component can render it, and the server sends the word.
+
+## What it does
+
+The word stands on a line across the box, with a glowing sun where its full stop would be. The first time it's scrolled into view, the sun comes up from under the line, and the sky over the horizon lights up around it. The sun lights the ground in front of the word too, except where each letter's long shadow falls toward you, longer the lower the sun, and leaning away from it.
+
+The sun then follows the mouse over the box, never below the line, and the shadows swing round with it. It goes back to its full stop when the mouse leaves. On a touch screen, a tap moves it to the finger for a moment. It's made for the end of a page, such as above the footer.
+
+The word is text in the page, in the element `as` says, read and copied as any other. Once the page's script has run, its size is set so that it and the sun fill the box from side to side. With `fit={false}`, the size is `--nuv-horizon-wordmark-font-size`, which follows the box's width.
+
+## Colors
+
+The sun, the shadows and the line take their colors from CSS variables.
+
+<Preview name="horizon-wordmark/colors" wide />
+
+## Props
+
+<PropsTable package="effects" component="horizon-wordmark" name="HorizonWordmarkOwnProps" />
+
+It also takes the attributes of a `div`, which is what it's drawn as.
+
+## Accessibility
+
+### What the component handles
+
+- **The word is text,** read as any other. The sun, the sky and the shadows are hidden from screen readers.
+- **For anyone who asked for less motion,** the sun is already up, and stays at its full stop.
+- **Where the browser forces its colors,** only the word is shown.
+- **It stops drawing** while it's out of view, and while the sun is still.
+
+### What you need to handle
+
+- **A heading, if it is one.** Pass `as="h2"` or the level that fits the page.
+
+## CSS variables
+
+<CssVariables
+  package="effects"
+  component="horizon-wordmark"
+  descriptions={{
+    "--nuv-horizon-wordmark-fg": "Color of the word.",
+    "--nuv-horizon-wordmark-font-size": "Size of the word, with `fit={false}`, and before the script has fitted it. It follows the box's width.",
+    "--nuv-horizon-wordmark-font-weight": "Weight of the word.",
+    "--nuv-horizon-wordmark-letter-spacing": "Space between the letters.",
+    "--nuv-horizon-wordmark-sun": "Color of the sun, and of the light it casts on the sky and the ground.",
+    "--nuv-horizon-wordmark-sun-size": "Size of the sun.",
+    "--nuv-horizon-wordmark-shadow": "Color of the letters' shadows.",
+    "--nuv-horizon-wordmark-line": "Color of the horizon.",
+    "--nuv-horizon-wordmark-sky": "Space above the word, for the sun to climb.",
+    "--nuv-horizon-wordmark-ground": "Space under the word, for the shadows.",
+    "--nuv-horizon-wordmark-padding": "Space at either end of the word.",
+  }}
+/>
+
+## Classes
+
+<BemClasses
+  package="effects"
+  component="horizon-wordmark"
+  descriptions={{
+    "nuv-horizon-wordmark": "HorizonWordmark",
+    "nuv-horizon-wordmark__layer": "What's drawn, under the word.",
+    "nuv-horizon-wordmark__canvas": "The canvas, in the layer.",
+    "nuv-horizon-wordmark__text": "The word.",
+    "nuv-horizon-wordmark__sun": "The sun's place at the end of the word, where it's drawn.",
+  }}
+/>

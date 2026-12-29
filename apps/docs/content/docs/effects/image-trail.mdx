@@ -1,0 +1,77 @@
+---
+title: ImageTrail
+description: A box where photos appear along the way the pointer goes, one after another, and slip away behind it. A tap puts one down where the finger is.
+added: "2026-12-28"
+---
+
+<Preview name="image-trail/basic" wide />
+
+## Install
+
+```sh
+pnpm add @nuvui/effects @nuvui/react
+```
+
+## Import
+
+```tsx
+import { ImageTrail } from "@nuvui/effects/image-trail";
+```
+
+It's a client component. A server component can render it, and the server sends what's laid on it.
+
+## What it does
+
+Each time the mouse has moved `spacing` pixels across the box, the next photo in `images` grows in where it is, turned a little, over the ones before it. It stays a moment, then shrinks away. After the last photo it starts again from the first. On a touch screen, a tap puts one down where the finger is.
+
+The photos pass under what you pass as children, so a headline or a button on the box stays on top and can be pressed.
+
+## Closer together
+
+`spacing` sets how far apart they come, and the CSS variables their size, shape and how long each stays.
+
+<Preview name="image-trail/spacing" wide />
+
+## Props
+
+<PropsTable package="effects" component="image-trail" name="ImageTrailOwnProps" />
+
+It also takes the attributes of a `div`, which is what it's drawn as.
+
+## Accessibility
+
+### What the component handles
+
+- **The photos are decoration,** hidden from screen readers. What's laid on the box is read as it would be anywhere else.
+- **For anyone who asked for less motion,** no photos appear.
+- **Scrolling stays with the browser.** On a touch screen, a finger that drags scrolls the page as it would anyway.
+
+### What you need to handle
+
+- **Nothing that matters only in the photos.** They come and go, and some people never see them.
+
+## CSS variables
+
+<CssVariables
+  package="effects"
+  component="image-trail"
+  descriptions={{
+    "--nuv-image-trail-size": "Width of each photo.",
+    "--nuv-image-trail-ratio": "Width to height of each photo.",
+    "--nuv-image-trail-radius": "Corner radius of each photo.",
+    "--nuv-image-trail-shadow": "Shadow under each photo.",
+    "--nuv-image-trail-duration": "How long a photo is there, from growing in to gone.",
+  }}
+/>
+
+## Classes
+
+<BemClasses
+  package="effects"
+  component="image-trail"
+  descriptions={{
+    "nuv-image-trail": "ImageTrail",
+    "nuv-image-trail__layer": "The photos, under the children.",
+    "nuv-image-trail__image": "One photo.",
+  }}
+/>

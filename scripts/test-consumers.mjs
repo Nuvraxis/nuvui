@@ -56,6 +56,7 @@ const published = {
   "@nuvui/flow": "flow",
   "@nuvui/media": "media",
   "@nuvui/backgrounds": "backgrounds",
+  "@nuvui/effects": "effects",
   "@nuvui/3d": "3d",
   "@nuvui/scheduler": "scheduler",
   "@nuvui/org-chart": "org-chart",
@@ -195,6 +196,12 @@ const fixtures = {
       css.includes(".nuv-background") &&
         css.includes(".nuv-stars-background") &&
         script.includes("nuv-stars-background"),
+    );
+    expect(
+      "vite",
+      "it has the departures board's styles, and the script has the board",
+      css.includes(".nuv-split-flap") &&
+        script.includes("nuv-split-flap__cell"),
     );
     expect(
       "vite",
@@ -455,6 +462,13 @@ process.stdout.write(renderToStaticMarkup(createElement(ArrowRightIcon, { title:
     );
     expect(
       "next",
+      "the server sent the departures board, its text read whole and a cell for each letter",
+      css.includes(".nuv-split-flap") &&
+        html.includes('<span class="nuv-split-flap__text">OSLO</span>') &&
+        (html.match(/class="nuv-split-flap__cell"/g) ?? []).length === 4,
+    );
+    expect(
+      "next",
       "the server drew the diagram whole, with both its steps",
       /<div[^>]*class="nuv-flow__canvas"[^>]*role="listbox"/.test(html) &&
         (html.match(/role="option"/g) ?? []).length >= 2 &&
@@ -609,7 +623,7 @@ process.stdout.write(renderToStaticMarkup(createElement(ArrowRightIcon, { title:
     );
     expect(
       "react18",
-      "the message, the prompt box, the editor, the board, the event calendar, the picker, the map, the diagram, the org chart, the video, the audio, its transcript and the background rendered",
+      "the message, the prompt box, the editor, the board, the event calendar, the picker, the map, the diagram, the org chart, the video, the audio, its transcript, the background and the departures board rendered",
       html.includes("nuv-message__content") &&
         html.includes("nuv-prompt-input__textarea") &&
         html.includes("nuv-rich-text-editor__toolbar") &&
@@ -622,7 +636,8 @@ process.stdout.write(renderToStaticMarkup(createElement(ArrowRightIcon, { title:
         html.includes("nuv-video-player__media") &&
         html.includes("nuv-audio-player__media") &&
         html.includes("nuv-media-transcript") &&
-        html.includes("nuv-stars-background"),
+        html.includes("nuv-stars-background") &&
+        html.includes("nuv-split-flap__cell"),
     );
   },
 

@@ -12,6 +12,7 @@ import "@nuvui/map/styles.css";
 import "@nuvui/flow/styles.css";
 import "@nuvui/media/styles.css";
 import "@nuvui/backgrounds/styles.css";
+import "@nuvui/effects/styles.css";
 import "@nuvui/scheduler/styles.css";
 import "@nuvui/org-chart/styles.css";
 import "@nuvui/3d/styles.css";
@@ -44,6 +45,8 @@ import { de } from "@nuvui/date-picker/locale";
 import { CodeEditor, DiffEditor } from "@nuvui/editor/code";
 // The editor, from the entry of its one component.
 import { RichTextEditor } from "@nuvui/editor/rich-text-editor";
+// An effect, from the entry of its own.
+import { SplitFlap } from "@nuvui/effects/split-flap";
 // The picker, from the entry of its one component.
 import { EmojiPicker } from "@nuvui/emoji/emoji-picker";
 import { EmojiReaction } from "@nuvui/emoji/emoji-reaction";
@@ -208,6 +211,7 @@ function App() {
       <StarsBackground scrim="soft">
         <p>Under the stars</p>
       </StarsBackground>
+      <SplitFlap value="OSLO" />
       <ModelViewer
         label="Chair"
         src="/chair.glb"

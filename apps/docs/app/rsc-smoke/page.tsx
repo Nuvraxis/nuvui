@@ -47,6 +47,8 @@ import { Calendar, DatePicker } from "@nuvui/date-picker";
 // One import from an entry of the add-on's own, to check those resolve too.
 import { DateRangePicker } from "@nuvui/date-picker/date-picker";
 import { CodeEditor, DiffEditor } from "@nuvui/editor/code";
+import { SplitFlap } from "@nuvui/effects/split-flap";
+import { StackIntro } from "@nuvui/effects/stack-intro";
 import { Flow } from "@nuvui/flow/flow";
 import { AudioPlayer } from "@nuvui/media/audio-player";
 import { VideoPlayer } from "@nuvui/media/video-player";
@@ -198,6 +200,11 @@ import {
 } from "@nuvui/table/table";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
+
+// A photo drawn here, so the page doesn't load one.
+const photo = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="30"><rect width="40" height="30" fill="#7cc4f0"/></svg>',
+)}`;
 
 export const metadata: Metadata = {
   title: "Server component check",
@@ -688,6 +695,12 @@ export default function RscSmokePage() {
       <StarsBackground className="w-full p-4" scrim="soft">
         <p>Server stars</p>
       </StarsBackground>
+      {/* Two effects, client components, with their text and pictures from
+          here. The pile of photos plays in CSS, before the script. */}
+      <SplitFlap value="SERVER" />
+      <StackIntro className="w-full p-4" images={[photo]} src={photo} alt="">
+        <p>Server opening</p>
+      </StackIntro>
       {/* The viewer's name, words and buttons come from the server, and
           three comes once the page's script has run. */}
       <ModelViewer label="Server model" src="/docs/models/chair.glb" />

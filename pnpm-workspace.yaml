@@ -24,6 +24,14 @@ allowBuilds:
 # never takes the authorization code flow. The fix is in @azure/msal-node 7,
 # and @azure/identity, 4.14.0 and its beta alike, still asks for 6. Take
 # this out when it asks for 7.
+# svgo 4 asks for css-select 6, which asks for a domutils with two
+# advisories, GHSA-42h4-gpjh-8xhf and GHSA-67qx-9g9r-35qr. css-select 7 has
+# the fixed domutils, and gives the icons the same output, which the
+# generator writes again on every build. Take this out when svgo asks for
+# css-select 7.
+overrides:
+  svgo>css-select: ^7.0.0
+
 auditConfig:
   ignoreGhsas:
     - GHSA-vfj7-8cjw-p6xm

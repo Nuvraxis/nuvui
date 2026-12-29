@@ -122,6 +122,16 @@ import "@nuvui/<package>/styles.css";
 - Less motion, forced colors, a hidden tab and being out of view are handled by the component. Don't add a media query for them.
 - `GradientBackground` works in a server component. The others are client components, and can still be rendered from one.
 
+## @nuvui/effects
+
+- They're for a product's public pages, such as a landing page or a launch. Don't put them in an app's screens, where they hold people up.
+- `CurtainIntro` covers the window by default. Inside a box, pass `cover="parent"` and give the box a `position`. Keep its `words` few: each takes about half a second, and people see it on every visit.
+- Under a `CurtainIntro`, set `--nuv-stack-intro-delay` on the `StackIntro` to about as long as the curtain takes, or the photos land behind it.
+- `GlassReveal` and `PixelReveal` play when first scrolled into view, and a picture already in view as the page opens is shown as it is. For a picture at the top of a page, pass `trigger="mount"`. Give the picture a real `alt`, and an SVG a `width` and a `height` on its `svg` element.
+- `SplitFlap` flips only through `characters`, by default capitals, digits, a space and `.:-/`. Write the text in capitals, or pass characters of your own. Give each column of a board the same `length`, and key its rows by their place, so the cells flip rather than being drawn again. A board that changes by itself needs a button that pauses it.
+- Text over `StackIntro`'s photo or `ImageTrail`'s photos needs a background of its own to read on.
+- Less motion, forced colors and being out of view are handled by the components. Don't add a media query for them, and don't hide an effect from people who asked for less motion: each already shows them its end.
+
 ## @nuvui/3d
 
 - It needs React 19: react-three-fiber 9, which it draws with, does. Install `three` and `@react-three/fiber` with it. In a React 18 app, don't use it.

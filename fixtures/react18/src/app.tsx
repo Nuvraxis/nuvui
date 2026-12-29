@@ -19,6 +19,7 @@ import {
 } from "@nuvui/chat/prompt-input";
 import { DatePicker } from "@nuvui/date-picker";
 import { RichTextEditor } from "@nuvui/editor/rich-text-editor";
+import { SplitFlap } from "@nuvui/effects/split-flap";
 import { EmojiPicker } from "@nuvui/emoji/emoji-picker";
 import { Flow } from "@nuvui/flow/flow";
 import { ArrowRightIcon } from "@nuvui/icons/sharp";
@@ -162,6 +163,7 @@ export function App() {
       <StarsBackground scrim="soft">
         <p>Under the stars</p>
       </StarsBackground>
+      <SplitFlap value="OSLO" />
       <Episode />
       <Kanban
         aria-label="Work"

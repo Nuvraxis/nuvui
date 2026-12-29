@@ -1,0 +1,42 @@
+[
+  {
+    "name": "@nuvui/effects",
+    "path": "dist/index.js",
+    "limit": "6.75 kB"
+  },
+  {
+    "name": "@nuvui/effects/curtain-intro",
+    "path": "dist/components/curtain-intro/index.js",
+    "limit": "850 B"
+  },
+  {
+    "name": "@nuvui/effects/glass-reveal",
+    "path": "dist/components/glass-reveal/index.js",
+    "limit": "2.5 kB"
+  },
+  {
+    "name": "@nuvui/effects/horizon-wordmark",
+    "path": "dist/components/horizon-wordmark/index.js",
+    "limit": "3.2 kB"
+  },
+  {
+    "name": "@nuvui/effects/image-trail",
+    "path": "dist/components/image-trail/index.js",
+    "limit": "1 kB"
+  },
+  {
+    "name": "@nuvui/effects/pixel-reveal",
+    "path": "dist/components/pixel-reveal/index.js",
+    "limit": "2.35 kB"
+  },
+  {
+    "name": "@nuvui/effects/split-flap",
+    "path": "dist/components/split-flap/index.js",
+    "limit": "750 B"
+  },
+  {
+    "name": "@nuvui/effects/stack-intro",
+    "path": "dist/components/stack-intro/index.js",
+    "limit": "800 B"
+  }
+]

@@ -81,6 +81,7 @@ Each add-on is installed next to `@nuvui/react`, with the library it's built on 
 | [`@nuvui/flow`](https://www.npmjs.com/package/@nuvui/flow) | Flow diagrams that pan, zoom and can be edited | `pnpm add @nuvui/flow` |
 | [`@nuvui/media`](https://www.npmjs.com/package/@nuvui/media) | Video and audio players, with HLS and DASH streams | `pnpm add @nuvui/media` |
 | [`@nuvui/backgrounds`](https://www.npmjs.com/package/@nuvui/backgrounds) | Moving backgrounds for a hero, a sign-in page or an empty state | `pnpm add @nuvui/backgrounds` |
+| [`@nuvui/effects`](https://www.npmjs.com/package/@nuvui/effects) | Openings for a page, pictures that arrive, photos that follow the pointer and a departures board | `pnpm add @nuvui/effects` |
 | [`@nuvui/3d`](https://www.npmjs.com/package/@nuvui/3d) | A 3D model viewer for glTF, GLB and STL files, on react-three-fiber. It needs React 19 | `pnpm add @nuvui/3d three @react-three/fiber` |
 | [`@nuvui/scheduler`](https://www.npmjs.com/package/@nuvui/scheduler) | An event calendar with day, week, month and agenda views, edited in place | `pnpm add @nuvui/scheduler @nuvui/date-picker` |
 | [`@nuvui/org-chart`](https://www.npmjs.com/package/@nuvui/org-chart) | An org chart, with teams that open and close and a box that finds a person | `pnpm add @nuvui/org-chart` |
@@ -195,6 +196,15 @@ It also has:
 - `GradientBackground` and `GridBackground` are drawn in CSS. `StarsBackground`, `TopographyBackground`, `HexagonBackground`, `FireworksBackground`, `HoleBackground` and `GlyphBackground` are drawn on a canvas, and some answer the pointer.
 - They take the theme's colors, and a scrim keeps text on them readable.
 - They hold still for anyone who asked for less motion, stop while out of view, and draw nothing where the browser forces its colors.
+- No dependencies.
+
+### `@nuvui/effects`
+
+- Seven effects for a product's public pages, such as a landing page or a launch.
+- `CurtainIntro` and `StackIntro` open a page: a curtain with a few words that lifts away, and photos that land on a pile until the last opens out. They play in CSS, from the HTML the server sends.
+- `GlassReveal` and `PixelReveal` bring a picture in, through glass blocks or out of large pixels, the first time it's scrolled into view.
+- `ImageTrail` leaves photos along the pointer's path, `SplitFlap` flips text like a departures board, and `HorizonWordmark` sets a word on the horizon with the sun as its full stop.
+- They're still, or shown as they end, for anyone who asked for less motion, and draw nothing on a canvas where the browser forces its colors.
 - No dependencies.
 
 ### `@nuvui/3d`
@@ -347,7 +357,7 @@ pnpm playwright:install   # the browsers the tests run in
 | Path | What it is |
 | --- | --- |
 | `packages/ui` | The core library, published as `@nuvui/react` |
-| `packages/date-picker`, `table`, `charts`, `barcodes`, `chat`, `kanban`, `editor`, `emoji`, `map`, `flow`, `media`, `backgrounds`, `3d`, `scheduler`, `org-chart`, `icons` | The add-ons, each published under its folder's name |
+| `packages/date-picker`, `table`, `charts`, `barcodes`, `chat`, `kanban`, `editor`, `emoji`, `map`, `flow`, `media`, `backgrounds`, `effects`, `3d`, `scheduler`, `org-chart`, `icons` | The add-ons, each published under its folder's name |
 | `packages/theme` | The theme generator: turns a brand color, base color, radius and density into token values and checks their contrast. It writes the presets. Not published |
 | `packages/tooling` | What the published packages are built, checked and tested with. Not published |
 | `packages/telemetry` | Sends the site's web vitals to an OpenTelemetry collector. Not published |

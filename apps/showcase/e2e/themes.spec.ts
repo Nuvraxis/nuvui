@@ -1,10 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import {
+  colorTokens,
   createTheme,
   defaultChoice,
   encodeChoice,
   presetNames,
   presets,
+  presetTheme,
   type ThemeChoice,
   toCss,
 } from "@nuvui/theme";
@@ -43,6 +45,29 @@ const background = (page: Page, selector: string) =>
 const code = (page: Page) => page.locator(".site-builder__code code");
 const select = (page: Page, name: string) =>
   page.getByRole("combobox", { name, exact: true });
+
+// The site's colors are written out in src/styles/tokens/_theme.scss, as
+// SCSS can't read them from the preset. This keeps the two the same.
+test.describe("the site's own theme", () => {
+  for (const mode of ["light", "dark"] as const) {
+    test(`is the blueprint preset in ${mode}`, async ({ page }) => {
+      await page.addInitScript((value) => {
+        localStorage.setItem("theme", value);
+      }, mode);
+      await open(page, "/");
+      await expect(page.locator("html")).toHaveAttribute("data-theme", mode);
+      await expect(page.locator("html")).not.toHaveAttribute("data-preset");
+      const theme = presetTheme("blueprint");
+
+      for (const token of colorTokens) {
+        expect(
+          await painted(page, `var(${token})`),
+          `${token} in ${mode}`,
+        ).toBe(await painted(page, theme[mode][token]));
+      }
+    });
+  }
+});
 
 test.describe("the controls", () => {
   test("change the preview, in both modes, and leave the site alone", async ({

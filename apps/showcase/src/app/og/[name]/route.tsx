@@ -23,14 +23,15 @@ const display = readFile(path.join(fonts, "archivo-expanded-semibold.ttf"));
 const reading = readFile(path.join(fonts, "martian-mono-medium.ttf"));
 const logo = readFile(path.join(app, "icon.svg"), "base64");
 
-// The default dark theme, written out: an image has no stylesheet.
+// The site's dark theme, the blueprint preset, written out: an image has no
+// stylesheet.
 const colors = {
-  background: "#0a0a0a",
-  foreground: "#fafafa",
-  muted: "#a1a1a1",
-  border: "#262626",
-  primary: "#fdc700",
-  primaryForeground: "#0a0a0a",
+  background: "#12181f",
+  foreground: "#ebeff2",
+  muted: "#a1acb7",
+  border: "#2c343d",
+  primary: "#8cbadf",
+  primaryForeground: "#091521",
 };
 
 // The home page's headline, a line at a time, as the page breaks it.
@@ -70,7 +71,7 @@ function Specimen() {
           alignItems: "center",
           height: 44,
           padding: "0 28px",
-          borderRadius: 9,
+          borderRadius: 3,
           backgroundColor: colors.primary,
           color: colors.primaryForeground,
           fontFamily: "Reading",

@@ -1,7 +1,8 @@
-// The website's own theme: token values over the library's defaults. The
-// values are what the theme builder writes. It's in the tokens folder because
-// that's the one place a color may be written out. Everything else takes its
-// colors from these.
+// The website's own theme: token values over the library's defaults. They're
+// the blueprint preset's, and a test in e2e/themes.spec.ts holds the two
+// together, so change the preset in @nuvui/theme and this with it. It's in
+// the tokens folder because that's the one place a color may be written out.
+// Everything else takes its colors from these.
 //
 // The colors are given the way a preset gives them, as both modes in
 // --nuv-preset-light-* and --nuv-preset-dark-* variables, and in the tokens
@@ -11,47 +12,53 @@
 @use "sass:map";
 
 $light: (
-  "background": #fff,
-  "foreground": oklch(14.5% 0 0),
-  "surface": #fff,
-  "surface-foreground": oklch(14.5% 0 0),
-  "muted": oklch(97% 0 0),
-  "muted-foreground": oklch(43.9% 0 0),
-  "primary": oklch(55.4% 0.135 66.442),
-  "primary-foreground": #fff,
-  "danger": oklch(57.7% 0.245 27.325),
-  "danger-foreground": #fff,
-  "success": oklch(52.7% 0.154 150.069),
-  "warning": oklch(55.5% 0.163 48.998),
-  "border": oklch(92.2% 0 0),
-  "border-strong": oklch(55.6% 0 0),
-  "ring": oklch(55.4% 0.135 66.442),
+  "background": oklch(98.7% 0.003 230),
+  "foreground": oklch(20% 0.02 252),
+  "surface": oklch(100% 0 0),
+  "surface-foreground": oklch(20% 0.02 252),
+  "muted": oklch(95.8% 0.006 240),
+  "muted-foreground": oklch(47% 0.022 250),
+  "primary": oklch(41% 0.09 250),
+  "primary-foreground": oklch(100% 0 0),
+  "danger": oklch(50% 0.17 27),
+  "danger-foreground": oklch(100% 0 0),
+  "success": oklch(48% 0.1 158),
+  "warning": oklch(52% 0.115 62),
+  "code-function": oklch(47% 0.13 258),
+  "code-type": oklch(48% 0.08 196),
+  "code-property": oklch(47% 0.16 302),
+  "border": oklch(91.5% 0.007 240),
+  "border-strong": oklch(57% 0.02 245),
+  "ring": oklch(41% 0.09 250),
 );
 $dark: (
-  "background": oklch(14.5% 0 0),
-  "foreground": oklch(98.5% 0 0),
-  "surface": oklch(20.5% 0 0),
-  "surface-foreground": oklch(98.5% 0 0),
-  "muted": oklch(26.9% 0 0),
-  "muted-foreground": oklch(70.8% 0 0),
-  "primary": oklch(85.2% 0.199 91.936),
-  "primary-foreground": oklch(14.5% 0 0),
-  "danger": oklch(70.4% 0.191 22.216),
-  "danger-foreground": oklch(14.5% 0 0),
-  "success": oklch(79.2% 0.209 151.711),
-  "warning": oklch(82.8% 0.189 84.429),
-  "border": oklch(26.9% 0 0),
-  "border-strong": oklch(55.6% 0 0),
-  "ring": oklch(85.2% 0.199 91.936),
+  "background": oklch(20.5% 0.017 252),
+  "foreground": oklch(95% 0.006 240),
+  "surface": oklch(24% 0.019 252),
+  "surface-foreground": oklch(95% 0.006 240),
+  "muted": oklch(28.5% 0.02 252),
+  "muted-foreground": oklch(74% 0.02 245),
+  "primary": oklch(77% 0.072 243),
+  "primary-foreground": oklch(19% 0.03 252),
+  "danger": oklch(71% 0.125 25),
+  "danger-foreground": oklch(19% 0.03 252),
+  "success": oklch(78% 0.12 158),
+  "warning": oklch(82% 0.12 78),
+  "code-function": oklch(80% 0.1 252),
+  "code-type": oklch(80% 0.09 192),
+  "code-property": oklch(78% 0.12 302),
+  "border": oklch(32% 0.02 252),
+  "border-strong": oklch(60% 0.022 245),
+  "ring": oklch(77% 0.072 243),
 );
 
 @layer tokens {
   :root {
-    --radius-xs: 0.1875rem;
-    --radius-sm: 0.375rem;
-    --radius-md: 0.5625rem;
-    --radius-lg: 0.75rem;
-    --radius-xl: 1.125rem;
+    --radius-xs: 0.0625rem;
+    --radius-sm: 0.125rem;
+    --radius-md: 0.1875rem;
+    --radius-lg: 0.25rem;
+    --radius-xl: 0.375rem;
 
     @each $name, $value in $light {
       --nuv-preset-light-#{$name}: #{$value};

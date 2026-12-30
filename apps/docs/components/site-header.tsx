@@ -42,22 +42,22 @@ export function SiteHeader() {
               y="28"
               width="160"
               height="160"
-              rx="24"
-              fill="#1F2122"
+              rx="16"
+              fill="#1E4D79"
             />
             <rect
               x="28.75"
               y="28.75"
               width="158.5"
               height="158.5"
-              rx="23.25"
-              stroke="#F2A33C"
+              rx="15.25"
+              stroke="#8CBADF"
               strokeOpacity="0.3"
               strokeWidth="1.5"
             />
             <path
               d="M78.3874 142V73.84H95.9554L120.915 116.56V73.84H137.619V142H119.955L95.0914 101.104V142H78.3874Z"
-              fill="#F2A33C"
+              fill="#F9FBFC"
             />
             <rect
               x="144"
@@ -66,7 +66,7 @@ export function SiteHeader() {
               height="18"
               rx="4"
               transform="rotate(-45 144 50)"
-              fill="#F2A33C"
+              fill="#8CBADF"
             />
           </svg>
           {site.name}

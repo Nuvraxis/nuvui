@@ -10,9 +10,9 @@ import { site } from "./site";
 // folder: icon.svg, favicon.ico and apple-icon.png, which
 // scripts/make-icons.mjs draws from the first.
 
-// The background of the default theme, light and dark, written out: a
-// browser reads these before any stylesheet.
-const background = { light: "#ffffff", dark: "#030712" };
+// The background of the site's theme, the blueprint preset, in light and
+// dark, written out: a browser reads these before any stylesheet.
+const background = { light: "#f9fbfc", dark: "#12181f" };
 
 const title = `${site.name}: React components for enterprise applications`;
 

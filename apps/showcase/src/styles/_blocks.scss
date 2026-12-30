@@ -114,7 +114,7 @@ html:has(.site-frame) {
   }
 
   @include mixins.motion-safe {
-    transition: inline-size var(--nuv-duration-slow) var(--ease-out);
+    transition: inline-size var(--nuv-duration-slow) var(--nuv-ease-move);
   }
 }
 

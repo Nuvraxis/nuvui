@@ -981,7 +981,7 @@ test.describe("the bench", () => {
       Number(await contrast.getAttribute("data-value")),
     ).toBeGreaterThanOrEqual(4.5);
 
-    await choose(page, "Preset", "Nuvui", isMobile);
+    await choose(page, "Preset", "Blueprint", isMobile);
     await expect(page.locator(".site-home")).not.toHaveAttribute(
       "data-preset",
       /.+/,

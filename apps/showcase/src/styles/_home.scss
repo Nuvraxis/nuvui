@@ -10,7 +10,7 @@ $touch-gutter: calc(var(--spacing) * 13);
 
 @mixin display {
   font-family: var(--site-font-display);
-  font-stretch: 125%;
+  font-stretch: 112.5%;
   font-weight: var(--font-weight-semibold);
 }
 
@@ -302,19 +302,37 @@ $touch-gutter: calc(var(--spacing) * 13);
     content: "";
   }
 
+  // Each line is drawn out from its middle, the way one is pulled on a
+  // drawing board: the width first, then the two heights. The clip reaches
+  // past the line so its figure is uncovered with it, not squeezed. When
+  // the density changes, they move to the new size.
   @include mixins.motion-safe {
-    animation: site-caliper-in var(--nuv-duration-slow) var(--ease-out) both;
+    animation: site-caliper-draw 560ms var(--nuv-ease-enter) both;
     transition:
-      top var(--nuv-duration-slow) var(--ease-out),
-      left var(--nuv-duration-slow) var(--ease-out),
-      inline-size var(--nuv-duration-slow) var(--ease-out),
-      block-size var(--nuv-duration-slow) var(--ease-out);
+      top var(--nuv-duration-slow) var(--nuv-ease-move),
+      left var(--nuv-duration-slow) var(--nuv-ease-move),
+      inline-size var(--nuv-duration-slow) var(--nuv-ease-move),
+      block-size var(--nuv-duration-slow) var(--nuv-ease-move);
   }
 }
 
-@keyframes site-caliper-in {
+@keyframes site-caliper-draw {
   from {
-    opacity: 0;
+    clip-path: inset(-2rem 50% -2rem 50%);
+  }
+
+  to {
+    clip-path: inset(-2rem);
+  }
+}
+
+@keyframes site-caliper-draw-tall {
+  from {
+    clip-path: inset(50% -4rem 50% -4rem);
+  }
+
+  to {
+    clip-path: inset(-4rem);
   }
 }
 
@@ -351,6 +369,20 @@ $touch-gutter: calc(var(--spacing) * 13);
 
   &::after {
     inset-block-end: 0;
+  }
+}
+
+.site-bench__caliper--start,
+.site-bench__caliper--end {
+  @include mixins.motion-safe {
+    animation-name: site-caliper-draw-tall;
+    animation-delay: 160ms;
+  }
+}
+
+.site-bench__caliper--end {
+  @include mixins.motion-safe {
+    animation-delay: 280ms;
   }
 }
 
@@ -593,6 +625,10 @@ $touch-gutter: calc(var(--spacing) * 13);
   color: inherit;
   text-decoration: none;
 
+  @include mixins.motion-safe {
+    transition: background-color var(--nuv-duration-fast) var(--nuv-ease-enter);
+  }
+
   @include mixins.hover {
     background-color: var(--color-muted);
   }
@@ -614,10 +650,28 @@ $touch-gutter: calc(var(--spacing) * 13);
   line-height: var(--text-sm--line-height);
 }
 
+// The arrow leans the way the link goes as the row is pointed at, and
+// turns the primary color, which is all the row needs to say it's a link.
 .site-parts__arrow {
   grid-column: 2;
   grid-row: 1 / span 2;
   color: var(--color-muted-foreground);
+
+  @include mixins.motion-safe {
+    transition:
+      color var(--nuv-duration-fast) var(--nuv-ease-enter),
+      translate var(--nuv-duration-spring) var(--nuv-ease-spring);
+  }
+
+  @media (hover: hover) {
+    .site-parts__link:hover & {
+      color: var(--color-primary);
+
+      @include mixins.motion-safe {
+        translate: 0.1875rem 0;
+      }
+    }
+  }
 }
 
 // The command at the end of the page, large enough to be its last word.

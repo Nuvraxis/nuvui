@@ -12,10 +12,59 @@
 @import "fumadocs-ui/css/preset.css";
 @import "./semantic-colors.css";
 
-/* Fumadocs' light theme puts #737373 text on a #f5f5f5 page, which is 4.3:1.
-   AA needs 4.5:1. The dark theme already passes, so it's left alone. */
-:root:not(.dark) {
-  --color-fd-muted-foreground: #5c5c5c;
+/* The docs' own frame, the sidebar, the page and the header, in the
+   website's theme: the blueprint preset, written out. The previews inside it
+   keep the library's default theme, which is what a project gets when it
+   installs the package, so this can't come from data-preset on <html>.
+   e2e/theme.spec.ts checks these against the preset.
+
+   Fumadocs sets its dark colors on .dark, and a few more on the sidebar
+   under .dark by id, so these need :root and the id to come out on top. */
+:root {
+  --color-fd-background: #f9fbfc;
+  --color-fd-foreground: #0f171f;
+  --color-fd-muted: #eef2f5;
+  --color-fd-muted-foreground: #525c67;
+  --color-fd-popover: #ffffff;
+  --color-fd-popover-foreground: #0f171f;
+  --color-fd-card: #ffffff;
+  --color-fd-card-foreground: #0f171f;
+  --color-fd-border: #dfe4e7;
+  --color-fd-primary: #1e4d79;
+  --color-fd-primary-foreground: #ffffff;
+  --color-fd-secondary: #eef2f5;
+  --color-fd-secondary-foreground: #0f171f;
+  --color-fd-accent: #eef2f5;
+  --color-fd-accent-foreground: #0f171f;
+  --color-fd-ring: #1e4d79;
+  --color-fd-info: #1e4d79;
+  --color-fd-warning: #97570d;
+  --color-fd-error: #b02b27;
+  --color-fd-success: #1c6e47;
+}
+
+:root.dark,
+:root.dark #nd-sidebar {
+  --color-fd-background: #12181f;
+  --color-fd-foreground: #ebeff2;
+  --color-fd-muted: #232b34;
+  --color-fd-muted-foreground: #a1acb7;
+  --color-fd-popover: #192028;
+  --color-fd-popover-foreground: #ebeff2;
+  --color-fd-card: #192028;
+  --color-fd-card-foreground: #ebeff2;
+  --color-fd-border: #2c343d;
+  --color-fd-primary: #8cbadf;
+  --color-fd-primary-foreground: #091521;
+  --color-fd-secondary: #232b34;
+  --color-fd-secondary-foreground: #ebeff2;
+  --color-fd-accent: #232b34;
+  --color-fd-accent-foreground: #ebeff2;
+  --color-fd-ring: #8cbadf;
+  --color-fd-info: #8cbadf;
+  --color-fd-warning: #efba64;
+  --color-fd-error: #e58179;
+  --color-fd-success: #6ecf9a;
 }
 
 html {

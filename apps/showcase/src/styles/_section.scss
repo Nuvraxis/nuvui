@@ -136,9 +136,9 @@
 
   @include mixins.motion-safe {
     transition:
-      border-color var(--nuv-duration-base) var(--ease-out),
-      box-shadow var(--nuv-duration-base) var(--ease-out),
-      transform var(--nuv-duration-base) var(--ease-out);
+      border-color var(--nuv-duration-base) var(--nuv-ease-enter),
+      box-shadow var(--nuv-duration-base) var(--nuv-ease-enter),
+      transform var(--nuv-duration-base) var(--nuv-ease-enter);
   }
 
   @include mixins.hover {

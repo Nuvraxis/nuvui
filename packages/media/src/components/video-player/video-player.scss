@@ -92,7 +92,7 @@
     );
 
     @include mixins.motion-safe {
-      transition: opacity var(--nuv-duration-base) var(--ease-out);
+      transition: opacity var(--nuv-duration-base) var(--nuv-ease-enter);
     }
 
     // Hidden while it plays and nothing moves, and still in the tab order:
@@ -174,7 +174,7 @@
     }
 
     @include mixins.motion-safe {
-      transition: background-color var(--nuv-duration-fast) var(--ease-out);
+      transition: background-color var(--nuv-duration-fast) var(--nuv-ease-enter);
     }
 
     .nuv-media-icon {
@@ -244,7 +244,7 @@
     pointer-events: none;
 
     @include mixins.motion-safe {
-      transition: inset-block-end var(--nuv-duration-base) var(--ease-out);
+      transition: inset-block-end var(--nuv-duration-base) var(--nuv-ease-enter);
     }
 
     .nuv-video-player[data-controls] & {
@@ -296,7 +296,7 @@
     font-size: var(--text-lg);
     font-weight: var(--font-weight-semibold);
     pointer-events: none;
-    animation: nuv-video-player-fade 0.6s var(--ease-out) forwards;
+    animation: nuv-video-player-fade 0.6s var(--nuv-ease-enter) forwards;
 
     &[data-side="back"] {
       inset-inline-start: 0;

@@ -1,5 +1,10 @@
 import "../src/styles/index.scss";
-import { createTheme, type PresetName, presets } from "@nuvui/theme";
+import {
+  createTheme,
+  type PresetName,
+  presets,
+  presetTheme,
+} from "@nuvui/theme";
 import { emulateMedia } from "@nuvui/tooling/test/media";
 import { describe, expect, test } from "vitest";
 import { render } from "vitest-browser-react";
@@ -29,7 +34,7 @@ const ofPreset = (
   name: PresetName,
   mode: Mode,
   token: Token = "--color-primary",
-) => computed(createTheme(presets[name])[mode][token]);
+) => computed(presetTheme(name)[mode][token]);
 
 const ofDefault = (mode: Mode, token: Token = "--color-primary") =>
   computed(createTheme()[mode][token]);
@@ -67,6 +72,22 @@ describe("where the stylesheets are", () => {
       document.head.insertBefore(presetSheet, place);
     }
   });
+});
+
+describe("a preset with colors set by hand", () => {
+  // Blueprint's page isn't white and its dark page isn't the scale's
+  // near-black. Those come from the preset, not from the generator.
+  test.each(["light", "dark"] as const)(
+    "blueprint's page and surface in %s are its own",
+    (mode) => {
+      root.setAttribute("data-preset", "blueprint");
+      root.setAttribute("data-theme", mode);
+
+      for (const token of ["--color-background", "--color-surface"] as const) {
+        expect(shown(root, token)).toBe(ofPreset("blueprint", mode, token));
+      }
+    },
+  );
 });
 
 describe("a preset and a mode", () => {

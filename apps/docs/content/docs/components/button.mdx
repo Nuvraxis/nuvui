@@ -71,6 +71,7 @@ A disabled button can't be focused, so a keyboard user can't find out why it's d
 
 - It renders a native `<button>`, so the role and keyboard behavior come from the browser.
 - Keyboard focus shows a 2 pixel ring in `--color-ring`. A mouse click doesn't.
+- While pressed it shrinks a little, by `--nuv-button-press-scale`, and springs back on release. Only when the visitor hasn't asked for reduced motion.
 - Every intent meets WCAG AA contrast in light and dark. The test suite checks this with axe.
 - With `asChild` and `disabled`, the child gets `aria-disabled="true"` and is taken out of the tab order, because a link has no `disabled` attribute.
 
@@ -102,6 +103,7 @@ Set any of these on the button, or on anything around it. They aren't declared b
     "--nuv-button-bg": "Background color. Differs by intent.",
     "--nuv-button-fg": "Text color. Differs by intent.",
     "--nuv-button-bg-hover": "Background color while hovered. Differs by intent.",
+    "--nuv-button-press-scale": "How far a button shrinks while pressed. 1 turns it off.",
   }}
 />
 

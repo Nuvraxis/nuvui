@@ -1,4 +1,4 @@
-import { createTheme, presetNames, presets } from "@nuvui/theme";
+import { presetNames, presetTheme } from "@nuvui/theme";
 import { readTokens } from "@/lib/tokens";
 import { Editor } from "./editor";
 import type { ColorToken, PresetValues, SizeToken } from "./types";
@@ -54,7 +54,7 @@ export async function TokenEditor() {
   // writes the preset stylesheets. A token a preset leaves alone has no
   // entry, and the editor falls back to the default for it.
   const starts: PresetValues[] = presetNames.map((name) => {
-    const theme = createTheme(presets[name]);
+    const theme = presetTheme(name);
     const pick = (values: Record<string, string>) =>
       Object.fromEntries(
         colorNames.flatMap((token) => {

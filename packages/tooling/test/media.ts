@@ -10,6 +10,8 @@ declare module "vitest/browser" {
   interface BrowserCommands {
     emulateMedia: (media: Media) => Promise<void>;
     wheel: (selector: string, deltaY: number) => Promise<void>;
+    press: (selector: string) => Promise<void>;
+    release: () => Promise<void>;
   }
 }
 
@@ -25,6 +27,16 @@ export function emulateMedia(media: Media): Promise<void> {
 // wheel event from the browser, so it scrolls what a person's would.
 export function wheel(selector: string, deltaY: number): Promise<void> {
   return commands.wheel(selector, deltaY);
+}
+
+// Holds the mouse button down over the element the selector finds, so it's
+// :active the way it is while a person presses it, until release() lets go.
+export function press(selector: string): Promise<void> {
+  return commands.press(selector);
+}
+
+export function release(): Promise<void> {
+  return commands.release();
 }
 
 export const viewports = {

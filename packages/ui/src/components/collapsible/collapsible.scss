@@ -12,13 +12,13 @@
       &[data-state="open"] {
         animation: nuv-collapsible-down
           var(--nuv-collapsible-duration, var(--nuv-duration-slow))
-          var(--ease-out);
+          var(--nuv-ease-enter);
       }
 
       &[data-state="closed"] {
         animation: nuv-collapsible-up
           var(--nuv-collapsible-duration, var(--nuv-duration-base))
-          var(--ease-in);
+          var(--nuv-ease-exit);
       }
     }
   }

@@ -193,6 +193,38 @@ function computed(color: string, inside: Element = document.body): string {
 
 // The theme generator in @nuvui/theme and this stylesheet are written
 // separately. These tests are what keeps them the same.
+describe("motion", () => {
+  // A custom property holds anything, so a mistyped curve isn't caught
+  // until it's used. Then the browser drops it and the property falls back
+  // to ease, which looks almost right. These check each one is a curve.
+  test.each([
+    "--nuv-ease-enter",
+    "--nuv-ease-exit",
+    "--nuv-ease-move",
+    "--nuv-ease-spring",
+  ])("%s is a timing function the browser accepts", (name) => {
+    const probe = document.createElement("div");
+    probe.style.transitionTimingFunction = `var(${name})`;
+    document.body.append(probe);
+    const used = getComputedStyle(probe).transitionTimingFunction;
+    probe.remove();
+
+    expect(used).not.toBe("ease");
+    expect(used).toMatch(/^(cubic-bezier|linear)\(/);
+  });
+
+  test("the spring passes the end and comes back to it", () => {
+    const stops = [
+      ...token("--nuv-ease-spring").matchAll(/(-?\d*\.?\d+)(?:\s+[\d.]+%)?/g),
+    ].map((match) => Number(match[1]));
+
+    expect(stops[0]).toBe(0);
+    expect(stops.at(-1)).toBe(1);
+    expect(Math.max(...stops)).toBeGreaterThan(1);
+    expect(Math.max(...stops)).toBeLessThan(1.1);
+  });
+});
+
 describe("the theme generator", () => {
   const theme = createTheme();
 

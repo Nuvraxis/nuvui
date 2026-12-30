@@ -3,9 +3,17 @@ import "@nuvui/react/themes/ledger.css";
 import "@nuvui/react/themes/meadow.css";
 import "@nuvui/react/themes/ember.css";
 import "@nuvui/react/themes/high-contrast.css";
+import "@nuvui/react/themes/blueprint.css";
 import { Button, Checkbox, Switch } from "@nuvui/react";
 
-const presets = ["ink", "ledger", "meadow", "ember", "high-contrast"];
+const presets = [
+  "ink",
+  "ledger",
+  "meadow",
+  "ember",
+  "high-contrast",
+  "blueprint",
+];
 
 export default function Example() {
   return (

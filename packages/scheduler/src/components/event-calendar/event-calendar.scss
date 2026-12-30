@@ -228,7 +228,7 @@ $edge: calc(var(--nuv-border-width) + #{$gap * 2});
   // It points the way the page reads, and down when what's in it shows.
   .nuv-event-calendar__fold svg {
     @include mixins.motion-safe {
-      transition: transform var(--nuv-duration-fast) var(--ease-out);
+      transition: transform var(--nuv-duration-fast) var(--nuv-ease-enter);
     }
 
     @include mixins.rtl {

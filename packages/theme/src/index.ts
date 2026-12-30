@@ -8,7 +8,12 @@ export {
   toTailwind,
 } from "./css";
 export { palette, type Scale, type Step, steps } from "./palette";
-export { type PresetName, presetNames, presets } from "./presets";
+export {
+  type PresetName,
+  presetNames,
+  presets,
+  presetTheme,
+} from "./presets";
 export {
   audit,
   type Base,

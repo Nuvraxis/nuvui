@@ -24,10 +24,20 @@
     @include mixins.touch-area;
     @include mixins.focus-ring;
 
+    // Pressed, the box gives a little, and springs back on release.
     @include mixins.motion-safe {
       transition:
-        background-color var(--nuv-duration-fast) var(--ease-out),
-        border-color var(--nuv-duration-fast) var(--ease-out);
+        background-color var(--nuv-duration-fast) var(--nuv-ease-enter),
+        border-color var(--nuv-duration-fast) var(--nuv-ease-enter),
+        scale var(--nuv-duration-spring) var(--nuv-ease-spring);
+
+      &:active:not(:disabled, [data-disabled]) {
+        scale: 0.9;
+        transition:
+          background-color var(--nuv-duration-fast) var(--nuv-ease-enter),
+          border-color var(--nuv-duration-fast) var(--nuv-ease-enter),
+          scale var(--nuv-duration-fast) var(--nuv-ease-enter);
+      }
     }
 
     &[data-state="checked"],
@@ -54,6 +64,19 @@
   .nuv-checkbox__icon {
     inline-size: 80%;
     block-size: 80%;
+
+    // The indicator is only there while the box is checked, so this plays as
+    // it's ticked: the mark is drawn from its left end, the way it's written.
+    // A tick isn't mirrored in right-to-left text, so it's left in both.
+    @include mixins.motion-safe {
+      animation: nuv-checkbox-draw var(--nuv-duration-slow) var(--nuv-ease-enter);
+    }
+  }
+
+  @keyframes nuv-checkbox-draw {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
   }
 
   .nuv-checkbox__dash {

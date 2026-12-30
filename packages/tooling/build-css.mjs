@@ -4,7 +4,7 @@ import { cp, mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { basename, dirname, join, relative, sep } from "node:path";
 import { pathToFileURL } from "node:url";
-import { createTheme, presetNames, presets, toCss } from "@nuvui/theme";
+import { presetNames, presetTheme, toCss } from "@nuvui/theme";
 import { initAsyncCompiler } from "sass-embedded";
 
 export const layerOrder = "@layer tokens, base, components;";
@@ -59,7 +59,7 @@ export function packageImporter(root) {
 // every other stylesheet, and sits in the tokens layer so a rule of the
 // consumer's own still wins over it.
 export function presetCss(name) {
-  const css = toCss(createTheme(presets[name]), {
+  const css = toCss(presetTheme(name), {
     preset: name,
     layer: "tokens",
   });

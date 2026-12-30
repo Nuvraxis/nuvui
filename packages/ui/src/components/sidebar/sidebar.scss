@@ -6,11 +6,11 @@
 // out to it.
 @mixin slide($edge) {
   &[data-state="open"] {
-    animation: nuv-sidebar-#{$edge}-in var(--nuv-duration-slow) var(--ease-out);
+    animation: nuv-sidebar-#{$edge}-in var(--nuv-duration-slow) var(--nuv-ease-enter);
   }
 
   &[data-state="closed"] {
-    animation: nuv-sidebar-#{$edge}-out var(--nuv-duration-base) var(--ease-in);
+    animation: nuv-sidebar-#{$edge}-out var(--nuv-duration-base) var(--nuv-ease-exit);
   }
 }
 
@@ -134,7 +134,7 @@
     @include mixins.motion-safe {
       &[data-animated] {
         transition:
-          inline-size var(--nuv-duration-slow) var(--ease-in-out),
+          inline-size var(--nuv-duration-slow) var(--nuv-ease-move),
           visibility var(--nuv-duration-slow);
       }
     }

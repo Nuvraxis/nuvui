@@ -17,6 +17,17 @@ const wheel = async ({ page, iframe }, selector, deltaY) => {
   await page.mouse.wheel(0, deltaY);
 };
 
+/** @type {import("vitest/node").BrowserCommand<[selector: string]>} */
+const press = async ({ page, iframe }, selector) => {
+  await iframe.locator(selector).hover();
+  await page.mouse.down();
+};
+
+/** @type {import("vitest/node").BrowserCommand<[]>} */
+const release = async ({ page }) => {
+  await page.mouse.up();
+};
+
 // Without a limit on actions, a click or hover on something that has already
 // gone waits forever, and every test after it waits behind it. Five seconds
 // is plenty on a developer's machine. On a CI runner's two cores a tap on
@@ -97,7 +108,7 @@ export function browserTests({ dependencies }) {
             provider: provider({ hasTouch: true }),
           },
         ],
-        commands: { emulateMedia, wheel },
+        commands: { emulateMedia, wheel, press, release },
       },
     },
   });

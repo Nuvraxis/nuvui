@@ -73,7 +73,7 @@
   @include mixins.motion-safe {
     .nuv-animated-number__reel {
       animation: nuv-animated-number-roll var(--nuv-animated-number-duration, 800ms)
-        var(--nuv-animated-number-easing, var(--ease-out)) both;
+        var(--nuv-animated-number-easing, var(--nuv-ease-enter)) both;
       animation-delay: calc(
         var(--nuv-animated-number-order, 0) * var(--nuv-animated-number-stagger, 40ms)
       );
@@ -82,7 +82,7 @@
     .nuv-animated-number__old,
     .nuv-animated-number__new {
       animation-duration: var(--nuv-animated-number-duration, 500ms);
-      animation-timing-function: var(--nuv-animated-number-easing, var(--ease-out));
+      animation-timing-function: var(--nuv-animated-number-easing, var(--nuv-ease-enter));
       animation-delay: calc(
         var(--nuv-animated-number-order, 0) * var(--nuv-animated-number-stagger, 40ms)
       );

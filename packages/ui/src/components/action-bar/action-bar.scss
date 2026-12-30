@@ -61,7 +61,7 @@
     pointer-events: auto;
 
     @include mixins.motion-safe {
-      animation: nuv-action-bar-in var(--nuv-duration-base) var(--ease-out);
+      animation: nuv-action-bar-in var(--nuv-duration-base) var(--nuv-ease-enter);
     }
   }
 

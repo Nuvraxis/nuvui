@@ -22,7 +22,7 @@
     inset-block-start: 0;
 
     @include mixins.motion-safe {
-      transition: transform var(--nuv-duration-base) var(--ease-out);
+      transition: transform var(--nuv-duration-base) var(--nuv-ease-enter);
     }
 
     // Out of the way while the page scrolls down. Never while focus is in
@@ -86,8 +86,8 @@
 
     @include mixins.motion-safe {
       transition:
-        background-color var(--nuv-duration-fast) var(--ease-out),
-        color var(--nuv-duration-fast) var(--ease-out);
+        background-color var(--nuv-duration-fast) var(--nuv-ease-enter),
+        color var(--nuv-duration-fast) var(--nuv-ease-enter);
     }
 
     @include mixins.hover {

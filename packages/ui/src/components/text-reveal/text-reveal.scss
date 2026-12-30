@@ -36,7 +36,7 @@
     // From below its edge, each line a moment after the one before.
     .nuv-text-reveal[data-state="rising"] .nuv-text-reveal__text {
       animation: nuv-text-reveal-rise var(--nuv-text-reveal-duration, 700ms)
-        var(--nuv-text-reveal-easing, var(--ease-out)) both;
+        var(--nuv-text-reveal-easing, var(--nuv-ease-enter)) both;
       animation-delay: calc(
         var(--nuv-text-reveal-index, 0) * var(--nuv-text-reveal-stagger, 120ms)
       );

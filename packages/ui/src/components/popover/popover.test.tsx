@@ -555,6 +555,39 @@ describe("motion", () => {
     );
   });
 
+  test.each([
+    ["bottom", "0px -4px"],
+    ["top", "0px 4px"],
+    ["left", "4px"],
+    ["right", "-4px"],
+  ] as const)(
+    "opened on the %s, it comes out of the trigger",
+    async (side, shift) => {
+      await emulateMedia({ reducedMotion: "no-preference" });
+      await render(
+        <Example
+          defaultOpen
+          wrapper={{ padding: 240 }}
+          content={{ side, avoidCollisions: false }}
+        />,
+      );
+      await expect.element(popover()).toBeVisible();
+      const panel = popover().element();
+
+      expect(panel.getAttribute("data-side")).toBe(side);
+      // The keyframe starts from this offset. Read from the variable, since
+      // the animation itself is over too soon to catch in the middle.
+      const declared = getComputedStyle(panel)
+        .getPropertyValue("--nuv-floating-shift")
+        .trim();
+      const probe = document.createElement("div");
+      probe.style.translate = declared;
+      document.body.append(probe);
+      expect(getComputedStyle(probe).translate).toBe(shift);
+      probe.remove();
+    },
+  );
+
   test("still closes after its exit animation", async () => {
     await emulateMedia({ reducedMotion: "no-preference" });
     await render(<Example defaultOpen />);

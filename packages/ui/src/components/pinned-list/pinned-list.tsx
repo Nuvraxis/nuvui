@@ -207,7 +207,7 @@ export const PinnedList = forwardRef<HTMLDivElement, PinnedListProps>(
         ),
         easing:
           style.getPropertyValue("--nuv-pinned-list-easing").trim() ||
-          style.getPropertyValue("--ease-out").trim() ||
+          style.getPropertyValue("--nuv-ease-move").trim() ||
           "ease-out",
       };
 

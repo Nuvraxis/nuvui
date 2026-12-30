@@ -13,7 +13,7 @@
     background-color: var(--nuv-skeleton-bg, var(--color-muted));
 
     @include mixins.motion-safe {
-      animation: nuv-skeleton-pulse 2s var(--ease-in-out) infinite;
+      animation: nuv-skeleton-pulse 2s var(--nuv-ease-move) infinite;
     }
   }
 

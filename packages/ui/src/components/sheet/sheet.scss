@@ -5,11 +5,11 @@
 // The panel slides in from the edge it's attached to, and back out to it.
 @mixin slide($edge) {
   &[data-state="open"] {
-    animation: nuv-sheet-#{$edge}-in var(--nuv-duration-slow) var(--ease-out);
+    animation: nuv-sheet-#{$edge}-in var(--nuv-duration-slow) var(--nuv-ease-enter);
   }
 
   &[data-state="closed"] {
-    animation: nuv-sheet-#{$edge}-out var(--nuv-duration-base) var(--ease-in);
+    animation: nuv-sheet-#{$edge}-out var(--nuv-duration-base) var(--nuv-ease-exit);
   }
 }
 
@@ -151,8 +151,8 @@
 
     @include mixins.motion-safe {
       transition:
-        block-size var(--nuv-duration-base) var(--ease-out),
-        inline-size var(--nuv-duration-base) var(--ease-out);
+        block-size var(--nuv-duration-base) var(--nuv-ease-enter),
+        inline-size var(--nuv-duration-base) var(--nuv-ease-enter);
     }
   }
 

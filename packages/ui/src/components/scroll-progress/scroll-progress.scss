@@ -46,7 +46,7 @@
     @include mixins.motion-safe {
       transition: transform
         var(--nuv-scroll-progress-duration, var(--nuv-duration-base))
-        var(--ease-out);
+        var(--nuv-ease-enter);
     }
 
     @media (forced-colors: active) {

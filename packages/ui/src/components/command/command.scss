@@ -105,11 +105,11 @@
 
     @include mixins.motion-safe {
       &[data-state="open"] {
-        animation: nuv-command-pop-in var(--nuv-duration-base) var(--ease-out);
+        animation: nuv-command-pop-in var(--nuv-duration-base) var(--nuv-ease-enter);
       }
 
       &[data-state="closed"] {
-        animation: nuv-command-pop-out var(--nuv-duration-fast) var(--ease-in);
+        animation: nuv-command-pop-out var(--nuv-duration-fast) var(--nuv-ease-exit);
       }
     }
 

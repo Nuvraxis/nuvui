@@ -138,7 +138,7 @@ packages/tooling              what every published package is built with, privat
 packages/theme                the theme generator, private for now
   src/theme.ts                picks every color of a theme by measuring contrast
   src/css.ts                  writes a theme as CSS, SCSS or for Tailwind
-  src/presets.ts              the five presets the library ships
+  src/presets.ts              the six presets the library ships
   src/palette.ts              Tailwind's color scales, written by a script
 apps/docs                     the documentation site (Next.js and Fumadocs)
   content/docs/               the pages, as MDX

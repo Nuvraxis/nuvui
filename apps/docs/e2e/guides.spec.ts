@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import AxeBuilder from "@axe-core/playwright";
-import { createTheme, presetNames, presets } from "@nuvui/theme";
+import { presetNames, presetTheme } from "@nuvui/theme";
 import { expect, type Locator, test } from "@playwright/test";
 import { open, rootStyle, sameColor } from "./helpers";
 
@@ -302,7 +302,7 @@ test.describe("presets on the theming page", () => {
       const preview = page.locator('[data-preview="theming/presets"]');
 
       for (const name of presetNames) {
-        const theme = createTheme(presets[name]);
+        const theme = presetTheme(name);
         const section = preview.locator(`[data-preset="${name}"]`);
         const save = section.getByRole("button", { name: "Save" });
 

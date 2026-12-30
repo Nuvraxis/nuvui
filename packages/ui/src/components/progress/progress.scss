@@ -31,7 +31,7 @@
     background-color: var(--nuv-progress-indicator, var(--color-primary));
 
     @include mixins.motion-safe {
-      transition: inline-size var(--nuv-duration-slow) var(--ease-out);
+      transition: inline-size var(--nuv-duration-slow) var(--nuv-ease-enter);
     }
 
     // Where the browser forces its own colors, backgrounds aren't drawn,
@@ -50,7 +50,7 @@
       @include mixins.motion-safe {
         inline-size: 40%;
         opacity: 1;
-        animation: nuv-progress-slide 1.5s var(--ease-in-out) infinite;
+        animation: nuv-progress-slide 1.5s var(--nuv-ease-move) infinite;
       }
     }
 

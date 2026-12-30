@@ -1,6 +1,6 @@
 import "../../styles/index.scss";
 import { contrast } from "@nuvui/tooling/test/contrast";
-import { emulateMedia } from "@nuvui/tooling/test/media";
+import { emulateMedia, press, release } from "@nuvui/tooling/test/media";
 import {
   expectNoViolations,
   hitAt,
@@ -227,6 +227,38 @@ describe("styles", () => {
         radio(name).element().parentElement as HTMLElement
       ).getBoundingClientRect();
     expect(rowOf("Team").top - rowOf("Free").bottom).toBe(12);
+  });
+
+  test("the dot springs in when an option is picked, with motion only", async () => {
+    await emulateMedia({ reducedMotion: "no-preference" });
+    await render(<Plans defaultValue="free" />);
+    const dot = () =>
+      getComputedStyle(
+        radio("Free")
+          .element()
+          .querySelector(".nuv-radio-group__dot") as Element,
+      );
+
+    expect(dot().animationName).toBe("nuv-radio-group-dot");
+
+    await emulateMedia({ reducedMotion: "reduce" });
+    expect(dot().animationName).toBe("none");
+    await emulateMedia({ reducedMotion: null });
+  });
+
+  test("an option gives a little while pressed, and not with less motion", async () => {
+    await emulateMedia({ reducedMotion: "no-preference" });
+    await render(<Plans />);
+
+    await press("#free");
+    try {
+      expect(style("Free").scale).toBe("0.9");
+      await emulateMedia({ reducedMotion: "reduce" });
+      expect(style("Free").scale).toBe("none");
+    } finally {
+      await release();
+      await emulateMedia({ reducedMotion: null });
+    }
   });
 
   test("a horizontal group puts them side by side", async () => {

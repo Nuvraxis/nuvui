@@ -13,12 +13,22 @@ $fine-height: 1.25rem;
   block-size: var(--nuv-switch-height, #{$height});
 }
 
+// While pressed, the thumb grows this much along the track, towards the
+// side it would go to.
+$stretch: 0.25rem;
+
+// The thumb is as wide as the track's inner height: round. Written as a
+// width and not an aspect ratio so the stretch below can be animated.
+@mixin thumb-size($height, $extra: 0px) {
+  inline-size: calc(var(--nuv-switch-height, #{$height}) - #{$gap * 2} + #{$extra});
+}
+
 // How far the thumb travels: the track's inner width less the thumb's own
-// width, which equals the track's inner height. Done with a margin and not a
-// transform so it goes the right way in right-to-left layouts too.
-@mixin thumb-on($height) {
+// width. Done with a margin and not a transform so it goes the right way in
+// right-to-left layouts too.
+@mixin thumb-on($height, $extra: 0px) {
   margin-inline-start: calc(
-    100% - (var(--nuv-switch-height, #{$height}) - #{$gap * 2})
+    100% - (var(--nuv-switch-height, #{$height}) - #{$gap * 2} + #{$extra})
   );
 }
 
@@ -43,7 +53,7 @@ $fine-height: 1.25rem;
     @include mixins.focus-ring;
 
     @include mixins.motion-safe {
-      transition: background-color var(--nuv-duration-base) var(--ease-out);
+      transition: background-color var(--nuv-duration-base) var(--nuv-ease-enter);
     }
 
     @include mixins.fine-pointer {
@@ -71,15 +81,25 @@ $fine-height: 1.25rem;
 
   .nuv-switch__thumb {
     display: block;
+    flex: none;
     block-size: 100%;
-    aspect-ratio: 1;
     margin-inline-start: 0;
     border-radius: var(--radius-full);
     background-color: var(--nuv-switch-thumb, var(--color-background));
     box-shadow: var(--shadow-sm);
 
+    @include thumb-size($touch-height);
+
+    @include mixins.fine-pointer {
+      @include thumb-size($fine-height);
+    }
+
+    // It travels on a spring, so it lands with a little weight, and the
+    // stretch while pressed is quick.
     @include mixins.motion-safe {
-      transition: margin-inline-start var(--nuv-duration-base) var(--ease-out);
+      transition:
+        margin-inline-start var(--nuv-duration-spring) var(--nuv-ease-spring),
+        inline-size var(--nuv-duration-base) var(--nuv-ease-move);
     }
 
     @media (forced-colors: active) {
@@ -96,6 +116,34 @@ $fine-height: 1.25rem;
 
       @include mixins.fine-pointer {
         @include thumb-on($fine-height);
+      }
+    }
+  }
+
+  // Pressed, the thumb stretches. Off, it grows towards the end it's about
+  // to go to. On, its start moves back as far as it grows, so it stretches
+  // towards the start and its end stays put. Only with motion, as it's
+  // there to be seen moving.
+  @include mixins.motion-safe {
+    .nuv-switch:active:not(:disabled, [data-disabled]) .nuv-switch__thumb {
+      // The start and the width move together, so a thumb that's on keeps
+      // its end against the track the whole way.
+      transition:
+        margin-inline-start var(--nuv-duration-base) var(--nuv-ease-move),
+        inline-size var(--nuv-duration-base) var(--nuv-ease-move);
+
+      @include thumb-size($touch-height, $stretch);
+
+      @include mixins.fine-pointer {
+        @include thumb-size($fine-height, $stretch);
+      }
+
+      &[data-state="checked"] {
+        @include thumb-on($touch-height, $stretch);
+
+        @include mixins.fine-pointer {
+          @include thumb-on($fine-height, $stretch);
+        }
       }
     }
   }

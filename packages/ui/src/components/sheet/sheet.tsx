@@ -367,7 +367,7 @@ export const SheetContent = forwardRef<
       requestAnimationFrame(() => {
         if (element.dataset.state === "open") {
           element.style.transition =
-            "transform var(--nuv-duration-base) var(--ease-out)";
+            "transform var(--nuv-duration-base) var(--nuv-ease-move)";
           element.style.transform = "";
           settle(element);
         }
@@ -376,7 +376,7 @@ export const SheetContent = forwardRef<
     }
     if (!lessMotion()) {
       element.style.transition =
-        "transform var(--nuv-duration-base) var(--ease-out)";
+        "transform var(--nuv-duration-base) var(--nuv-ease-move)";
     }
     element.style.transform = "";
     settle(element);

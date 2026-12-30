@@ -7,6 +7,21 @@ import { docsPages, open } from "./helpers";
 // which has the same checks of its own.
 const pages = docsPages;
 
+// What a search result calls a page: what it is first, the site's name
+// once at the end.
+for (const [path, title] of [
+  ["/docs/components/alert-dialog", "Alert dialog: React component | Nuvui"],
+  ["/docs/table/data-table", "DataTable: React component | Nuvui"],
+  ["/docs/charts/area", "React area chart | Nuvui"],
+  ["/docs/date-picker", "Date pickers for React | Nuvui"],
+  ["/docs/theming", "Theming and tokens | Nuvui React components"],
+] as const) {
+  test(`${path} is called "${title}" in a search result`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page).toHaveTitle(title);
+  });
+}
+
 for (const path of pages) {
   test.describe(path, () => {
     test("has one h1, a title, a description and a canonical URL", async ({
@@ -17,8 +32,10 @@ for (const path of pages) {
       await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
       await expect(page).toHaveTitle(new RegExp(site.name));
 
+      // Long enough to say something, short enough not to be cut off in a
+      // search result.
       const description = page.locator('meta[name="description"]');
-      await expect(description).toHaveAttribute("content", /.{30,}/);
+      await expect(description).toHaveAttribute("content", /^.{30,160}$/s);
 
       const canonical = await page
         .locator('link[rel="canonical"]')

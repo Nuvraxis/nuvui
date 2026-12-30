@@ -15,12 +15,14 @@ const page = pages.find((entry) => entry.path === iconsHome);
 const description = page?.description ?? site.description;
 
 export const metadata: Metadata = {
-  title: "Icons",
+  // What a search result calls the page: what it is, in the words someone
+  // looking for it would use.
+  title: { absolute: `Line icons for React | ${site.name}` },
   description,
   ...share({
     path: iconsHome,
     image: "/og/icons.png",
-    title: "Icons",
+    title: "Line icons for React",
     description,
   }),
 };

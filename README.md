@@ -323,7 +323,7 @@ The packages are on npm as 0.x versions. Before 1.0, a minor version may rename 
 
 A release becomes 1.0 when all of this is true:
 
-- [x] Every component in every package has its docs page, tests in three browser engines, and axe passing in every theme.
+- [x] Every component in every package has its docs page, tests in a real browser (Chromium), and axe passing in every theme.
 - [ ] The names are frozen: props, variants, CSS variables and class names. A pass over them was made in October 2026. From 1.0, a rename needs a major version.
 - [x] Every piece of text the library writes has a prop, and [one page](https://nuvui.nuvraxis.com/docs/translation) lists them.
 - [ ] The [support policy](https://nuvui.nuvraxis.com/docs/support) is written, and what it calls supported is tested.

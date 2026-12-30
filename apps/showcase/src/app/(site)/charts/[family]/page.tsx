@@ -5,7 +5,7 @@ import { FamilyNav } from "@/components/charts/family-nav";
 import { JsonLd } from "@/components/json-ld";
 import { chartsHome, families, familyPath } from "@/lib/charts";
 import { share } from "@/lib/seo";
-import { absoluteUrl, docs } from "@/lib/site";
+import { absoluteUrl, docs, site } from "@/lib/site";
 
 // Only the families listed are pages. Anything else is the 404 page.
 export const dynamicParams = false;
@@ -23,13 +23,15 @@ export async function generateMetadata({
   if (!family) return {};
   const path = familyPath(family);
 
+  const title = `React ${family.title.toLowerCase()}`;
+
   return {
-    title: family.title,
+    title: { absolute: `${title} | ${site.name}` },
     description: family.description,
     ...share({
       path,
       image: `/og/charts-${family.slug}.png`,
-      title: family.title,
+      title,
       description: family.description,
     }),
   };

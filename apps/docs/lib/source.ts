@@ -8,7 +8,15 @@ const docs = defineDocs({
   // 2026-10-11. It puts "New" beside the page's name for a while:
   // components/new-badge.tsx says how long, and checks how it's written.
   // It's a piece of text that may be left out, as a description is.
-  docs: { schema: pageSchema.extend({ added: pageSchema.shape.description }) },
+  // `searchTitle` is what a search result calls the page, where its title
+  // alone doesn't say what it is: "Date pickers for React" for the page
+  // called Dates. lib/seo.ts says what a page gets without one.
+  docs: {
+    schema: pageSchema.extend({
+      added: pageSchema.shape.description,
+      searchTitle: pageSchema.shape.description,
+    }),
+  },
   meta: { schema: metaSchema },
 });
 

@@ -129,7 +129,7 @@ Each component page lists the variables that component reads. Set them on the co
 
 The package ships six themes besides its default. Each is one stylesheet that sets every semantic color for light and dark, the radius scale and a density.
 
-Five are made by the [theme builder](https://nuvui.nuvraxis.com/themes) from a brand color, a base color, a radius and a density, so you can start one of your own from any of them. `blueprint` starts the same way, from a deep Prussian blue on the `mist` grays, and then has its colors set by hand: a page a touch off white with white surfaces on it, a dark mode in a deep blue slate rather than near-black, and status colors toned down to sit with the blue. It's held to the same contrast rules as the others.
+Five are made by the [theme builder](https://nuvui.nuvraxis.com/themes) from a brand color, a base color, a radius and a density, so you can start one of your own from any of them. `blueprint` starts the same way, from a deep Prussian blue on the `mist` grays, and then has its colors set by hand: a page a touch off white with white surfaces on it, a dark mode in a deep blue slate rather than near-black, and status colors toned down to sit with the blue. It's held to the same contrast rules as the others. The website and the frame of these docs use it. The examples in the docs use the default theme, which is what an app gets without a preset.
 
 - `blueprint`, loaded with `import "@nuvui/react/themes/blueprint.css"`
 - `ember`, loaded with `import "@nuvui/react/themes/ember.css"`

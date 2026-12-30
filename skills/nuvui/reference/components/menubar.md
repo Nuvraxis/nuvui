@@ -290,7 +290,7 @@ Most of this is Radix. The library doesn't change it.
 - An entry with keyboard focus has a ring. The row that has focus inside a menu is filled with the primary color, which has at least 3:1 contrast with the panel.
 - Where the browser forces its own colors, as Windows high contrast does, the fill isn't drawn. The focused row has an outline there instead.
 - Entries are 44 pixels tall on a touch screen and 32 with a mouse, and so are the rows.
-- A menu only fades in when the visitor hasn't asked for reduced motion.
+- A menu fades in and grows out of the side it opens on, and only when the visitor hasn't asked for reduced motion. Otherwise it just appears.
 
 ### What you need to handle
 

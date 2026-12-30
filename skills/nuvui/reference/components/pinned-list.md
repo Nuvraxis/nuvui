@@ -161,7 +161,7 @@ export default function Example() {
 
 When an item moves, the list measures where everything was and where it is now, and each one slides from the first to the second. The item that moved goes over the others while they make room, and a group's name fades in when the group appears. Nothing moves for a visitor who asked for less motion.
 
-The slide takes `--nuv-duration-slow`, with the `--ease-out` curve. Set `--nuv-pinned-list-duration` and `--nuv-pinned-list-easing` on the list, or anything around it, to change them. They're read when an item moves.
+The slide takes `--nuv-duration-slow`, with the `--nuv-ease-move` curve. Set `--nuv-pinned-list-duration` and `--nuv-pinned-list-easing` on the list, or anything around it, to change them. They're read when an item moves.
 
 ## Accessibility
 

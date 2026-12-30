@@ -102,7 +102,7 @@ Give the switch a `name` and it's submitted like a native checkbox. Inside a `<f
 - The track while off uses `--color-border-strong`, which has at least 3:1 contrast with the page in light and dark.
 - The thumb moves toward the end of the line, so in a right-to-left layout it travels the other way.
 - Keyboard focus shows a 2 pixel ring in `--color-ring`.
-- The thumb only slides when the visitor hasn't asked for reduced motion. Otherwise it jumps.
+- The thumb only slides when the visitor hasn't asked for reduced motion. Otherwise it jumps. With motion it also stretches towards where it's going while pressed, and settles on a spring.
 - Where the browser forces its own colors, as Windows high contrast does, backgrounds aren't drawn. The track gets an outline there, and the thumb a system color that changes when the switch is on.
 
 ### What you need to handle

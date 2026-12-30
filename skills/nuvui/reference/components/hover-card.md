@@ -169,7 +169,7 @@ Most of this is Radix. The library doesn't change it.
 - It stays while the pointer moves from the link onto the card, and <kbd>Esc</kbd> hides it without moving the pointer. WCAG 1.4.13 asks for both.
 - Text in the card can be selected with the mouse, and the card stays open while it is.
 - It never runs off the screen. A card with more in it than fits scrolls inside itself.
-- It only fades in when the visitor hasn't asked for reduced motion.
+- It fades in and grows out of the side it opens on, and only when the visitor hasn't asked for reduced motion. Otherwise it just appears.
 
 ### What you need to handle
 
@@ -204,7 +204,7 @@ Hover cards render at the end of `<body>`, so set these on `:root` or `body`, or
 | --- | --- |
 | `.nuv-hover-card` | HoverCardContent. |
 
-Radix sets `data-state="open"` or `data-state="closed"` on the link and the card, and `data-side` on the card for where it ended up. The animation hangs off `data-state`.
+Radix sets `data-state="open"` or `data-state="closed"` on the link and the card, and `data-side` on the card for where it ended up. The animation hangs off `data-state`, and `data-side` sets which way the card moves as it opens: out of the link.
 
 ## Server components
 

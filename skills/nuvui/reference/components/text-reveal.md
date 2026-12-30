@@ -129,7 +129,7 @@ Set any of these on the `TextReveal`, or on anything around it.
 | --- | --- | --- |
 | `--nuv-text-reveal-distance` | `calc(100% + 0.2em)` | How far below its edge a line starts. Far enough that none of it shows. |
 | `--nuv-text-reveal-duration` | `700ms` | How long one line takes to rise. |
-| `--nuv-text-reveal-easing` | `var(--ease-out)` | How a line speeds up and slows down. |
+| `--nuv-text-reveal-easing` | `var(--nuv-ease-enter)` | How a line speeds up and slows down. |
 | `--nuv-text-reveal-index` | `0` | Which line this is, from 0. The component writes this. Don't set it. |
 | `--nuv-text-reveal-stagger` | `120ms` | How long each line waits after the one before it. |
 

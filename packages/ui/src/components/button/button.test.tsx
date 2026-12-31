@@ -223,7 +223,7 @@ describe("styles", () => {
     expect(style.scale).toBe("none");
     await press(".nuv-button");
     try {
-      expect(style.scale).toBe("0.97");
+      await expect.poll(() => style.scale).toBe("0.97");
 
       await emulateMedia({ reducedMotion: "reduce" });
       expect(style.scale).toBe("none");

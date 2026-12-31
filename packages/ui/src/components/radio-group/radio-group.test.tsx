@@ -79,7 +79,10 @@ describe("rendering", () => {
 
     expect(dot("Team")).not.toBeNull();
     expect(dot("Free")).toBeNull();
-    expect(dot("Team")?.getBoundingClientRect().width).toBe(18);
+    // The dot scales in when it appears, so its size is read once that ends.
+    await expect
+      .poll(() => dot("Team")?.getBoundingClientRect().width)
+      .toBe(18);
   });
 
   test("can be controlled", async () => {
@@ -252,7 +255,7 @@ describe("styles", () => {
 
     await press("#free");
     try {
-      expect(style("Free").scale).toBe("0.9");
+      await expect.poll(() => style("Free").scale).toBe("0.9");
       await emulateMedia({ reducedMotion: "reduce" });
       expect(style("Free").scale).toBe("none");
     } finally {

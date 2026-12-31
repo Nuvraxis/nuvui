@@ -13,7 +13,8 @@ import { getMDXComponents } from "@/components/mdx";
 import { NewBadge } from "@/components/new-badge";
 import { changelogToc } from "@/lib/changelog";
 import { isNew } from "@/lib/new-pages";
-import { metaDescription, pageTitle, searchTitle, share } from "@/lib/seo";
+import { metaDescription, pageTitle, searchTitle } from "@/lib/search-result";
+import { share } from "@/lib/seo";
 import { absoluteUrl, docsBase, docsPath, site } from "@/lib/site";
 import { getPageImage, source } from "@/lib/source";
 

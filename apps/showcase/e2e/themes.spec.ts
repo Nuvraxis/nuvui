@@ -36,6 +36,25 @@ const painted = (page: Page, color: string) =>
     return result;
   }, color);
 
+// A color as its red, green and blue, from 0 to 1. The site's build writes
+// an oklch color as lab, and the browser keeps the notation it's given, so
+// two colors from different places are compared by value.
+const channels = (page: Page, color: string) =>
+  page
+    .evaluate((value) => {
+      const probe = document.createElement("span");
+      probe.style.color = `color-mix(in srgb, ${value}, ${value})`;
+      document.body.append(probe);
+      const result = getComputedStyle(probe).color;
+      probe.remove();
+      return result;
+    }, color)
+    .then((value) => {
+      const match = /^color\(srgb ([^ ]+) ([^ ]+) ([^ )]+)/.exec(value);
+      if (!match) throw new Error(`Not an sRGB color: ${value}`);
+      return match.slice(1, 4).map(Number);
+    });
+
 const background = (page: Page, selector: string) =>
   page
     .locator(selector)
@@ -60,10 +79,14 @@ test.describe("the site's own theme", () => {
       const theme = presetTheme("blueprint");
 
       for (const token of colorTokens) {
-        expect(
-          await painted(page, `var(${token})`),
-          `${token} in ${mode}`,
-        ).toBe(await painted(page, theme[mode][token]));
+        const site = await channels(page, `var(${token})`);
+        const preset = await channels(page, theme[mode][token]);
+        site.forEach((value, index) => {
+          expect(value, `${token} in ${mode}`).toBeCloseTo(
+            preset[index] ?? Number.NaN,
+            3,
+          );
+        });
       }
     });
   }

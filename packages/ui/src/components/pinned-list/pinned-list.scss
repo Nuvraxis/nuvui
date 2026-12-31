@@ -110,8 +110,8 @@
 
     @include mixins.motion-safe {
       transition:
-        background-color var(--nuv-duration-fast) var(--ease-out),
-        color var(--nuv-duration-fast) var(--ease-out);
+        background-color var(--nuv-duration-fast) var(--nuv-ease-enter),
+        color var(--nuv-duration-fast) var(--nuv-ease-enter);
     }
 
     // The outline of the pin is what's drawn, in the browser's color for a

@@ -30,7 +30,7 @@
     background-color: currentcolor;
 
     @include mixins.motion-safe {
-      animation: nuv-message-loader-pulse 1.2s var(--ease-in-out) infinite;
+      animation: nuv-message-loader-pulse 1.2s var(--nuv-ease-move) infinite;
     }
 
     &:nth-child(2) {

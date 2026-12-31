@@ -1,7 +1,7 @@
 import "../../styles/index.scss";
 import { axe } from "@nuvui/tooling/test/axe";
 import { contrast } from "@nuvui/tooling/test/contrast";
-import { emulateMedia } from "@nuvui/tooling/test/media";
+import { emulateMedia, press, release } from "@nuvui/tooling/test/media";
 import { themeAttributes, themes } from "@nuvui/tooling/test/themed";
 import { type CSSProperties, createRef } from "react";
 import { describe, expect, test, vi } from "vitest";
@@ -213,6 +213,42 @@ describe("styles", () => {
 
     await emulateMedia({ reducedMotion: "reduce" });
     expect(style.transitionDuration).toBe("0s");
+  });
+
+  test("gives a little while pressed, and not with less motion", async () => {
+    await emulateMedia({ reducedMotion: "no-preference" });
+    const screen = await render(<Button>Save</Button>);
+    const style = getComputedStyle(screen.getByRole("button").element());
+
+    expect(style.scale).toBe("none");
+    await press(".nuv-button");
+    try {
+      await expect.poll(() => style.scale).toBe("0.97");
+
+      await emulateMedia({ reducedMotion: "reduce" });
+      expect(style.scale).toBe("none");
+    } finally {
+      await release();
+      await emulateMedia({ reducedMotion: null });
+    }
+  });
+
+  test("--nuv-button-press-scale sets how far it gives", async () => {
+    await emulateMedia({ reducedMotion: "no-preference" });
+    const screen = await render(
+      <Button style={{ "--nuv-button-press-scale": "1" } as CSSProperties}>
+        Save
+      </Button>,
+    );
+    const style = getComputedStyle(screen.getByRole("button").element());
+
+    await press(".nuv-button");
+    try {
+      expect(style.scale).toBe("1");
+    } finally {
+      await release();
+      await emulateMedia({ reducedMotion: null });
+    }
   });
 });
 

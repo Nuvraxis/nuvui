@@ -5,7 +5,7 @@ import { decodeChoice, encodeChoice } from "./code";
 import { contrast, toHex, toRgb } from "./color";
 import { toCss, toScss, toTailwind } from "./css";
 import { palette } from "./palette";
-import { presetNames, presets } from "./presets";
+import { presetNames, presets, presetTheme } from "./presets";
 import {
   audit,
   bases,
@@ -565,10 +565,10 @@ describe("theme codes", () => {
 });
 
 describe("presets", () => {
-  test("there are five, and each makes a theme that passes", () => {
-    expect(presetNames).toHaveLength(5);
+  test("there are six, and each makes a theme that passes", () => {
+    expect(presetNames).toHaveLength(6);
     for (const name of presetNames) {
-      expect(() => createTheme(presets[name])).not.toThrow();
+      expect(() => presetTheme(name)).not.toThrow();
     }
   });
 
@@ -586,7 +586,33 @@ describe("presets", () => {
       ),
     ).toBe(true);
     expect(all.some(({ contrast: level }) => level === "high")).toBe(true);
-    expect(new Set(all.map(({ brand }) => brand)).size).toBe(5);
+    expect(new Set(all.map(({ brand }) => brand)).size).toBe(6);
     expect(new Set(all.map(({ base }) => base)).size).toBeGreaterThan(3);
+  });
+
+  test("a preset with nothing set by hand is exactly what its choice makes", () => {
+    expect(presetTheme("ink")).toEqual(createTheme(presets.ink));
+  });
+
+  test("blueprint's hand-set colors are what it ships", () => {
+    const made = createTheme(presets.blueprint);
+    const shipped = presetTheme("blueprint");
+
+    // A page a touch off white, against white surfaces.
+    expect(toHex(shipped.light["--color-background"])).not.toBe("#ffffff");
+    expect(toHex(shipped.light["--color-surface"])).toBe("#ffffff");
+    // A dark page that's a slate and not the scale's near-black.
+    expect(
+      contrast(shipped.dark["--color-background"], "#000000"),
+    ).toBeGreaterThan(contrast(made.dark["--color-background"], "#000000"));
+    // Its shape is still the choice's.
+    expect(shipped.shape).toEqual(made.shape);
+    expect(shipped.choice).toEqual(made.choice);
+  });
+
+  test("blueprint passes every pair, with room to spare", () => {
+    for (const { ratio, needed } of audit(presetTheme("blueprint"))) {
+      expect(ratio).toBeGreaterThanOrEqual(needed * 1.01);
+    }
   });
 });

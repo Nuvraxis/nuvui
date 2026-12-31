@@ -215,7 +215,7 @@
 
   .nuv-data-table__expand-icon {
     @include mixins.motion-safe {
-      transition: transform var(--nuv-duration-fast) var(--ease-out);
+      transition: transform var(--nuv-duration-fast) var(--nuv-ease-enter);
     }
 
     @include mixins.rtl {

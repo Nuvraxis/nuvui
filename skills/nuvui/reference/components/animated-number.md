@@ -226,7 +226,7 @@ Set any of these on the `AnimatedNumber`, or on anything around it.
 | `--nuv-animated-number-numeric` | `tabular-nums` | The digits' font-variant-numeric. Digits of one width keep a changing number from pushing what's next to it. |
 | `--nuv-animated-number-to` |  | Where a rolling column stops. The component writes this. Don't set it. |
 | `--nuv-animated-number-duration` | `800ms`, `500ms` | How long one digit takes to move. The first default is for roll, the second for pop. |
-| `--nuv-animated-number-easing` | `var(--ease-out)` | How a digit speeds up and slows down. |
+| `--nuv-animated-number-easing` | `var(--nuv-ease-enter)` | How a digit speeds up and slows down. |
 | `--nuv-animated-number-order` | `0` | Which of the digits that change this is, from the left. The component writes this. Don't set it. |
 | `--nuv-animated-number-stagger` | `40ms` | How long each digit that changes waits after the one before it. |
 | `--nuv-animated-number-from` |  | Where a rolling column starts. The component writes this. Don't set it. |

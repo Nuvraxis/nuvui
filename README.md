@@ -29,7 +29,7 @@ React components for enterprise applications: the data tables, forms, charts, ma
 - **Built on [Radix UI](https://www.radix-ui.com/primitives) primitives**, so focus, keyboard behavior and ARIA come from a tested base.
 - **Styled with plain CSS.** One stylesheet, imported once. Nothing in the JavaScript imports CSS, so there's no loader to configure and it works with server components.
 - **Restyled through CSS custom properties**, named after Tailwind v4's theme variables. Class names follow BEM with a `nuv-` prefix.
-- **Light and dark themes, five presets and three densities**, all from design tokens that ship as CSS and as SCSS source.
+- **Light and dark themes, six presets and three densities**, all from design tokens that ship as CSS and as SCSS source.
 - **A core package and thirteen add-ons.** The parts that need a library of their own, such as tables, charts and maps, are separate packages, so an app carries only what it uses.
 - **Tested in Chromium**, for keyboard behavior, touch sizes and accessibility in light, dark and forced colors, with axe in every theme.
 

@@ -1,10 +1,4 @@
-import {
-  createTheme,
-  type PresetName,
-  presetNames,
-  presets,
-  toCss,
-} from "@nuvui/theme";
+import { type PresetName, presetNames, presetTheme, toCss } from "@nuvui/theme";
 
 const layerOrder = "@layer tokens, base, components;";
 
@@ -12,7 +6,7 @@ const layerOrder = "@layer tokens, base, components;";
 // same call, and check-dist fails if the two ever differ, so the tests can
 // use the presets without the package having been built first.
 export function presetCss(name: PresetName): string {
-  const css = toCss(createTheme(presets[name]), {
+  const css = toCss(presetTheme(name), {
     preset: name,
     layer: "tokens",
   });

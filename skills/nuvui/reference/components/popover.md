@@ -272,7 +272,7 @@ A `className` or `style` on `PopoverContent` goes to the panel. Your content sit
 
 The trigger is your own element, so it has no class from this component.
 
-Radix sets `data-state="open"` or `data-state="closed"` on the panel, along with `data-side` and `data-align` for where it ended up. The animation hangs off `data-state`.
+Radix sets `data-state="open"` or `data-state="closed"` on the panel, along with `data-side` and `data-align` for where it ended up. The animation hangs off `data-state`, and `data-side` sets which way the panel moves as it opens: out of the trigger.
 
 ## Server components
 

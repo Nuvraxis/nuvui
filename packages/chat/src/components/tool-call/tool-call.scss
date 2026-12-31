@@ -79,7 +79,7 @@
     color: var(--nuv-tool-call-icon-fg, var(--color-muted-foreground));
 
     @include mixins.motion-safe {
-      transition: transform var(--nuv-duration-base) var(--ease-out);
+      transition: transform var(--nuv-duration-base) var(--nuv-ease-enter);
     }
   }
 

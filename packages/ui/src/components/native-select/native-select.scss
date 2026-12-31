@@ -33,7 +33,7 @@ $arrow-room: calc(var(--spacing) * 6 + 1rem);
     @include control.disabled;
 
     @include mixins.motion-safe {
-      transition: border-color var(--nuv-duration-fast) var(--ease-out);
+      transition: border-color var(--nuv-duration-fast) var(--nuv-ease-enter);
     }
 
     // A list box shows its options in the page, so it has no arrow and

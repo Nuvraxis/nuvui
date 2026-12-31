@@ -37,7 +37,7 @@
     // Only the size eases. Where it's centred follows the pointer as it
     // moves, with nothing in between.
     @include mixins.motion-safe {
-      transition: scale var(--nuv-duration-slow) var(--ease-out);
+      transition: scale var(--nuv-duration-slow) var(--nuv-ease-enter);
     }
 
     .nuv-image-zoom--zoomed & {

@@ -127,7 +127,7 @@ So treat a tooltip as extra. The control needs a visible label or an `aria-label
 - Its colors are the page's text and background colors swapped, so the contrast is the same as the page's body text in light and dark.
 - It never runs off the screen. Long text wraps at 16rem.
 - Where the browser forces its own colors, as Windows high contrast does, the bubble loses its background. It has an outline there so it still reads as separate from the page.
-- It only fades in when the visitor hasn't asked for reduced motion.
+- It fades in and grows out of the side it opens on, and only when the visitor hasn't asked for reduced motion. Otherwise it just appears.
 
 ### What you need to handle
 

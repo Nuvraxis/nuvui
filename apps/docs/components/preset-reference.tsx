@@ -1,4 +1,4 @@
-import { createTheme, presetNames, presets } from "@nuvui/theme";
+import { presetNames, presets, presetTheme } from "@nuvui/theme";
 
 // Read from the same list the package's build writes its theme files from,
 // so the table can't name a preset that doesn't ship or miss one that does.
@@ -24,7 +24,7 @@ export function PresetList() {
         <tbody>
           {presetNames.map((name) => {
             const choice = presets[name];
-            const { light } = createTheme(choice);
+            const { light } = presetTheme(name);
             return (
               <tr key={name} data-preset-row={name}>
                 <th scope="row">

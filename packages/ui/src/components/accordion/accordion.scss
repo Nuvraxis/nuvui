@@ -53,7 +53,7 @@
     color: var(--color-muted-foreground);
 
     @include mixins.motion-safe {
-      transition: transform var(--nuv-duration-base) var(--ease-out);
+      transition: transform var(--nuv-duration-base) var(--nuv-ease-enter);
     }
   }
 
@@ -69,11 +69,11 @@
 
     @include mixins.motion-safe {
       &[data-state="open"] {
-        animation: nuv-accordion-down var(--nuv-duration-slow) var(--ease-out);
+        animation: nuv-accordion-down var(--nuv-duration-slow) var(--nuv-ease-enter);
       }
 
       &[data-state="closed"] {
-        animation: nuv-accordion-up var(--nuv-duration-base) var(--ease-in);
+        animation: nuv-accordion-up var(--nuv-duration-base) var(--nuv-ease-exit);
       }
     }
   }

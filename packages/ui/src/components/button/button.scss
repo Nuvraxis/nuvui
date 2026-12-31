@@ -57,11 +57,23 @@
     );
     @include mixins.focus-ring;
 
+    // A press pushes the button in a little, quickly, and letting go
+    // springs it back. Both are motion, so with less motion it stays still.
     @include mixins.motion-safe {
       transition:
-        background-color var(--nuv-duration-fast) var(--ease-out),
-        border-color var(--nuv-duration-fast) var(--ease-out),
-        color var(--nuv-duration-fast) var(--ease-out);
+        background-color var(--nuv-duration-fast) var(--nuv-ease-enter),
+        border-color var(--nuv-duration-fast) var(--nuv-ease-enter),
+        color var(--nuv-duration-fast) var(--nuv-ease-enter),
+        scale var(--nuv-duration-spring) var(--nuv-ease-spring);
+
+      &:active {
+        scale: var(--nuv-button-press-scale, 0.97);
+        transition:
+          background-color var(--nuv-duration-fast) var(--nuv-ease-enter),
+          border-color var(--nuv-duration-fast) var(--nuv-ease-enter),
+          color var(--nuv-duration-fast) var(--nuv-ease-enter),
+          scale var(--nuv-duration-fast) var(--nuv-ease-enter);
+      }
     }
 
     &:disabled,

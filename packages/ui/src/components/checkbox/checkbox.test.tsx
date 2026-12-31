@@ -1,4 +1,5 @@
 import "../../styles/index.scss";
+import { emulateMedia, press, release } from "@nuvui/tooling/test/media";
 import {
   expectNoViolations,
   hitAt,
@@ -184,6 +185,37 @@ describe("styles", () => {
     await checkbox().click();
 
     await expect.poll(() => style.backgroundColor).not.toBe(before);
+  });
+
+  test("the tick is drawn in as it's checked, with motion only", async () => {
+    await emulateMedia({ reducedMotion: "no-preference" });
+    await render(<Labelled defaultChecked />);
+    const icon = () =>
+      getComputedStyle(
+        checkbox().element().querySelector(".nuv-checkbox__icon") as Element,
+      );
+
+    expect(icon().animationName).toBe("nuv-checkbox-draw");
+
+    await emulateMedia({ reducedMotion: "reduce" });
+    expect(icon().animationName).toBe("none");
+    await emulateMedia({ reducedMotion: null });
+  });
+
+  test("gives a little while pressed, and not with less motion", async () => {
+    await emulateMedia({ reducedMotion: "no-preference" });
+    await render(<Labelled />);
+    const style = getComputedStyle(checkbox().element());
+
+    await press(".nuv-checkbox");
+    try {
+      await expect.poll(() => style.scale).toBe("0.9");
+      await emulateMedia({ reducedMotion: "reduce" });
+      expect(style.scale).toBe("none");
+    } finally {
+      await release();
+      await emulateMedia({ reducedMotion: null });
+    }
   });
 
   test("the tap area doesn't reach past the box with a mouse", async () => {

@@ -25,7 +25,7 @@
     @include control.disabled;
 
     @include mixins.motion-safe {
-      transition: border-color var(--nuv-duration-fast) var(--ease-out);
+      transition: border-color var(--nuv-duration-fast) var(--nuv-ease-enter);
     }
 
     &[readonly] {

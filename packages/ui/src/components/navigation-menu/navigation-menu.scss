@@ -74,7 +74,7 @@
     color: var(--color-muted-foreground);
 
     @include mixins.motion-safe {
-      transition: transform var(--nuv-duration-base) var(--ease-out);
+      transition: transform var(--nuv-duration-base) var(--nuv-ease-enter);
     }
   }
 
@@ -147,15 +147,15 @@
 
     @include mixins.motion-safe {
       transition:
-        inline-size var(--nuv-duration-slow) var(--ease-out),
-        block-size var(--nuv-duration-slow) var(--ease-out);
+        inline-size var(--nuv-duration-slow) var(--nuv-ease-enter),
+        block-size var(--nuv-duration-slow) var(--nuv-ease-enter);
 
       &[data-state="open"] {
-        animation: nuv-navigation-menu-in var(--nuv-duration-base) var(--ease-out);
+        animation: nuv-navigation-menu-in var(--nuv-duration-base) var(--nuv-ease-enter);
       }
 
       &[data-state="closed"] {
-        animation: nuv-navigation-menu-out var(--nuv-duration-fast) var(--ease-in);
+        animation: nuv-navigation-menu-out var(--nuv-duration-fast) var(--nuv-ease-exit);
       }
     }
   }
@@ -182,11 +182,11 @@
 
     @include mixins.motion-safe {
       &[data-motion^="from-"] {
-        animation: nuv-navigation-menu-fade-in var(--nuv-duration-slow) var(--ease-out);
+        animation: nuv-navigation-menu-fade-in var(--nuv-duration-slow) var(--nuv-ease-enter);
       }
 
       &[data-motion^="to-"] {
-        animation: nuv-navigation-menu-fade-out var(--nuv-duration-base) var(--ease-in);
+        animation: nuv-navigation-menu-fade-out var(--nuv-duration-base) var(--nuv-ease-exit);
       }
     }
   }

@@ -48,7 +48,7 @@
     }
 
     @include mixins.motion-safe {
-      transition: color var(--nuv-duration-fast) var(--ease-out);
+      transition: color var(--nuv-duration-fast) var(--nuv-ease-enter);
     }
 
     @include mixins.hover {

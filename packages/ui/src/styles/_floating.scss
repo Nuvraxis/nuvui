@@ -19,17 +19,37 @@
 
 // Scales the panel up from the side that faces its trigger. Radix works out
 // where that is and puts it in a variable named after its own primitive,
-// which isn't always the component's name here.
+// which isn't always the component's name here. It also comes a few
+// pixels out of the trigger, so a panel that opens
+// below a button seems to drop from it and one above seems to rise. Radix
+// says which side the panel is on in data-side. Leaving, it only shrinks
+// and fades, a little faster: it's on its way out, not going anywhere.
 @mixin pop($name, $primitive: $name, $open: '[data-state="open"]') {
   transform-origin: var(--radix-#{$primitive}-content-transform-origin);
 
   @include mixins.motion-safe {
+    &[data-side="top"] {
+      --nuv-floating-shift: 0 0.25rem;
+    }
+
+    &[data-side="bottom"] {
+      --nuv-floating-shift: 0 -0.25rem;
+    }
+
+    &[data-side="left"] {
+      --nuv-floating-shift: 0.25rem 0;
+    }
+
+    &[data-side="right"] {
+      --nuv-floating-shift: -0.25rem 0;
+    }
+
     &#{$open} {
-      animation: nuv-#{$name}-in var(--nuv-duration-base) var(--ease-out);
+      animation: nuv-#{$name}-in var(--nuv-duration-slow) var(--nuv-ease-enter);
     }
 
     &[data-state="closed"] {
-      animation: nuv-#{$name}-out var(--nuv-duration-fast) var(--ease-in);
+      animation: nuv-#{$name}-out var(--nuv-duration-fast) var(--nuv-ease-exit);
     }
   }
 }
@@ -38,15 +58,16 @@
 @mixin pop-keyframes($name) {
   @keyframes nuv-#{$name}-in {
     from {
-      transform: scale(0.96);
       opacity: 0;
+      translate: var(--nuv-floating-shift, 0);
+      scale: 0.96;
     }
   }
 
   @keyframes nuv-#{$name}-out {
     to {
-      transform: scale(0.96);
       opacity: 0;
+      scale: 0.98;
     }
   }
 }

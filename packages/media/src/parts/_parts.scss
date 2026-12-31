@@ -161,7 +161,7 @@
       scale: 0;
 
       @include mixins.motion-safe {
-        transition: scale var(--nuv-duration-fast) var(--ease-out);
+        transition: scale var(--nuv-duration-fast) var(--nuv-ease-enter);
       }
     }
   }
@@ -189,8 +189,8 @@
 
       @include mixins.motion-safe {
         transition:
-          inline-size var(--nuv-duration-base) var(--ease-out),
-          padding-inline var(--nuv-duration-base) var(--ease-out);
+          inline-size var(--nuv-duration-base) var(--nuv-ease-enter),
+          padding-inline var(--nuv-duration-base) var(--nuv-ease-enter);
       }
     }
   }
@@ -228,7 +228,7 @@
     );
 
     @include mixins.motion-safe {
-      transition: scale var(--nuv-duration-fast) var(--ease-out);
+      transition: scale var(--nuv-duration-fast) var(--nuv-ease-enter);
     }
 
     @include mixins.hover {

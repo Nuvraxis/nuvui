@@ -16,11 +16,11 @@
 
   @include mixins.motion-safe {
     &[data-state="open"] {
-      animation: nuv-#{$name}-fade-in var(--nuv-duration-base) var(--ease-out);
+      animation: nuv-#{$name}-fade-in var(--nuv-duration-base) var(--nuv-ease-enter);
     }
 
     &[data-state="closed"] {
-      animation: nuv-#{$name}-fade-out var(--nuv-duration-fast) var(--ease-in);
+      animation: nuv-#{$name}-fade-out var(--nuv-duration-fast) var(--nuv-ease-exit);
     }
   }
 }
@@ -66,11 +66,11 @@
 
   @include mixins.motion-safe {
     &[data-state="open"] {
-      animation: nuv-#{$name}-sheet-in var(--nuv-duration-slow) var(--ease-out);
+      animation: nuv-#{$name}-sheet-in var(--nuv-duration-slow) var(--nuv-ease-enter);
     }
 
     &[data-state="closed"] {
-      animation: nuv-#{$name}-sheet-out var(--nuv-duration-base) var(--ease-in);
+      animation: nuv-#{$name}-sheet-out var(--nuv-duration-base) var(--nuv-ease-exit);
     }
   }
 
@@ -84,11 +84,11 @@
 
     @include mixins.motion-safe {
       &[data-state="open"] {
-        animation: nuv-#{$name}-pop-in var(--nuv-duration-base) var(--ease-out);
+        animation: nuv-#{$name}-pop-in var(--nuv-duration-slow) var(--nuv-ease-enter);
       }
 
       &[data-state="closed"] {
-        animation: nuv-#{$name}-pop-out var(--nuv-duration-fast) var(--ease-in);
+        animation: nuv-#{$name}-pop-out var(--nuv-duration-fast) var(--nuv-ease-exit);
       }
     }
   }
@@ -216,17 +216,20 @@
     }
   }
 
+  // A centered panel rises a little as it comes in, as if set down on the
+  // page, and only fades and shrinks on the way out.
   @keyframes nuv-#{$name}-pop-in {
     from {
-      transform: scale(0.96);
       opacity: 0;
+      translate: 0 0.5rem;
+      scale: 0.98;
     }
   }
 
   @keyframes nuv-#{$name}-pop-out {
     to {
-      transform: scale(0.96);
       opacity: 0;
+      scale: 0.98;
     }
   }
 }

@@ -4,9 +4,55 @@
     --ease-out: cubic-bezier(0, 0, 0.2, 1);
     --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
 
+    // The library's own curves, which the components use. Tailwind's three
+    // above keep Tailwind's values, for anything of yours built on them.
+    //
+    // enter: something appearing. It's most of the way there in the first
+    // third of the time and spends the rest coming to rest, so it reads as
+    // quick without arriving hard.
+    // exit: something leaving. It starts gently and is gone before you'd
+    // wait for it.
+    // move: something going from one resting place to another, such as the
+    // end of a track or an open height.
+    // spring: a small part settling into place, such as a switch's thumb or
+    // a radio's dot. It passes the end by about 5% and comes back. It's a
+    // damped spring sampled into linear(), which a browser without linear()
+    // replaces with ease.
+    --nuv-ease-enter: cubic-bezier(0.16, 0.85, 0.3, 1);
+    --nuv-ease-exit: cubic-bezier(0.5, 0, 0.75, 0.3);
+    --nuv-ease-move: cubic-bezier(0.55, 0, 0.15, 1);
+    --nuv-ease-spring: linear(
+      0,
+      0.018 2.1%,
+      0.092 5%,
+      0.216 8.3%,
+      0.374 11.9%,
+      0.541 15.7%,
+      0.697 19.7%,
+      0.829 23.9%,
+      0.929 28.2%,
+      0.997 32.7%,
+      1.036 37.3%,
+      1.052 42%,
+      1.053 46.9%,
+      1.045 51.8%,
+      1.033 56.8%,
+      1.021 62%,
+      1.011 67.2%,
+      1.004 72.4%,
+      1 77.8%,
+      0.998 83.3%,
+      0.997 88.8%,
+      1
+    );
+
     // Tailwind has no duration tokens, so these carry the library prefix.
     --nuv-duration-fast: 100ms;
     --nuv-duration-base: 150ms;
     --nuv-duration-slow: 250ms;
+
+    // How long the spring runs. Most of the movement is in the first third;
+    // the rest is the settle, which is too small to wait on.
+    --nuv-duration-spring: 420ms;
   }
 }

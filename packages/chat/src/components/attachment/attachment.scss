@@ -136,7 +136,7 @@
     -webkit-tap-highlight-color: transparent;
 
     @include mixins.motion-safe {
-      transition: background-color var(--nuv-duration-fast) var(--ease-out);
+      transition: background-color var(--nuv-duration-fast) var(--nuv-ease-enter);
     }
 
     @include mixins.fine-pointer {
@@ -207,8 +207,8 @@
 
     @include mixins.motion-safe {
       transition:
-        background-color var(--nuv-duration-fast) var(--ease-out),
-        color var(--nuv-duration-fast) var(--ease-out);
+        background-color var(--nuv-duration-fast) var(--nuv-ease-enter),
+        color var(--nuv-duration-fast) var(--nuv-ease-enter);
     }
 
     @include mixins.fine-pointer {

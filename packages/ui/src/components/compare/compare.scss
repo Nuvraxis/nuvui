@@ -52,7 +52,7 @@
     // follows the pointer without it.
     .nuv-compare--toggle & {
       @include mixins.motion-safe {
-        transition: clip-path var(--nuv-duration-slow) var(--ease-in-out);
+        transition: clip-path var(--nuv-duration-slow) var(--nuv-ease-move);
       }
     }
   }

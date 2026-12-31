@@ -26,7 +26,7 @@
     border-end-end-radius: inherit;
     background-color: var(--nuv-hold-to-confirm-progress, currentcolor);
     clip-path: inset(0 100% 0 0);
-    transition: clip-path var(--nuv-duration-fast) var(--ease-out);
+    transition: clip-path var(--nuv-duration-fast) var(--nuv-ease-enter);
     pointer-events: none;
 
     @include mixins.rtl {

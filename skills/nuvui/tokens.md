@@ -142,9 +142,37 @@ Every token the library ships, as `@nuvui/react/tokens.css` has them, which `@nu
     --ease-in: cubic-bezier(0.4, 0, 1, 1);
     --ease-out: cubic-bezier(0, 0, 0.2, 1);
     --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+    --nuv-ease-enter: cubic-bezier(0.16, 0.85, 0.3, 1);
+    --nuv-ease-exit: cubic-bezier(0.5, 0, 0.75, 0.3);
+    --nuv-ease-move: cubic-bezier(0.55, 0, 0.15, 1);
+    --nuv-ease-spring: linear(
+      0,
+      0.018 2.1%,
+      0.092 5%,
+      0.216 8.3%,
+      0.374 11.9%,
+      0.541 15.7%,
+      0.697 19.7%,
+      0.829 23.9%,
+      0.929 28.2%,
+      0.997 32.7%,
+      1.036 37.3%,
+      1.052 42%,
+      1.053 46.9%,
+      1.045 51.8%,
+      1.033 56.8%,
+      1.021 62%,
+      1.011 67.2%,
+      1.004 72.4%,
+      1 77.8%,
+      0.998 83.3%,
+      0.997 88.8%,
+      1
+    );
     --nuv-duration-fast: 100ms;
     --nuv-duration-base: 150ms;
     --nuv-duration-slow: 250ms;
+    --nuv-duration-spring: 420ms;
   }
 }
 @layer tokens {

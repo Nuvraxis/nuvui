@@ -87,21 +87,21 @@
 
     @include mixins.motion-safe {
       &[data-state="open"] {
-        animation: nuv-toast-in var(--nuv-duration-base) var(--ease-out);
+        animation: nuv-toast-in var(--nuv-duration-base) var(--nuv-ease-enter);
       }
 
       &[data-state="closed"] {
-        animation: nuv-toast-out var(--nuv-duration-fast) var(--ease-in);
+        animation: nuv-toast-out var(--nuv-duration-fast) var(--nuv-ease-exit);
       }
 
       // Let go before the threshold: slide back to where it was.
       &[data-swipe="cancel"] {
-        transition: transform var(--nuv-duration-base) var(--ease-out);
+        transition: transform var(--nuv-duration-base) var(--nuv-ease-enter);
       }
 
       // Let go past it: fade out from wherever the finger left it.
       &[data-swipe="end"] {
-        animation: nuv-toast-swipe-out var(--nuv-duration-fast) var(--ease-out);
+        animation: nuv-toast-swipe-out var(--nuv-duration-fast) var(--nuv-ease-enter);
       }
     }
 

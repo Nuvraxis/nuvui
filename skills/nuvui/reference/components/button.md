@@ -127,6 +127,7 @@ A disabled button can't be focused, so a keyboard user can't find out why it's d
 
 - It renders a native `<button>`, so the role and keyboard behavior come from the browser.
 - Keyboard focus shows a 2 pixel ring in `--color-ring`. A mouse click doesn't.
+- While pressed it shrinks a little, by `--nuv-button-press-scale`, and springs back on release. Only when the visitor hasn't asked for reduced motion.
 - Every intent meets WCAG AA contrast in light and dark. The test suite checks this with axe.
 - With `asChild` and `disabled`, the child gets `aria-disabled="true"` and is taken out of the tab order, because a link has no `disabled` attribute.
 
@@ -153,6 +154,7 @@ Set any of these on the button, or on anything around it. They aren't declared b
 | `--nuv-button-radius` | `var(--radius-md)` | Corner radius. |
 | `--nuv-button-font-size` | `var(--text-sm)`, `var(--text-base)` | Font size. Larger on the lg size. |
 | `--nuv-button-height` | `var(--nuv-touch-size)`, `var(--nuv-control-height-sm)`, `var(--nuv-control-height-md)`, `max(var(--nuv-touch-size), var(--nuv-control-height-lg))`, `var(--nuv-control-height-lg)` | Minimum height, and minimum width. Differs by size and by whether the device is touch. |
+| `--nuv-button-press-scale` | `0.97` | How far a button shrinks while pressed. 1 turns it off. |
 | `--nuv-button-bg` | `var(--color-primary)`, `var(--color-muted)`, `transparent`, `var(--color-danger)` | Background color. Differs by intent. |
 | `--nuv-button-fg` | `var(--color-primary-foreground)`, `var(--color-foreground)`, `var(--color-danger-foreground)` | Text color. Differs by intent. |
 | `--nuv-button-bg-hover` | `color-mix(in oklab, var(--color-primary) 88%, var(--color-foreground))`, `color-mix(in oklab, var(--color-primary) 88%, oklch(from var(--color-primary-foreground) calc(1 - l) 0 0))`, `color-mix(in oklab, var(--color-muted) 88%, var(--color-foreground))`, `var(--color-muted)`, `color-mix(in oklab, var(--color-danger) 88%, var(--color-foreground))`, `color-mix(in oklab, var(--color-danger) 88%, oklch(from var(--color-danger-foreground) calc(1 - l) 0 0))` | Background color while hovered. Differs by intent. |

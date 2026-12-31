@@ -127,8 +127,11 @@ Each component page lists the variables that component reads. Set them on the co
 
 ## Presets
 
-The package ships five themes besides its default. Each is one stylesheet that sets every semantic color for light and dark, the radius scale and a density.
+The package ships six themes besides its default. Each is one stylesheet that sets every semantic color for light and dark, the radius scale and a density.
 
+Five are made by the [theme builder](https://nuvui.nuvraxis.com/themes) from a brand color, a base color, a radius and a density, so you can start one of your own from any of them. `blueprint` starts the same way, from a deep Prussian blue on the `mist` grays, and then has its colors set by hand: a page a touch off white with white surfaces on it, a dark mode in a deep blue slate rather than near-black, and status colors toned down to sit with the blue. It's held to the same contrast rules as the others.
+
+- `blueprint`, loaded with `import "@nuvui/react/themes/blueprint.css"`
 - `ember`, loaded with `import "@nuvui/react/themes/ember.css"`
 - `high-contrast`, loaded with `import "@nuvui/react/themes/high-contrast.css"`
 - `ink`, loaded with `import "@nuvui/react/themes/ink.css"`
@@ -141,9 +144,17 @@ import "@nuvui/react/themes/ledger.css";
 import "@nuvui/react/themes/meadow.css";
 import "@nuvui/react/themes/ember.css";
 import "@nuvui/react/themes/high-contrast.css";
+import "@nuvui/react/themes/blueprint.css";
 import { Button, Checkbox, Switch } from "@nuvui/react";
 
-const presets = ["ink", "ledger", "meadow", "ember", "high-contrast"];
+const presets = [
+  "ink",
+  "ledger",
+  "meadow",
+  "ember",
+  "high-contrast",
+  "blueprint",
+];
 
 export default function Example() {
   return (
@@ -406,6 +417,15 @@ _The docs page shows this as a table: https://nuvui.nuvraxis.com/docs/theming. T
 ### Motion
 
 _The docs page shows this as a table: https://nuvui.nuvraxis.com/docs/theming. The tokens themselves are in tokens.md, beside SKILL.md._
+
+The components use the library's own four curves, the `--nuv-ease-*` tokens:
+
+- `--nuv-ease-enter` is for something appearing: a menu, a dialog, a toast. It covers most of the distance early and spends the rest coming to rest.
+- `--nuv-ease-exit` is for something leaving. Exits are also shorter than entrances.
+- `--nuv-ease-move` is for something going from one resting place to another, such as an item in a reordered list.
+- `--nuv-ease-spring` is for a small part settling into place: a switch's thumb, a radio's dot, a button springing back after a press. It goes about 5% past the end and comes back, over `--nuv-duration-spring`. It's written with `linear()`, and a browser without it uses `ease` instead.
+
+`--ease-in`, `--ease-out` and `--ease-in-out` are Tailwind's, with Tailwind's values, for your own CSS. Setting one of the `--nuv-ease-*` tokens changes every component that uses it.
 
 Transitions and animations are only declared under `prefers-reduced-motion: no-preference`. Someone who has asked their system for less motion gets none, and there's nothing for you to switch off.
 

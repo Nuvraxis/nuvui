@@ -25,6 +25,7 @@ import "@nuvui/react/themes/ledger.css";
 import "@nuvui/react/themes/meadow.css";
 import "@nuvui/react/themes/ember.css";
 import "@nuvui/react/themes/high-contrast.css";
+import "@nuvui/react/themes/blueprint.css";
 import { Toaster } from "@nuvui/react";
 import type { Metadata } from "next";
 import { Provider } from "@/components/provider";

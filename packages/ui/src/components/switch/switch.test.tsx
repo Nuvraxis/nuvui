@@ -1,5 +1,5 @@
 import "../../styles/index.scss";
-import { emulateMedia } from "@nuvui/tooling/test/media";
+import { emulateMedia, press, release } from "@nuvui/tooling/test/media";
 import {
   expectNoViolations,
   renderThemed,
@@ -32,6 +32,10 @@ const thumbX = () =>
   (
     control().element().querySelector(".nuv-switch__thumb") as Element
   ).getBoundingClientRect().x;
+const thumbBox = () =>
+  (
+    control().element().querySelector(".nuv-switch__thumb") as Element
+  ).getBoundingClientRect();
 
 describe("rendering", () => {
   test("starts off and toggles on click", async () => {
@@ -161,6 +165,51 @@ describe("styles", () => {
     await control().click();
 
     expect(thumbX() - off).toBe(-16);
+  });
+
+  test("pressed while off, the thumb stretches towards the end", async () => {
+    await emulateMedia({ reducedMotion: "no-preference" });
+    await render(<Labelled />);
+    const before = thumbBox();
+
+    await press(".nuv-switch");
+    try {
+      await expect.poll(() => thumbBox().width).toBeCloseTo(before.width + 4);
+      expect(thumbBox().left).toBeCloseTo(before.left);
+    } finally {
+      await release();
+      await emulateMedia({ reducedMotion: null });
+    }
+  });
+
+  test("pressed while on, it stretches back and its end stays put", async () => {
+    await emulateMedia({ reducedMotion: "reduce" });
+    await render(<Labelled defaultChecked />);
+    const before = thumbBox();
+    await emulateMedia({ reducedMotion: "no-preference" });
+
+    await press(".nuv-switch");
+    try {
+      await expect.poll(() => thumbBox().width).toBeCloseTo(before.width + 4);
+      await expect.poll(() => thumbBox().right).toBeCloseTo(before.right);
+    } finally {
+      await release();
+      await emulateMedia({ reducedMotion: null });
+    }
+  });
+
+  test("the thumb doesn't stretch with less motion", async () => {
+    await emulateMedia({ reducedMotion: "reduce" });
+    await render(<Labelled />);
+    const before = thumbBox();
+
+    await press(".nuv-switch");
+    try {
+      expect(thumbBox().width).toBe(before.width);
+    } finally {
+      await release();
+      await emulateMedia({ reducedMotion: null });
+    }
   });
 
   test("is smaller with a mouse", async () => {

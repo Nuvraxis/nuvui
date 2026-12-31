@@ -18,7 +18,7 @@
     @include control.disabled;
 
     @include mixins.motion-safe {
-      transition: border-color var(--nuv-duration-fast) var(--ease-out);
+      transition: border-color var(--nuv-duration-fast) var(--nuv-ease-enter);
     }
 
     // Something that can be selected and copied and not changed. The fill

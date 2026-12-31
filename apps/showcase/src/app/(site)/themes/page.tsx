@@ -8,12 +8,14 @@ const page = pages.find((entry) => entry.path === themesHome);
 const description = page?.description ?? site.description;
 
 export const metadata: Metadata = {
-  title: "Themes",
+  // What a search result calls the page: what it is, in the words someone
+  // looking for it would use.
+  title: { absolute: `React theme builder | ${site.name}` },
   description,
   ...share({
     path: themesHome,
     image: "/og/themes.png",
-    title: "Themes",
+    title: "React theme builder",
     description,
   }),
 };

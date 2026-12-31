@@ -5,7 +5,7 @@ import { CategoryNav } from "@/components/blocks/category-nav";
 import { JsonLd } from "@/components/json-ld";
 import { blocksHome, blocksIn, categories, categoryPath } from "@/lib/blocks";
 import { share } from "@/lib/seo";
-import { absoluteUrl, docs, pages } from "@/lib/site";
+import { absoluteUrl, docs, pages, site } from "@/lib/site";
 
 // Only the categories listed are pages. Anything else is the 404 page.
 export const dynamicParams = false;
@@ -24,13 +24,15 @@ export async function generateMetadata({
   const path = categoryPath(category);
   const page = pages.find((entry) => entry.path === path);
 
+  const title = `${category.title} blocks for React`;
+
   return {
-    title: page?.title,
+    title: { absolute: `${title} | ${site.name}` },
     description: page?.description,
     ...share({
       path,
       image: `/og/blocks-${category.slug}.png`,
-      title: page?.title ?? category.title,
+      title,
       description: page?.description,
     }),
   };

@@ -128,6 +128,25 @@ export default function HomePage() {
           url: site.url,
         }}
       />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "SoftwareSourceCode",
+          name: site.packageName,
+          description: site.description,
+          url: site.url,
+          codeRepository: site.repo,
+          programmingLanguage: ["TypeScript", "SCSS"],
+          runtimePlatform: "React",
+          license: "https://opensource.org/licenses/MIT",
+          author: {
+            "@type": "Organization",
+            name: site.author.name,
+            url: site.author.url,
+          },
+          ...(version ? { version } : {}),
+        }}
+      />
       <section className="site-lead" aria-labelledby="lead-heading">
         <p className="site-lead__status">
           <span className="site-lead__dot" aria-hidden="true" />

@@ -209,7 +209,7 @@ describe("styles", () => {
 
     await press(".nuv-checkbox");
     try {
-      expect(style.scale).toBe("0.9");
+      await expect.poll(() => style.scale).toBe("0.9");
       await emulateMedia({ reducedMotion: "reduce" });
       expect(style.scale).toBe("none");
     } finally {

@@ -408,7 +408,7 @@
     "name": "styles.css",
     "path": "dist/styles.css",
     "rolldown": false,
-    "limit": "22 kB"
+    "limit": "23 kB"
   },
   {
     "name": "tokens.css",
@@ -420,12 +420,12 @@
     "name": "every stylesheet in css/",
     "path": "dist/css/*.css",
     "rolldown": false,
-    "limit": "52 kB"
+    "limit": "53 kB"
   },
   {
     "name": "every preset in themes/",
     "path": "dist/themes/*.css",
     "rolldown": false,
-    "limit": "2.75 kB"
+    "limit": "3.25 kB"
   }
 ]

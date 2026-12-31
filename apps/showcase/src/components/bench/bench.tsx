@@ -20,8 +20,10 @@ import {
   useState,
 } from "react";
 
+// The site's own theme is the blueprint preset, so it's named for it. It's
+// the page with no preset set, as the site has it.
 const presets = [
-  { value: "site", label: "Nuvui" },
+  { value: "site", label: "Blueprint" },
   { value: "ink", label: "Ink" },
   { value: "ledger", label: "Ledger" },
   { value: "meadow", label: "Meadow" },

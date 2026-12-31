@@ -22,12 +22,14 @@ const description = page?.description ?? site.description;
 const featured = blocks.find((block) => block.name === "dashboard");
 
 export const metadata: Metadata = {
-  title: "Blocks",
+  // What a search result calls the page: what it is, in the words someone
+  // looking for it would use.
+  title: { absolute: `React UI blocks to copy into your app | ${site.name}` },
   description,
   ...share({
     path: blocksHome,
     image: "/og/blocks.png",
-    title: "Blocks",
+    title: "React UI blocks to copy into your app",
     description,
   }),
 };

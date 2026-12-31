@@ -13,7 +13,7 @@ import { getMDXComponents } from "@/components/mdx";
 import { NewBadge } from "@/components/new-badge";
 import { changelogToc } from "@/lib/changelog";
 import { isNew } from "@/lib/new-pages";
-import { share } from "@/lib/seo";
+import { metaDescription, pageTitle, searchTitle, share } from "@/lib/seo";
 import { absoluteUrl, docsBase, docsPath, site } from "@/lib/site";
 import { getPageImage, source } from "@/lib/source";
 
@@ -112,14 +112,18 @@ export async function generateMetadata(
 
   const url = docsPath(page.url);
 
+  const description = page.data.description
+    ? metaDescription(page.data.description)
+    : undefined;
+
   return {
-    title: page.data.title,
-    description: page.data.description,
+    title: pageTitle(page),
+    description,
     ...share({
       path: url,
       image: docsPath(getPageImage(page).url),
-      title: page.data.title,
-      description: page.data.description,
+      title: searchTitle(page),
+      description,
       type: "article",
     }),
   };

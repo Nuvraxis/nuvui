@@ -908,10 +908,20 @@ test("the home page's main heading and share image say what it is", async ({
   expect(image.headers()["content-type"]).toBe("image/png");
 });
 
-test("a page's title carries the same words", async ({ page }) => {
-  await open(page, "/blocks");
-  await expect(page).toHaveTitle(/\| Nuvui React components$/);
-});
+// What a search result calls a page: what it is, for React, first, and the
+// site's name once at the end.
+for (const [path, title] of [
+  ["/blocks", "React UI blocks to copy into your app | Nuvui"],
+  ["/blocks/dashboard", "Dashboard blocks for React | Nuvui"],
+  ["/charts", "React charts with code to copy | Nuvui"],
+  ["/charts/area", "React area charts | Nuvui"],
+  ["/themes", "React theme builder | Nuvui"],
+] as const) {
+  test(`${path} is called "${title}" in a search result`, async ({ page }) => {
+    await open(page, path);
+    await expect(page).toHaveTitle(title);
+  });
+}
 
 test.describe("the bench", () => {
   const reading = (page: Page, name: string) =>
@@ -981,7 +991,7 @@ test.describe("the bench", () => {
       Number(await contrast.getAttribute("data-value")),
     ).toBeGreaterThanOrEqual(4.5);
 
-    await choose(page, "Preset", "Nuvui", isMobile);
+    await choose(page, "Preset", "Blueprint", isMobile);
     await expect(page.locator(".site-home")).not.toHaveAttribute(
       "data-preset",
       /.+/,

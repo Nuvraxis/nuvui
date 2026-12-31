@@ -10,12 +10,14 @@ const page = pages.find((entry) => entry.path === chartsHome);
 const description = page?.description ?? site.description;
 
 export const metadata: Metadata = {
-  title: "Charts",
+  // What a search result calls the page: what it is, in the words someone
+  // looking for it would use.
+  title: { absolute: `React charts with code to copy | ${site.name}` },
   description,
   ...share({
     path: chartsHome,
     image: "/og/charts.png",
-    title: "Charts",
+    title: "React charts with code to copy",
     description,
   }),
 };

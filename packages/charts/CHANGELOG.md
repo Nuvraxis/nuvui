@@ -1,5 +1,12 @@
 # @nuvui/charts
 
+## 0.2.1
+
+### Patch Changes
+
+- Updated dependencies [[`8538fad`](https://github.com/Nuvraxis/nuvui/commit/8538fad965751efaa5fc7c99b62c71b94e49d767)]:
+  - @nuvui/react@0.13.0
+
 ## 0.2.0
 
 ### Minor Changes

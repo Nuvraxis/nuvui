@@ -10,7 +10,7 @@ const docs = defineDocs({
   // It's a piece of text that may be left out, as a description is.
   // `searchTitle` is what a search result calls the page, where its title
   // alone doesn't say what it is: "Date pickers for React" for the page
-  // called Dates. lib/seo.ts says what a page gets without one.
+  // called Dates. lib/search-result.ts says what a page gets without one.
   docs: {
     schema: pageSchema.extend({
       added: pageSchema.shape.description,

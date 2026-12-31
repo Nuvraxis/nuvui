@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { notFound } from "next/navigation";
 import { ImageResponse } from "next/og";
-import { searchTitle } from "@/lib/seo";
+import { searchTitle } from "@/lib/search-result";
 import { site } from "@/lib/site";
 import { getPageImage, source } from "@/lib/source";
 
